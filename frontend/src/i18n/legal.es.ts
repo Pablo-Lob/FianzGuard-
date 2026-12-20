@@ -60,7 +60,7 @@ export const legalEs = {
       title: 'Conservación y borrado de la cuenta',
       items: [
         'No hay borrado automático por antigüedad: los datos se conservan mientras no borres la cuenta, salvo que se retire el proyecto. Puedes borrarla desde «Mis viviendas».',
-        'Al borrarla se eliminan los borradores en los que solo has actuado tú, tu correo, contraseña y nombre visible y, en lo sellado, tu nombre de firmante, tu firma dibujada y el PDF guardado. Los borradores con aportaciones de la otra parte se conservan para ella, sin firmas; tus fotos, notas y comentarios en ellos permanecen.',
+        'Al borrarla se eliminan los borradores en los que solo has actuado tú, tu correo, contraseña y nombre visible y, en lo sellado, tu nombre de firmante, tu firma dibujada y el PDF guardado. Los borradores con aportaciones de la otra parte se conservan para ella, sin firmas; tus fotos, notas y comentarios en ellos permanecen. Las invitaciones sin usar se eliminan; las ya usadas se conservan, solo con identificadores internos y fechas.',
         'En lo sellado permanecen las fotos, notas, comentarios, fechas, huellas, un identificador interno y los datos de la vivienda, y la otra parte sigue teniendo acceso. Por eso el resultado es una seudonimización, no un anonimato garantizado.',
       ],
     },

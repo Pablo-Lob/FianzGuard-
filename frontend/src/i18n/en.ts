@@ -80,7 +80,7 @@ export const en: Dictionary = {
     youAre: 'You are',
     badDeposit: 'Enter the deposit as an amount, for example 850 or 850.50.',
     deleteAccount: 'Delete my account',
-    deleteHint: 'Deletes drafts only you have touched (shared ones are kept, unsigned) and removes your identifying details from sealed records; sealed notes, comments and photos are kept. Cannot be undone.',
+    deleteHint: 'Deletes drafts only you have touched (shared ones are kept, unsigned) and removes your email, password and display name. From sealed records it removes your signer name, drawn signature and the stored PDF; sealed notes, comments and photos are kept. Cannot be undone.',
     deleteConfirm: 'Delete permanently',
   },
   property: {
