@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { useApi, useLoad } from '../app/context.tsx';
 import { fill, useI18n } from '../i18n/index.tsx';
-import { Hash, Loading, Stamp, StatusTag } from '../ui/components.tsx';
+import { CommentTarget, Hash, Loading, Stamp, StatusTag } from '../ui/components.tsx';
 import { dateTime } from '../ui/format.ts';
 
 /** En modo demo el PDF del seed puede no existir: el servidor devolvería index.html. */
@@ -105,7 +105,8 @@ export function Report() {
           <ul className="plain">
             {data.comments.map((c) => (
               <li key={c.id}>
-                <b>{t.role[c.author_role]}</b>: {c.text}
+                <b>{t.role[c.author_role]}</b>
+                <CommentTarget rooms={data.rooms} elementId={c.element_id} />: {c.text}
               </li>
             ))}
           </ul>

@@ -4,7 +4,7 @@ import { ApiError } from '../api/Api.ts';
 import type { InspectionDetail } from '../api/types.ts';
 import { useApi, useLoad } from '../app/context.tsx';
 import { fill, useI18n } from '../i18n/index.tsx';
-import { ErrorNote, Field, Hash, Loading, PrivacyNote, Stamp, StateTag, StatusTag } from '../ui/components.tsx';
+import { CommentTarget, ErrorNote, Field, Hash, Loading, PrivacyNote, Stamp, StateTag, StatusTag } from '../ui/components.tsx';
 import { dateTime } from '../ui/format.ts';
 
 export function Sign() {
@@ -147,9 +147,11 @@ function Comments({ inspection, onChange }: { inspection: InspectionDetail; onCh
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
-    const text = String(new FormData(form).get('text'));
+    const values = new FormData(form);
+    const text = String(values.get('text'));
+    const element_id = String(values.get('element_id')) || null;
     setError(null);
-    api.addComment(inspection.id, { element_id: null, text }).then(() => {
+    api.addComment(inspection.id, { element_id, text }).then(() => {
       form.reset();
       onChange();
     }, setError);
@@ -162,13 +164,29 @@ function Comments({ inspection, onChange }: { inspection: InspectionDetail; onCh
       <ul className="plain">
         {inspection.comments.map((c) => (
           <li key={c.id}>
-            <b>{t.role[c.author_role]}</b> <small className="muted">{dateTime(c.created_at, lang)}</small>
+            <b>{t.role[c.author_role]}</b>
+            <CommentTarget rooms={inspection.rooms} elementId={c.element_id} /> <small className="muted">{dateTime(c.created_at, lang)}</small>
             <p className="note">{c.text}</p>
           </li>
         ))}
       </ul>
       {inspection.status !== 'CERRADA' && (
         <form onSubmit={submit}>
+          <label className="field">
+            <span>{s.commentAbout}</span>
+            <select name="element_id">
+              <option value="">{s.wholeInspection}</option>
+              {inspection.rooms.map((room) => (
+                <optgroup key={room.id} label={room.name}>
+                  {room.elements.map((element) => (
+                    <option key={element.id} value={element.id}>
+                      {element.name}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
           <label className="field">
             <span>{s.comment}</span>
             <textarea name="text" rows={2} required maxLength={1000} aria-describedby="privacy-comment" />

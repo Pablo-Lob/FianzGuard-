@@ -21,6 +21,7 @@ async function setStatus(page: Page, status: 'BUENO' | 'DESGASTE_NORMAL' | 'DANA
 async function addPhoto(page: Page, file: string) {
   await page.locator('.step input[type=file]').setInputFiles(demoPhoto(file));
   await expect(page.locator('.step .photos img')).toHaveCount(1);
+  await expect(page.locator('.step .photo-proof code')).toHaveAttribute('title', /^[0-9a-f]{64}$/);
 }
 
 async function sign(page: Page, fullName: string) {
@@ -98,6 +99,10 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
     await expect(tenant.getByText('Ahora firma: Casero o casera.')).toBeVisible();
 
     await landlord.goto(`/#/inspecciones/${inspectionId}/firma`);
+    await landlord.getByLabel('Comentario sobre').selectOption({ index: 1 });
+    await landlord.getByLabel('Comentario', { exact: true }).fill('No estoy conforme con este elemento.');
+    await landlord.getByRole('button', { name: 'Añadir comentario' }).click();
+    await expect(landlord.locator('li', { hasText: 'No estoy conforme' })).toContainText(' · ');
     await sign(landlord, 'Mario Ejemplo Prueba');
     await landlord.getByRole('button', { name: 'Cerrar y sellar' }).click();
     await expect(landlord.getByRole('heading', { name: /^Sellada el/ })).toBeVisible();
@@ -167,9 +172,9 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
 
   await test.step('cambiar un byte de una foto en disco se detecta', async () => {
     const response = await landlord.request.get(`/api/public/verify/${inspectionId}`);
-    const { photos } = (await response.json()) as { photos: { sha256_stored: string }[] };
+    const { photos } = (await response.json()) as { photos: { id: string; sha256_stored: string }[] };
     expect(photos).toHaveLength(2);
-    tamperStoredPhoto(photos[0]!.sha256_stored);
+    tamperStoredPhoto(photos[0]!);
     await landlord.reload();
     await expect(landlord.getByRole('heading', { name: 'Manipulada' })).toBeVisible();
     await expect(landlord.getByText('PHOTO_HASH')).toBeVisible();

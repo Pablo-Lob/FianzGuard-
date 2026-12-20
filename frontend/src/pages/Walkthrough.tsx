@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router';
 import type { ElementOut, ElementStatus, InspectionDetail, RoomOut } from '../api/types.ts';
 import { useApi, useLoad } from '../app/context.tsx';
 import { fill, useI18n } from '../i18n/index.tsx';
-import { ErrorNote, Loading, PrivacyNote, StatusTag } from '../ui/components.tsx';
+import { ErrorNote, Hash, Loading, PrivacyNote, StatusTag } from '../ui/components.tsx';
+import { dateTime } from '../ui/format.ts';
 
 const STATUSES: ElementStatus[] = ['BUENO', 'DESGASTE_NORMAL', 'DANADO', 'FALTA'];
 
@@ -104,7 +105,7 @@ function ElementStep({
   onChange: () => Promise<void>;
   onDirty: (dirty: boolean) => void;
 }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const api = useApi();
   const w = t.walk;
   const sealed = inspection.status === 'CERRADA';
@@ -171,6 +172,11 @@ function ElementStep({
         {element.photos.map((photo, i) => (
           <li key={photo.id}>
             <img src={photo.thumb_url} alt={fill(w.photoAlt, { n: i + 1, element: element.name })} />
+            <p className="photo-proof">
+              {w.fingerprint}: <Hash value={photo.sha256_original} short />
+              <br />
+              {dateTime(photo.created_at, lang)}
+            </p>
             {!sealed && (
               <button
                 type="button"

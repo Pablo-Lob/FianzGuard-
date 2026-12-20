@@ -60,6 +60,34 @@ describe('interfaz', () => {
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Falta' })).toBeChecked());
   });
 
+  it('enseña la huella y la hora de cada foto en el recorrido', async () => {
+    await api.login(TENANT);
+    const detail = await api.getInspection(entry.id);
+    const steps = detail.rooms.flatMap((r) => r.elements.map((element) => ({ room: r, element })));
+    const step = steps.find((s) => s.element.photos.length > 0)!;
+    const photo = step.element.photos[0]!;
+    open(`#/inspecciones/${entry.id}`);
+    await userEvent.click(await screen.findByRole('button', { name: new RegExp(`^${step.room.name}`) }));
+    while (!screen.queryByRole('heading', { name: new RegExp(`^${step.element.name}`) })) {
+      await userEvent.click(screen.getByRole('button', { name: 'Siguiente' }));
+    }
+    const proof = screen.getAllByText(/Huella SHA-256/)[0]!;
+    expect(proof.querySelector('code')).toHaveAttribute('title', photo.sha256_original);
+    expect(proof).toHaveTextContent(/\d{2}:\d{2}/);
+  });
+
+  it('liga un comentario a un elemento al revisar', async () => {
+    await api.login(TENANT);
+    const room = (await api.getInspection(exit.id)).rooms[0]!;
+    const element = room.elements[0]!;
+    open(`#/inspecciones/${exit.id}/firma`);
+    await userEvent.selectOptions(await screen.findByLabelText('Comentario sobre'), element.id);
+    await userEvent.type(screen.getByLabelText('Comentario'), 'No estoy conforme');
+    await userEvent.click(screen.getByRole('button', { name: 'Añadir comentario' }));
+    const item = (await screen.findByText('No estoy conforme', { selector: '.note' })).closest('li');
+    expect(item).toHaveTextContent(`${element.name} · ${room.name}`);
+  });
+
   it('no deja avanzar con una nota sin guardar', async () => {
     await api.login(TENANT);
     open(`#/inspecciones/${exit.id}`);

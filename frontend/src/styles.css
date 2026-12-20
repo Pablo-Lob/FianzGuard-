@@ -207,6 +207,7 @@ legend { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
 .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.6rem; padding: 0; list-style: none; }
 img { max-width: 100%; height: auto; border-radius: 2px; }
 .thumb { width: 6rem; margin: 0.4rem 0.4rem 0 0; }
+.photo-proof { margin: 0.3rem 0; font-size: 0.8rem; color: var(--muted); }
 .step .field { margin-top: 1.2rem; margin-bottom: 0; }
 .saved { color: var(--ok); min-height: 1.5rem; margin: 0.3rem 0 0; }
 .pager {

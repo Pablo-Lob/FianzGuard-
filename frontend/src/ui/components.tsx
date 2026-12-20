@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import type { ElementStatus, InspectionStatus } from '../api/types.ts';
+import type { ElementStatus, InspectionStatus, RoomOut } from '../api/types.ts';
 import { errorText, useI18n } from '../i18n/index.tsx';
 
 export function ErrorNote({ error }: { error: unknown }) {
@@ -41,6 +41,19 @@ export function StatusTag({ status }: { status: ElementStatus | null }) {
 export function StateTag({ status }: { status: InspectionStatus }) {
   const { t } = useI18n();
   return <span className={`tag state-${status}`}>{t.inspectionStatus[status]}</span>;
+}
+
+/** «Elemento · Estancia» de un comentario, o nada si es sobre toda la inspección. */
+export function CommentTarget({ rooms, elementId }: { rooms: RoomOut[]; elementId: string | null }) {
+  const room = rooms.find((r) => r.elements.some((e) => e.id === elementId));
+  const element = room?.elements.find((e) => e.id === elementId);
+  if (!room || !element) return null;
+  return (
+    <span className="muted">
+      {' '}
+      · {element.name} · {room.name}
+    </span>
+  );
 }
 
 export function PrivacyNote({ id }: { id: string }) {
