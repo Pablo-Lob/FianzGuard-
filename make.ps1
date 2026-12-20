@@ -27,6 +27,12 @@ function Invoke-In([string]$Folder, [scriptblock[]]$Commands) {
 
 switch ($Target) {
     'install' {
+        if (-not $env:PYTHON -and -not (Test-Path $venv)) {
+            # En Windows puede existir solo el lanzador py
+            $base = if (Get-Command py -ErrorAction SilentlyContinue) { 'py' } else { 'python' }
+            Invoke-In 'backend' { & $base -m venv .venv }
+            $python = $venv
+        }
         Invoke-In 'backend' { & $python -m pip install -e '.[dev]' }
         Invoke-In 'frontend' { npm ci }
         Invoke-In 'e2e' { npm ci }, { npx playwright install chromium }

@@ -43,7 +43,7 @@ Terminal 1, back end:
 
 ```powershell
 cd backend
-python -m venv .venv
+py -m venv .venv   # o python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
 .\.venv\Scripts\python.exe -m app.seed
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
@@ -126,15 +126,16 @@ npm test
 Contra la pila de Docker ya levantada (comprueba además los triggers de PostgreSQL):
 `$env:E2E_BASE_URL = "http://localhost:8088"; npm test`. Las capturas del manual se guardan en
 `docs/manual/capturas/`. Atajos: `make <objetivo>` o `./make.ps1 <objetivo>` (`install`, `lint`,
-`test`, `build`, `seed`, `dev`, `e2e`, `up`, `down`).
+`test`, `build`, `seed`, `dev`, `e2e`, `up`, `down`). `./make.ps1 install` crea `backend/.venv` si falta.
 
 ## Limitaciones
 
 La verificación contrasta con la cadena o con el HMAC del sello los datos sellados
 ([ADR-0010](docs/adr/0010-hmac-cubre-lo-no-encadenado.md)). Aun así:
 
-- Quien tenga la base de datos **y** `FG_SEAL_KEY` puede rehacer el sello; la referencia frente a eso
-  es el PDF que cada parte descargó al sellar.
+- Quien tenga `FG_SEAL_KEY`, o pueda alterar la base de datos y volver a cerrar la inspección desde la
+  aplicación, puede rehacer el sello ([ADR-0011](docs/adr/0011-limites-del-hmac-y-cierre-comprobado.md)). La
+  referencia frente a eso es el PDF que cada parte descargó al sellar.
 - No se sellan el nombre visible ni el correo de las cuentas, las miniaturas ni el trazo de la firma.
 - No se detecta nada anterior al sellado: fotos preparadas, editadas o antiguas, o daños sin fotografiar.
 - Las fechas son las del reloj del servidor, sin tercero de confianza.
