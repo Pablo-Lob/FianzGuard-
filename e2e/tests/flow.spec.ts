@@ -71,10 +71,10 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
     await expect(tenant.getByRole('heading', { name: 'Recorrido de entrada' })).toBeVisible();
     inspectionId = /inspecciones\/([^/]+)/.exec(tenant.url())![1]!;
     await setStatus(tenant, 'BUENO');
-    await addPhoto(tenant, 'entrada-dormitorio-paredes.png');
+    await addPhoto(tenant, 'entrada-dormitorio-paredes.jpg');
     await tenant.getByRole('button', { name: 'Siguiente' }).click();
     await setStatus(tenant, 'DESGASTE_NORMAL');
-    await addPhoto(tenant, 'entrada-salon-suelo.png');
+    await addPhoto(tenant, 'entrada-salon-suelo.jpg');
     await tenant.getByLabel('Nota (opcional)').fill('Marcas leves de uso junto a la puerta.');
     await tenant.getByRole('button', { name: 'Guardar nota' }).click();
     await expect(tenant.getByRole('button', { name: 'Guardar nota' })).toHaveCount(0);
@@ -135,7 +135,7 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
     await tenant.getByRole('button', { name: 'Empezar la salida' }).click();
     await expect(tenant.getByRole('heading', { name: 'Recorrido de salida' })).toBeVisible();
     await setStatus(tenant, 'DANADO');
-    await addPhoto(tenant, 'salida-dormitorio-paredes.png');
+    await addPhoto(tenant, 'salida-dormitorio-paredes.jpg');
     const exitId = /inspecciones\/([^/]+)/.exec(tenant.url())![1]!;
     await tenant.goto(`/#/inspecciones/${exitId}/comparativa`);
     await tenant.getByLabel(/^Coste estimado/).fill('120');

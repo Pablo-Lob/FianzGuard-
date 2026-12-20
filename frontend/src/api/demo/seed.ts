@@ -1,7 +1,7 @@
 import data from '../../../../shared/demo-data.json';
 import type { StoredEvent } from '../../domain/chain.ts';
 
-const photoFiles = import.meta.glob<string>('../../../../shared/demo-photos/*.png', {
+const photoFiles = import.meta.glob<string>('../../../../shared/demo-photos/*.jpg', {
   query: '?inline',
   import: 'default',
   eager: true,

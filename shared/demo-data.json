@@ -37,84 +37,84 @@
   "photos": [
     {
       "photo_id": "644fbbe3-34b4-5522-b1fa-de81317ac8eb",
-      "file": "demo-photos/entrada-encimera.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2069,
-      "sha256": "65af074ea7cb30d978c7178613fc743bc7468e8f31a233d2bfd137e386338e61"
+      "file": "demo-photos/entrada-encimera.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 64853,
+      "sha256": "971601bef193deab1d0084bd31ad692fa6b8ad5b9ac80f1d4480306227da4e0b"
     },
     {
       "photo_id": "6ecaa03b-a85c-5ad8-b764-0e567dfdf348",
-      "file": "demo-photos/entrada-sanitarios.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2065,
-      "sha256": "33da4264acb21d02fb3ad0383dfbafd874705088acb8dee968ace553afcfd4bf"
+      "file": "demo-photos/entrada-sanitarios.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 61392,
+      "sha256": "70d1814e3045ba8f76578ebf4cecb948519f3a6982420c91173d9ec2972fd238"
     },
     {
       "photo_id": "268bc986-2450-5821-923c-db7989a5f1a4",
-      "file": "demo-photos/entrada-dormitorio-paredes.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2059,
-      "sha256": "4c2077350cd2e714dbf6f5236967782fa71c112ae5b08dcc716bdb11c7d2d9aa"
+      "file": "demo-photos/entrada-dormitorio-paredes.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 52734,
+      "sha256": "c071548996eb095f034b0c44c3f365fb681d48198a0a966c5a5ec30866c2536a"
     },
     {
       "photo_id": "ba4cda5f-cfa3-53d2-92be-00aa95b92c53",
-      "file": "demo-photos/entrada-sofa.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2059,
-      "sha256": "b795452b6cfc6c49ab70b209ec515df7ee152a30fdc3bea172f2001d2e39aa03"
+      "file": "demo-photos/entrada-sofa.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 40755,
+      "sha256": "cd0c557e970950dc3ed1c1b20be4e77b2ae6fdb7cfce5e1f2f5b4bb4531903b7"
     },
     {
       "photo_id": "69b31b5b-d696-5efa-9f3f-1ca582d40ebb",
-      "file": "demo-photos/entrada-salon-suelo.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2060,
-      "sha256": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb"
+      "file": "demo-photos/entrada-salon-suelo.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 47550,
+      "sha256": "5d5833244556b9a2813bb8bd3c07f909ed5efbdc86f92a1be741ab28a0d5aa30"
     },
     {
       "photo_id": "cc649e1d-523b-5137-88b4-8739cbeb8a5b",
-      "file": "demo-photos/salida-encimera.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2723,
-      "sha256": "3fcca94821c6abfe6892298a0e13180ad18e525ec7a5509dcbab849ccbb1b0cb"
+      "file": "demo-photos/salida-encimera.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 64352,
+      "sha256": "8652a7e8aa10038a91bf51335c006679481bc0f621efb57668dd848c130f1864"
     },
     {
       "photo_id": "91fc80b5-19b1-5b46-856a-e71eaaac4bee",
-      "file": "demo-photos/salida-dormitorio-paredes.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2709,
-      "sha256": "ce22f9541becd3bd7d8c3ed7e45d1f87934fc00a924869e2c5b3e08e7bddd14f"
+      "file": "demo-photos/salida-dormitorio-paredes.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 116339,
+      "sha256": "c27039b46244087a6fd7883fe3b3d0b4ff437dc5e82e2322e9467fdb30cb708f"
     },
     {
       "photo_id": "9e541162-dffd-52e6-9113-87bcae54fa40",
-      "file": "demo-photos/salida-sofa.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2711,
-      "sha256": "e8354183aacf8c0c59867e50ee1a95e5fbffdb113ceb81b01c781501e705338e"
+      "file": "demo-photos/salida-sofa.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 77750,
+      "sha256": "2d9b370ff05bcca08e0d1390dbb8b715590347afb25d3132457d87947ae7f37c"
     },
     {
       "photo_id": "3ffc2a57-d1dc-5307-bfb2-1e2953c2dd0b",
-      "file": "demo-photos/salida-salon-suelo.png",
-      "mime": "image/png",
-      "width": 480,
-      "height": 360,
-      "size_bytes": 2060,
-      "sha256": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb"
+      "file": "demo-photos/salida-salon-suelo.jpg",
+      "mime": "image/jpeg",
+      "width": 800,
+      "height": 600,
+      "size_bytes": 72214,
+      "sha256": "a242831c96b220b336e13ae9ccc6a1d2dbee0a5148f3651409d8702b06ebae1b"
     }
   ],
   "inspections": [
@@ -647,15 +647,15 @@
           "data": {
             "photo_id": "644fbbe3-34b4-5522-b1fa-de81317ac8eb",
             "element_id": "a6ffdfa0-07ad-5cf9-8bbc-ecfce63b2169",
-            "sha256_original": "65af074ea7cb30d978c7178613fc743bc7468e8f31a233d2bfd137e386338e61",
-            "sha256_stored": "65af074ea7cb30d978c7178613fc743bc7468e8f31a233d2bfd137e386338e61",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2069,
-            "mime": "image/png"
+            "sha256_original": "971601bef193deab1d0084bd31ad692fa6b8ad5b9ac80f1d4480306227da4e0b",
+            "sha256_stored": "971601bef193deab1d0084bd31ad692fa6b8ad5b9ac80f1d4480306227da4e0b",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 64853,
+            "mime": "image/jpeg"
           },
           "prev_hash": "2663c8769563d0f83d0b48b4b500191fb059ffd6243a4d16baea04d6b453e0d7",
-          "hash": "c02c738d6287c57e0b5a762b32224769792ab25ec4e199a0d40e3d8aeb114df5"
+          "hash": "878c2b78c1deddc6e9fc7769154f29470aff517ea77a90e61cbdadfc206b6d2c"
         },
         {
           "seq": 28,
@@ -665,15 +665,15 @@
           "data": {
             "photo_id": "6ecaa03b-a85c-5ad8-b764-0e567dfdf348",
             "element_id": "bf8e0ba1-de75-5715-8546-58f3b41a64d0",
-            "sha256_original": "33da4264acb21d02fb3ad0383dfbafd874705088acb8dee968ace553afcfd4bf",
-            "sha256_stored": "33da4264acb21d02fb3ad0383dfbafd874705088acb8dee968ace553afcfd4bf",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2065,
-            "mime": "image/png"
+            "sha256_original": "70d1814e3045ba8f76578ebf4cecb948519f3a6982420c91173d9ec2972fd238",
+            "sha256_stored": "70d1814e3045ba8f76578ebf4cecb948519f3a6982420c91173d9ec2972fd238",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 61392,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "c02c738d6287c57e0b5a762b32224769792ab25ec4e199a0d40e3d8aeb114df5",
-          "hash": "b4b5cc804aa7be2e1ab06f31a959401a10deb911c11d46dbe97b41ee6a7ef488"
+          "prev_hash": "878c2b78c1deddc6e9fc7769154f29470aff517ea77a90e61cbdadfc206b6d2c",
+          "hash": "2a759952de1c09b8f7811832c7dbd8c24703cfef3c538054db4bf8460b1e30c1"
         },
         {
           "seq": 29,
@@ -683,15 +683,15 @@
           "data": {
             "photo_id": "268bc986-2450-5821-923c-db7989a5f1a4",
             "element_id": "2b9eb98a-c319-5fcf-ae33-a1baa8a2ed82",
-            "sha256_original": "4c2077350cd2e714dbf6f5236967782fa71c112ae5b08dcc716bdb11c7d2d9aa",
-            "sha256_stored": "4c2077350cd2e714dbf6f5236967782fa71c112ae5b08dcc716bdb11c7d2d9aa",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2059,
-            "mime": "image/png"
+            "sha256_original": "c071548996eb095f034b0c44c3f365fb681d48198a0a966c5a5ec30866c2536a",
+            "sha256_stored": "c071548996eb095f034b0c44c3f365fb681d48198a0a966c5a5ec30866c2536a",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 52734,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "b4b5cc804aa7be2e1ab06f31a959401a10deb911c11d46dbe97b41ee6a7ef488",
-          "hash": "e65625fe42ed301ada5328adb7289265f2acb51b951f3a90508ded97891b6666"
+          "prev_hash": "2a759952de1c09b8f7811832c7dbd8c24703cfef3c538054db4bf8460b1e30c1",
+          "hash": "892378f24d80dcafed6544002e84623b3e16b4c345831e04725d6279ad0d9342"
         },
         {
           "seq": 30,
@@ -701,15 +701,15 @@
           "data": {
             "photo_id": "ba4cda5f-cfa3-53d2-92be-00aa95b92c53",
             "element_id": "51656e91-5396-538b-860e-75b2c8170cf3",
-            "sha256_original": "b795452b6cfc6c49ab70b209ec515df7ee152a30fdc3bea172f2001d2e39aa03",
-            "sha256_stored": "b795452b6cfc6c49ab70b209ec515df7ee152a30fdc3bea172f2001d2e39aa03",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2059,
-            "mime": "image/png"
+            "sha256_original": "cd0c557e970950dc3ed1c1b20be4e77b2ae6fdb7cfce5e1f2f5b4bb4531903b7",
+            "sha256_stored": "cd0c557e970950dc3ed1c1b20be4e77b2ae6fdb7cfce5e1f2f5b4bb4531903b7",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 40755,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "e65625fe42ed301ada5328adb7289265f2acb51b951f3a90508ded97891b6666",
-          "hash": "1f782e6032ed451a5716861b9d7064087a600ab5cb2113f33f0f1a35a1efa1a7"
+          "prev_hash": "892378f24d80dcafed6544002e84623b3e16b4c345831e04725d6279ad0d9342",
+          "hash": "35a766c9ca610bf30dd6be8cf14cd7439dd56fd9184cafa1690dafc141bc5dd3"
         },
         {
           "seq": 31,
@@ -719,15 +719,15 @@
           "data": {
             "photo_id": "69b31b5b-d696-5efa-9f3f-1ca582d40ebb",
             "element_id": "9bd4e146-51dc-5167-8ec1-422bcd52d680",
-            "sha256_original": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
-            "sha256_stored": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2060,
-            "mime": "image/png"
+            "sha256_original": "5d5833244556b9a2813bb8bd3c07f909ed5efbdc86f92a1be741ab28a0d5aa30",
+            "sha256_stored": "5d5833244556b9a2813bb8bd3c07f909ed5efbdc86f92a1be741ab28a0d5aa30",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 47550,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "1f782e6032ed451a5716861b9d7064087a600ab5cb2113f33f0f1a35a1efa1a7",
-          "hash": "ed26ecf6c8a2ba30e89a102167d5e3c48dd151ffcfeaa36e2312d16d01febff4"
+          "prev_hash": "35a766c9ca610bf30dd6be8cf14cd7439dd56fd9184cafa1690dafc141bc5dd3",
+          "hash": "a0ceab926d4d70baafa4d0d8deafb03be5520c29f2c0e9ba95ead5fdbdcd8f1a"
         },
         {
           "seq": 32,
@@ -740,8 +740,8 @@
             "accepted": true,
             "drawn_sha256": null
           },
-          "prev_hash": "ed26ecf6c8a2ba30e89a102167d5e3c48dd151ffcfeaa36e2312d16d01febff4",
-          "hash": "98b4f7c557af67cc41aa3aff8ff4a2d824f7d73b0e0b7e428b7da377975e674b"
+          "prev_hash": "a0ceab926d4d70baafa4d0d8deafb03be5520c29f2c0e9ba95ead5fdbdcd8f1a",
+          "hash": "73a38e5f888d70a3ea7b5fcb832d3c7ced6e4c3dea9a33bf8ac50c228f60ed2f"
         },
         {
           "seq": 33,
@@ -754,8 +754,8 @@
             "accepted": true,
             "drawn_sha256": null
           },
-          "prev_hash": "98b4f7c557af67cc41aa3aff8ff4a2d824f7d73b0e0b7e428b7da377975e674b",
-          "hash": "fe3e09675dce5ad0df3f4ff0f54027406885259df43f73bdc5e2f9897ea19b23"
+          "prev_hash": "73a38e5f888d70a3ea7b5fcb832d3c7ced6e4c3dea9a33bf8ac50c228f60ed2f",
+          "hash": "8e22c0cefe60d0cb1d8d5bc6cd6170c02f58e76c718ab5f610a1f8703ad8d412"
         },
         {
           "seq": 34,
@@ -766,8 +766,8 @@
             "state_digest": "be1f833845928e54d3a6855240d01b80f637ff94d51e6ed98c3871b57516c12f",
             "photo_count": 5
           },
-          "prev_hash": "fe3e09675dce5ad0df3f4ff0f54027406885259df43f73bdc5e2f9897ea19b23",
-          "hash": "d4afd81ecd415a8d2fa92f85d01fc777553a512636a3649196eacd2d3a2dc5e7"
+          "prev_hash": "8e22c0cefe60d0cb1d8d5bc6cd6170c02f58e76c718ab5f610a1f8703ad8d412",
+          "hash": "a7b33a95c0285a43b59fa968472eca1b6f6e7f9cc20a058894107069aeac9b9d"
         }
       ],
       "expected_state": [
@@ -1011,8 +1011,8 @@
         }
       ],
       "seal": {
-        "root_hash": "2fc04d29e044384baed6bbaa9058b29b1950af343eca608bc3a6941c43447a4a",
-        "root_mac_demo": "a0871db53951c5a1ebcc1f86998a06521d69303123c2ecee99b0c9c57dc6d17c",
+        "root_hash": "1970f044441ce47acd02abba69a32ccdc85fd0fc7e98f542cde94d4b0864b3b6",
+        "root_mac_demo": "18feadd88fd793a8f339628107ee24e048efadbe9c325fd6ddc2d7c9e794a071",
         "event_count": 34,
         "photo_count": 5,
         "state_digest": "be1f833845928e54d3a6855240d01b80f637ff94d51e6ed98c3871b57516c12f",
@@ -1247,10 +1247,10 @@
           "data": {
             "element_id": "c87ce377-27f3-5bdb-957e-a1610bf0b2cf",
             "status": "DANADO",
-            "note": "Quemadura circular de unos 8 cm junto a la placa."
+            "note": "Marca oscura con grietas y mancha anaranjada en el borde de la encimera."
           },
           "prev_hash": "7ed23e9a2fa610371277e31a1fe6befd88fef03cb886bf6cf1af05c411cba8e9",
-          "hash": "55fa57649b9564b83cb394aee2fdbaf4a63550cb90f59c78e5d636c5a6bc730a"
+          "hash": "43103db74ab773c7867b17eed837ae8a24862cb9bd1840073b3b39c9c64e8473"
         },
         {
           "seq": 6,
@@ -1262,8 +1262,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "55fa57649b9564b83cb394aee2fdbaf4a63550cb90f59c78e5d636c5a6bc730a",
-          "hash": "4390a2d670f760ecccb16cef6405ed745005217831e566cdd522199cd9d74fea"
+          "prev_hash": "43103db74ab773c7867b17eed837ae8a24862cb9bd1840073b3b39c9c64e8473",
+          "hash": "c9c78b24040d0214d426cd2df2dcd5974fcbcbb6992fef6ff2d8497e13489ac1"
         },
         {
           "seq": 7,
@@ -1275,8 +1275,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "4390a2d670f760ecccb16cef6405ed745005217831e566cdd522199cd9d74fea",
-          "hash": "8d6fb1711f0c642e5456d0843834cb1adb3ae38731ebb2830c7d8792ab03671a"
+          "prev_hash": "c9c78b24040d0214d426cd2df2dcd5974fcbcbb6992fef6ff2d8497e13489ac1",
+          "hash": "1a483c9c0148e602cfd1cec0c3817506bb8c94c0b8a65b02a7556ac074917071"
         },
         {
           "seq": 8,
@@ -1288,8 +1288,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "8d6fb1711f0c642e5456d0843834cb1adb3ae38731ebb2830c7d8792ab03671a",
-          "hash": "0cc4e8ed10bd38fa9ce9edcc8f47423a665edb0d53afd1b6e89be0d52ffa9d1e"
+          "prev_hash": "1a483c9c0148e602cfd1cec0c3817506bb8c94c0b8a65b02a7556ac074917071",
+          "hash": "43fa2a076c763ef029a03dbf6daedbbbd02104d663e9b15db9055b91f7bbfc6e"
         },
         {
           "seq": 9,
@@ -1301,8 +1301,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "0cc4e8ed10bd38fa9ce9edcc8f47423a665edb0d53afd1b6e89be0d52ffa9d1e",
-          "hash": "7bdd31c1a5bbb6ae3c7f2cbd082e8a35a5aeaac430b8217cd0940a0f13741764"
+          "prev_hash": "43fa2a076c763ef029a03dbf6daedbbbd02104d663e9b15db9055b91f7bbfc6e",
+          "hash": "7e52047e515f1c55402efac98573d68f5dd4484b8db1af939f04ad7ff1ee7cc7"
         },
         {
           "seq": 10,
@@ -1314,8 +1314,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "7bdd31c1a5bbb6ae3c7f2cbd082e8a35a5aeaac430b8217cd0940a0f13741764",
-          "hash": "ba35ef60d08465abd45a268ac26e8bc5e83314bc5a177350dfb5daff9de3c40a"
+          "prev_hash": "7e52047e515f1c55402efac98573d68f5dd4484b8db1af939f04ad7ff1ee7cc7",
+          "hash": "369a5f1777accad625ebf266c4caadbba2dc7e2743724473757f2c7dd2058161"
         },
         {
           "seq": 11,
@@ -1327,8 +1327,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "ba35ef60d08465abd45a268ac26e8bc5e83314bc5a177350dfb5daff9de3c40a",
-          "hash": "8fa1b20c567bd9cabc942818e22adcad1ba7fa18dfc098cfc8645a3d8a238202"
+          "prev_hash": "369a5f1777accad625ebf266c4caadbba2dc7e2743724473757f2c7dd2058161",
+          "hash": "b9433fa7f1a9a08597eb58e1de390335ad48a6bf89aa298c1196b07d347fd485"
         },
         {
           "seq": 12,
@@ -1340,8 +1340,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "8fa1b20c567bd9cabc942818e22adcad1ba7fa18dfc098cfc8645a3d8a238202",
-          "hash": "20cb60a9741027c016f7c3621602ecbd0db347356c11841da98212bac7f10a25"
+          "prev_hash": "b9433fa7f1a9a08597eb58e1de390335ad48a6bf89aa298c1196b07d347fd485",
+          "hash": "753a0f4ced75f6a363774c0baa85654a74e977aeeca4d9bfd0759e0ed27d874a"
         },
         {
           "seq": 13,
@@ -1353,8 +1353,8 @@
             "status": "DESGASTE_NORMAL",
             "note": "Cal en el grifo del lavabo."
           },
-          "prev_hash": "20cb60a9741027c016f7c3621602ecbd0db347356c11841da98212bac7f10a25",
-          "hash": "5cf4233de6e48af8db0083740ca96f367e97ba6438a2949bb486063cc1cbd0a3"
+          "prev_hash": "753a0f4ced75f6a363774c0baa85654a74e977aeeca4d9bfd0759e0ed27d874a",
+          "hash": "f9b2064f30eaed8573d580409b94a4c6bdca156db12939a011c6d233bbcdb4d1"
         },
         {
           "seq": 14,
@@ -1366,8 +1366,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "5cf4233de6e48af8db0083740ca96f367e97ba6438a2949bb486063cc1cbd0a3",
-          "hash": "eb9eb1dbf368c7c2cd596c8897172f3a9f9697932693779761db7f77a1745233"
+          "prev_hash": "f9b2064f30eaed8573d580409b94a4c6bdca156db12939a011c6d233bbcdb4d1",
+          "hash": "87558274d3eed3c980eeab57b8cace47d548c538a0bbccab789642605d61b42a"
         },
         {
           "seq": 15,
@@ -1377,10 +1377,10 @@
           "data": {
             "element_id": "2bebd98b-9511-5488-979d-13c2bb019fa4",
             "status": "DANADO",
-            "note": "Cuatro agujeros de tacos y pintura desconchada."
+            "note": "Pintura desconchada y desprendida en la pared."
           },
-          "prev_hash": "eb9eb1dbf368c7c2cd596c8897172f3a9f9697932693779761db7f77a1745233",
-          "hash": "6d2e53b7b73ac228eb7ec1101d204e0b43015af3abe8b31227f542525dc858b4"
+          "prev_hash": "87558274d3eed3c980eeab57b8cace47d548c538a0bbccab789642605d61b42a",
+          "hash": "2982c8b2398e3d147e4d669ed2b86ccf861faed39fdffeb1d7f9a97ae67dc06f"
         },
         {
           "seq": 16,
@@ -1392,8 +1392,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "6d2e53b7b73ac228eb7ec1101d204e0b43015af3abe8b31227f542525dc858b4",
-          "hash": "5306a560c6bced3a4b84dd4b581b7c1090c8aff064c1abfbbceaeeeb97e5fca1"
+          "prev_hash": "2982c8b2398e3d147e4d669ed2b86ccf861faed39fdffeb1d7f9a97ae67dc06f",
+          "hash": "3d94a3cb113605e1275306215153ccbed34b55a9305d4256bf60ceb08a059060"
         },
         {
           "seq": 17,
@@ -1405,8 +1405,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "5306a560c6bced3a4b84dd4b581b7c1090c8aff064c1abfbbceaeeeb97e5fca1",
-          "hash": "db40e09257009752153dfdf58582f66bbdffbbd0d2bcd4992072020c14874122"
+          "prev_hash": "3d94a3cb113605e1275306215153ccbed34b55a9305d4256bf60ceb08a059060",
+          "hash": "c96129e9be73ec0e1a0143397007f3587d4be59cb4d47830f1ab885a43a07c6e"
         },
         {
           "seq": 18,
@@ -1418,8 +1418,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "db40e09257009752153dfdf58582f66bbdffbbd0d2bcd4992072020c14874122",
-          "hash": "6271c44ace6001aac7acd7ee98d0232de0fc3469bef6c879b6eef82840a821d0"
+          "prev_hash": "c96129e9be73ec0e1a0143397007f3587d4be59cb4d47830f1ab885a43a07c6e",
+          "hash": "4714efd322e1607ffee33e893bad4901feaf26dabf04511128be27d164a6726e"
         },
         {
           "seq": 19,
@@ -1431,8 +1431,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "6271c44ace6001aac7acd7ee98d0232de0fc3469bef6c879b6eef82840a821d0",
-          "hash": "52dea1247f5c7a1c2f281929828c634e06e2b0b465a464b5bfb20c1c8ec6eb2b"
+          "prev_hash": "4714efd322e1607ffee33e893bad4901feaf26dabf04511128be27d164a6726e",
+          "hash": "dbb77475e109a122ef376580768be0481e80ea4ce4be534e585ef1834e220e87"
         },
         {
           "seq": 20,
@@ -1444,8 +1444,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "52dea1247f5c7a1c2f281929828c634e06e2b0b465a464b5bfb20c1c8ec6eb2b",
-          "hash": "5bf05614f5e7ce2aeab8bd910be0ef5c524d4a544c9f4ed3b76f3aa5eca96635"
+          "prev_hash": "dbb77475e109a122ef376580768be0481e80ea4ce4be534e585ef1834e220e87",
+          "hash": "cdc8c15713bd7dba4c91bf986dc61fc62c114f42af8900c91ad4a908a4c99622"
         },
         {
           "seq": 21,
@@ -1457,8 +1457,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "5bf05614f5e7ce2aeab8bd910be0ef5c524d4a544c9f4ed3b76f3aa5eca96635",
-          "hash": "44ac55948b0ca7d6bd9f9bdfcee87f02fceb9b8d8a1fc96bec264f020a06530a"
+          "prev_hash": "cdc8c15713bd7dba4c91bf986dc61fc62c114f42af8900c91ad4a908a4c99622",
+          "hash": "ab3bb64884ba906bbbafac7304e6b066bf9c35821ac01ab372b2e7fd3f04c754"
         },
         {
           "seq": 22,
@@ -1470,8 +1470,8 @@
             "status": "DESGASTE_NORMAL",
             "note": "Rozaduras de uso en la zona de paso."
           },
-          "prev_hash": "44ac55948b0ca7d6bd9f9bdfcee87f02fceb9b8d8a1fc96bec264f020a06530a",
-          "hash": "a9af4ffd9373df0a75f70bada755382a442cc9af20edfa9af8f8db5b478042cb"
+          "prev_hash": "ab3bb64884ba906bbbafac7304e6b066bf9c35821ac01ab372b2e7fd3f04c754",
+          "hash": "0adb44f487673998b324ed6095630f0bfb84ea555f258f913017e66eff8d86a1"
         },
         {
           "seq": 23,
@@ -1483,8 +1483,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "a9af4ffd9373df0a75f70bada755382a442cc9af20edfa9af8f8db5b478042cb",
-          "hash": "467240abb8ffb77bdba6c0b94fa162677bb5640d38ee13ff1b8197fa99026598"
+          "prev_hash": "0adb44f487673998b324ed6095630f0bfb84ea555f258f913017e66eff8d86a1",
+          "hash": "18c9b63e15a9b70882950c44365f4c76a1e225c77bb07612a56df27ba808151b"
         },
         {
           "seq": 24,
@@ -1494,10 +1494,10 @@
           "data": {
             "element_id": "08e274ce-8f7f-52f4-a847-66cb63dd929a",
             "status": "DANADO",
-            "note": "Tapicería rasgada en el brazo izquierdo."
+            "note": "Tapicería rota y relleno a la vista en los cojines."
           },
-          "prev_hash": "467240abb8ffb77bdba6c0b94fa162677bb5640d38ee13ff1b8197fa99026598",
-          "hash": "9abc51230a5ab7310a85de6740f7cf74a091b09cb00d53eb8eecc345481dcf23"
+          "prev_hash": "18c9b63e15a9b70882950c44365f4c76a1e225c77bb07612a56df27ba808151b",
+          "hash": "4ab1a6dde52008075c064537eb73582f18138935e9427d2e6b05b10a775cde90"
         },
         {
           "seq": 25,
@@ -1509,8 +1509,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "9abc51230a5ab7310a85de6740f7cf74a091b09cb00d53eb8eecc345481dcf23",
-          "hash": "23c474ec49ad98a5a8f58ead789aa0225e05395c1142e90eef0bddb79eb8b5a8"
+          "prev_hash": "4ab1a6dde52008075c064537eb73582f18138935e9427d2e6b05b10a775cde90",
+          "hash": "6bef11a77feeda88b69a518ae435cf955d3556998078f459823cf5fdac2673c8"
         },
         {
           "seq": 26,
@@ -1522,8 +1522,8 @@
             "status": "BUENO",
             "note": ""
           },
-          "prev_hash": "23c474ec49ad98a5a8f58ead789aa0225e05395c1142e90eef0bddb79eb8b5a8",
-          "hash": "30108bd74427ee1a369cf60acff32ad0fcb86be72650186908db5da82731b1e3"
+          "prev_hash": "6bef11a77feeda88b69a518ae435cf955d3556998078f459823cf5fdac2673c8",
+          "hash": "f6218a81369e9e84c7fd12eb816ebcbd581366c6464cbf627f2faa337a37ce00"
         },
         {
           "seq": 27,
@@ -1533,15 +1533,15 @@
           "data": {
             "photo_id": "cc649e1d-523b-5137-88b4-8739cbeb8a5b",
             "element_id": "c87ce377-27f3-5bdb-957e-a1610bf0b2cf",
-            "sha256_original": "3fcca94821c6abfe6892298a0e13180ad18e525ec7a5509dcbab849ccbb1b0cb",
-            "sha256_stored": "3fcca94821c6abfe6892298a0e13180ad18e525ec7a5509dcbab849ccbb1b0cb",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2723,
-            "mime": "image/png"
+            "sha256_original": "8652a7e8aa10038a91bf51335c006679481bc0f621efb57668dd848c130f1864",
+            "sha256_stored": "8652a7e8aa10038a91bf51335c006679481bc0f621efb57668dd848c130f1864",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 64352,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "30108bd74427ee1a369cf60acff32ad0fcb86be72650186908db5da82731b1e3",
-          "hash": "4b4b4289c54f9d31f4ce26f405b4c08d157a8fe5f533ed4e08483c1eb6445df3"
+          "prev_hash": "f6218a81369e9e84c7fd12eb816ebcbd581366c6464cbf627f2faa337a37ce00",
+          "hash": "552603e0e70f1a4fcbe00a184df8877218cba76be0caa8c68c6520cd01c16b72"
         },
         {
           "seq": 28,
@@ -1551,15 +1551,15 @@
           "data": {
             "photo_id": "91fc80b5-19b1-5b46-856a-e71eaaac4bee",
             "element_id": "2bebd98b-9511-5488-979d-13c2bb019fa4",
-            "sha256_original": "ce22f9541becd3bd7d8c3ed7e45d1f87934fc00a924869e2c5b3e08e7bddd14f",
-            "sha256_stored": "ce22f9541becd3bd7d8c3ed7e45d1f87934fc00a924869e2c5b3e08e7bddd14f",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2709,
-            "mime": "image/png"
+            "sha256_original": "c27039b46244087a6fd7883fe3b3d0b4ff437dc5e82e2322e9467fdb30cb708f",
+            "sha256_stored": "c27039b46244087a6fd7883fe3b3d0b4ff437dc5e82e2322e9467fdb30cb708f",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 116339,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "4b4b4289c54f9d31f4ce26f405b4c08d157a8fe5f533ed4e08483c1eb6445df3",
-          "hash": "351f9aca7e5efeee785cd9031fefddcae056973a2d0420394785d74a22f10913"
+          "prev_hash": "552603e0e70f1a4fcbe00a184df8877218cba76be0caa8c68c6520cd01c16b72",
+          "hash": "d6ed238593d302ed2add63de87f6fbd397c3ab94061b1ab4082e76f62a27b34c"
         },
         {
           "seq": 29,
@@ -1569,15 +1569,15 @@
           "data": {
             "photo_id": "9e541162-dffd-52e6-9113-87bcae54fa40",
             "element_id": "08e274ce-8f7f-52f4-a847-66cb63dd929a",
-            "sha256_original": "e8354183aacf8c0c59867e50ee1a95e5fbffdb113ceb81b01c781501e705338e",
-            "sha256_stored": "e8354183aacf8c0c59867e50ee1a95e5fbffdb113ceb81b01c781501e705338e",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2711,
-            "mime": "image/png"
+            "sha256_original": "2d9b370ff05bcca08e0d1390dbb8b715590347afb25d3132457d87947ae7f37c",
+            "sha256_stored": "2d9b370ff05bcca08e0d1390dbb8b715590347afb25d3132457d87947ae7f37c",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 77750,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "351f9aca7e5efeee785cd9031fefddcae056973a2d0420394785d74a22f10913",
-          "hash": "2f999a84d079176e682177f850ee2191f7cbc3c3c139b4ea7593e2a767f14fd9"
+          "prev_hash": "d6ed238593d302ed2add63de87f6fbd397c3ab94061b1ab4082e76f62a27b34c",
+          "hash": "1bedf1e885044c678dd07b0f79237466a332ae1a05ff48944ec45656bd546dfe"
         },
         {
           "seq": 30,
@@ -1587,15 +1587,15 @@
           "data": {
             "photo_id": "3ffc2a57-d1dc-5307-bfb2-1e2953c2dd0b",
             "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
-            "sha256_original": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
-            "sha256_stored": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
-            "width": 480,
-            "height": 360,
-            "size_bytes": 2060,
-            "mime": "image/png"
+            "sha256_original": "a242831c96b220b336e13ae9ccc6a1d2dbee0a5148f3651409d8702b06ebae1b",
+            "sha256_stored": "a242831c96b220b336e13ae9ccc6a1d2dbee0a5148f3651409d8702b06ebae1b",
+            "width": 800,
+            "height": 600,
+            "size_bytes": 72214,
+            "mime": "image/jpeg"
           },
-          "prev_hash": "2f999a84d079176e682177f850ee2191f7cbc3c3c139b4ea7593e2a767f14fd9",
-          "hash": "da395b84e241eaa087dbbe5fd944091d588a809af6d9ea2aec90daf782c7c1c7"
+          "prev_hash": "1bedf1e885044c678dd07b0f79237466a332ae1a05ff48944ec45656bd546dfe",
+          "hash": "9c789fcfb12d8361d4587f915630524dffcde3cdaee49c3b2068035585706b69"
         },
         {
           "seq": 31,
@@ -1607,8 +1607,8 @@
             "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
             "text": "Estoy de acuerdo: el suelo solo tiene el desgaste normal de uso."
           },
-          "prev_hash": "da395b84e241eaa087dbbe5fd944091d588a809af6d9ea2aec90daf782c7c1c7",
-          "hash": "ffa8aadb525bb7a49941e6de18a01659db43720d384c385f9291da893009a194"
+          "prev_hash": "9c789fcfb12d8361d4587f915630524dffcde3cdaee49c3b2068035585706b69",
+          "hash": "c4b2d07bc2b2190996bdc648ddda3ffb40464d8e0acc76bf37ef7db80621d64b"
         }
       ],
       "expected_state": [
@@ -1646,7 +1646,7 @@
               "name": "Encimera",
               "position": 4,
               "status": "DANADO",
-              "note": "Quemadura circular de unos 8 cm junto a la placa.",
+              "note": "Marca oscura con grietas y mancha anaranjada en el borde de la encimera.",
               "photo_ids": [
                 "cc649e1d-523b-5137-88b4-8739cbeb8a5b"
               ]
@@ -1742,7 +1742,7 @@
               "name": "Paredes",
               "position": 1,
               "status": "DANADO",
-              "note": "Cuatro agujeros de tacos y pintura desconchada.",
+              "note": "Pintura desconchada y desprendida en la pared.",
               "photo_ids": [
                 "91fc80b5-19b1-5b46-856a-e71eaaac4bee"
               ]
@@ -1825,7 +1825,7 @@
               "name": "Sofá",
               "position": 4,
               "status": "DANADO",
-              "note": "Tapicería rasgada en el brazo izquierdo.",
+              "note": "Tapicería rota y relleno a la vista en los cojines.",
               "photo_ids": [
                 "9e541162-dffd-52e6-9113-87bcae54fa40"
               ]

@@ -1,4 +1,4 @@
-"""Genera shared/hash-vectors.json, shared/demo-data.json y shared/demo-photos/*.png.
+"""Genera shared/hash-vectors.json, shared/demo-data.json y shared/demo-photos/*.jpg (que se leen, no se generan).
 
 Uso (desde la raíz del repo):  python shared/tools/gen_shared.py
 Solo usa la biblioteca estándar. Los resultados son deterministas.
@@ -8,10 +8,8 @@ from __future__ import annotations
 
 import base64
 import json
-import struct
 import sys
 import uuid
-import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,25 +27,17 @@ def did(label: str) -> str:
 # ---------------------------------------------------------------- fotos demo
 
 
-def png_bytes(width: int, height: int, seed: int, damaged: bool) -> bytes:
-    base = [(196, 180, 160), (170, 190, 200), (200, 200, 185), (185, 170, 190), (160, 180, 160)][seed % 5]
-    rows = bytearray()
-    for y in range(height):
-        rows.append(0)
-        for x in range(width):
-            shade = (x * 3 + y * 2 + seed * 17) % 24
-            r, g, b = (max(0, c - shade) for c in base)
-            if y > height * 2 // 3:
-                r, g, b = r - 40, g - 40, b - 45
-            if damaged and abs((x - width // 4) - (y - height // 5) * 1.3) < 4 and width // 4 < x < width * 3 // 4:
-                r, g, b = 40, 30, 25
-            rows += bytes((max(0, r), max(0, g), max(0, b)))
-
-    def chunk(tag: bytes, data: bytes) -> bytes:
-        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
-
-    ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(bytes(rows), 9)) + chunk(b"IEND", b"")
+def jpeg_size(data: bytes) -> tuple[int, int]:
+    """Anchura y altura leídas de la cabecera SOF de un JPEG (sin dependencias)."""
+    i = 2
+    while i + 9 < len(data):
+        if data[i] != 0xFF:
+            raise ValueError("JPEG mal formado")
+        marker = data[i + 1]
+        if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+            return int.from_bytes(data[i + 7 : i + 9], "big"), int.from_bytes(data[i + 5 : i + 7], "big")
+        i += 2 + int.from_bytes(data[i + 2 : i + 4], "big")
+    raise ValueError("JPEG sin cabecera SOF")
 
 
 # ---------------------------------------------------------------- plantillas
@@ -122,20 +112,18 @@ def build_demo() -> dict:
     tenant, landlord = did("user:inquilina"), did("user:casero")
     prop = did("property:lavapies")
     entry, exit_ = did("inspection:entrada"), did("inspection:salida")
-    photos_dir = SHARED / "demo-photos"
-    photos_dir.mkdir(exist_ok=True)
     photos: list[dict] = []
 
-    def add_photo(label: str, seed: int, damaged: bool) -> dict:
-        data = png_bytes(480, 360, seed, damaged)
-        rel = f"demo-photos/{label}.png"
-        (SHARED / rel).write_bytes(data)
+    def add_photo(label: str) -> dict:
+        rel = f"demo-photos/{label}.jpg"
+        data = (SHARED / rel).read_bytes()
+        width, height = jpeg_size(data)
         p = {
             "photo_id": did(f"photo:{label}"),
             "file": rel,
-            "mime": "image/png",
-            "width": 480,
-            "height": 360,
+            "mime": "image/jpeg",
+            "width": width,
+            "height": height,
             "size_bytes": len(data),
             "sha256": fg.sha256_hex(data),
         }
@@ -186,11 +174,11 @@ def build_demo() -> dict:
                  "data": {"element_id": e["element_id"], "status": status, "note": note}}
             )
             minute += 1
-    entry_photo_specs = [("entrada-encimera", 1, "Encimera", 0), ("entrada-sanitarios", 2, "Sanitarios", 1),
-                         ("entrada-dormitorio-paredes", 3, "Paredes", 2), ("entrada-sofa", 4, "Sofá", 3),
-                         ("entrada-salon-suelo", 4, "Suelo", 4)]
-    for label, rpos, name, seed in entry_photo_specs:
-        e_events.append(photo_event(add_photo(label, seed, False), find_el(e_rooms, rpos, name), tenant, ts("2025-09-01", minute)))
+    entry_photo_specs = [("entrada-encimera", 1, "Encimera"), ("entrada-sanitarios", 2, "Sanitarios"),
+                         ("entrada-dormitorio-paredes", 3, "Paredes"), ("entrada-sofa", 4, "Sofá"),
+                         ("entrada-salon-suelo", 4, "Suelo")]
+    for label, rpos, name in entry_photo_specs:
+        e_events.append(photo_event(add_photo(label), find_el(e_rooms, rpos, name), tenant, ts("2025-09-01", minute)))
         minute += 1
 
     tenant_sig = {"role": "INQUILINO", "user_id": tenant, "full_name": "Lucía Martín Gómez",
@@ -220,9 +208,9 @@ def build_demo() -> dict:
          "data": {"property_id": prop, "kind": "SALIDA", "based_on": entry, "template_key": "piso_estandar", "rooms": x_rooms}}
     ]
     exit_changes = {
-        (1, "Encimera"): ("DANADO", "Quemadura circular de unos 8 cm junto a la placa."),
-        (3, "Paredes"): ("DANADO", "Cuatro agujeros de tacos y pintura desconchada."),
-        (4, "Sofá"): ("DANADO", "Tapicería rasgada en el brazo izquierdo."),
+        (1, "Encimera"): ("DANADO", "Marca oscura con grietas y mancha anaranjada en el borde de la encimera."),
+        (3, "Paredes"): ("DANADO", "Pintura desconchada y desprendida en la pared."),
+        (4, "Sofá"): ("DANADO", "Tapicería rota y relleno a la vista en los cojines."),
         (4, "Suelo"): ("DESGASTE_NORMAL", "Rozaduras de uso en la zona de paso."),
         (2, "Grifos"): ("DESGASTE_NORMAL", "Cal en el grifo del lavabo."),
     }
@@ -235,11 +223,11 @@ def build_demo() -> dict:
                  "data": {"element_id": e["element_id"], "status": status, "note": note}}
             )
             minute += 1
-    for label, rpos, name, seed, dmg in [("salida-encimera", 1, "Encimera", 0, True),
-                                         ("salida-dormitorio-paredes", 3, "Paredes", 2, True),
-                                         ("salida-sofa", 4, "Sofá", 3, True),
-                                         ("salida-salon-suelo", 4, "Suelo", 4, False)]:
-        x_events.append(photo_event(add_photo(label, seed, dmg), find_el(x_rooms, rpos, name), landlord, ts("2026-06-30", minute)))
+    for label, rpos, name in [("salida-encimera", 1, "Encimera"),
+                                         ("salida-dormitorio-paredes", 3, "Paredes"),
+                                         ("salida-sofa", 4, "Sofá"),
+                                         ("salida-salon-suelo", 4, "Suelo")]:
+        x_events.append(photo_event(add_photo(label), find_el(x_rooms, rpos, name), landlord, ts("2026-06-30", minute)))
         minute += 1
     x_events.append(
         {"type": "COMENTARIO_ANADIDO", "actor": tenant, "at": ts("2026-06-30", minute + 30),
