@@ -33,6 +33,11 @@ services:
       FG_URL_SIGNING_KEY: ${FG_URL_SIGNING_KEY:?define FG_URL_SIGNING_KEY en .env}
       FG_PUBLIC_BASE_URL: ${FG_PUBLIC_BASE_URL:?define FG_PUBLIC_BASE_URL en .env}
       FG_CORS_ORIGINS: ${FG_CORS_ORIGINS:?define FG_CORS_ORIGINS en .env}
+    # La API no necesita privilegios ni capacidades (web y db sí).
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     volumes:
       - uploads:/data/uploads
 

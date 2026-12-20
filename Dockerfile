@@ -11,8 +11,9 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM python:3.13-slim AS api
+# FG_ENV=prod: sin secretos el contenedor falla al arrancar en vez de usar los de desarrollo.
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    FG_SHARED_DIR=/srv/shared FG_STORAGE_DIR=/data/uploads
+    FG_ENV=prod FG_SHARED_DIR=/srv/shared FG_STORAGE_DIR=/data/uploads
 WORKDIR /srv/backend
 COPY backend/pyproject.toml ./
 COPY backend/app/ ./app/
