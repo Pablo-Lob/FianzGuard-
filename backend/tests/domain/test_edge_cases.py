@@ -186,3 +186,118 @@ def test_verify_seal_mac_rejects(mac: object) -> None:
 def test_name_commit_rejects_bad_nonce(nonce: str) -> None:
     with pytest.raises(CanonicalError):
         name_commit(nonce, "Lucía")
+
+
+# --- Endurecimiento de la verificación (R1, R3, R4, R5) ---------------------------------------------------------
+
+
+def _verify_events(events: list[dict], records: dict | None = None, mutate=None) -> list:
+    """Verifica una cadena re-hasheada con un sello coherente con ella (como haría quien reescribe la cadena)."""
+    chain = build_chain(INSPECTION_ID, events)
+    if mutate is not None:
+        mutate(chain)
+    pairs = live_photos(chain)
+    root = root_hash(INSPECTION_ID, len(chain), chain[-1]["hash"], pairs)
+    return verify_inspection(
+        INSPECTION_ID,
+        chain,
+        [],
+        pairs,
+        {photo_id: sha for photo_id, sha in pairs},
+        root,
+        seal_mac(KEY, root, SEALED),
+        KEY,
+        None,
+        sealed=SEALED,
+        records=records or EMPTY_RECORDS,
+    )
+
+
+def _closing(at: str = "2026-12-20T09:04:00.000Z", photos: int = 1) -> dict:
+    return _event("CERRADA", at, {"state_digest": state_digest(INSPECTION_ID, []), "photo_count": photos})
+
+
+PHOTO_EVENT = _event("FOTO_ANADIDA", "2026-12-20T09:01:00.000Z", {"photo_id": "p1", "sha256_stored": SHA_A})
+
+
+def test_two_closing_events_are_a_broken_chain() -> None:
+    events = [_event("INSPECCION_CREADA", "2026-12-20T09:00:00.000Z", {}), PHOTO_EVENT]
+    problems = _verify_events([*events, _closing("2026-12-20T09:02:00.000Z"), _closing()])
+    assert [(p.code, p.detail) for p in problems] == [(ProblemCode.CHAIN_BROKEN, "hay más de un evento CERRADA")]
+
+
+def test_two_closing_events_with_a_trailing_event_report_both_problems() -> None:
+    events = [
+        _closing("2026-12-20T09:02:00.000Z"),
+        _closing(),
+        _event("FIRMAS_REINICIADAS", "2026-12-20T09:05:00.000Z", {}),
+    ]
+    details = [p.detail for p in _verify_events(events) if p.code == ProblemCode.CHAIN_BROKEN]
+    assert details == ["hay más de un evento CERRADA", "la cadena no termina en un evento CERRADA"]
+
+
+def _photo_records(**extra: object) -> dict:
+    return {**EMPTY_RECORDS, "photos": [{"photo_id": "p1", **extra}]}
+
+
+def test_photo_created_at_and_uploaded_by_must_match_the_event() -> None:
+    events = [PHOTO_EVENT, _closing()]
+    assert _verify_events(events, _photo_records()) == []  # sin las claves no se comprueba
+    ok = _photo_records(created_at=PHOTO_EVENT["at"], uploaded_by=ACTOR)
+    assert _verify_events(events, ok) == []
+    for extra in ({"created_at": "2020-01-01T00:00:00.000Z"}, {"uploaded_by": "otro-usuario"}):
+        problems = _verify_events(events, _photo_records(**extra))
+        assert [(p.code, p.detail, p.photo_id) for p in problems] == [
+            (ProblemCode.STATE_DIGEST, "los datos de la foto no coinciden con la cadena", "p1")
+        ]
+
+
+def test_live_photo_missing_from_the_chain_is_reported_once() -> None:
+    records = {**EMPTY_RECORDS, "photos": [{"photo_id": "p1"}, {"photo_id": "p9", "created_at": "x"}]}
+    problems = _verify_events([PHOTO_EVENT, _closing()], records)
+    assert [(p.code, p.detail, p.photo_id) for p in problems] == [
+        (ProblemCode.STATE_DIGEST, "la foto no está en la cadena", "p9")
+    ]
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"photo_id": ["p1"], "sha256_stored": SHA_A},
+        {"photo_id": {"a": 1}, "sha256_stored": SHA_A},
+        {"sha256_stored": SHA_A},
+        {"photo_id": "p1"},
+        {"photo_id": "p1", "sha256_stored": ["x"]},
+    ],
+)
+def test_malformed_photo_event_never_raises(data: dict) -> None:
+    problems = _verify_events([_event("FOTO_ANADIDA", PHOTO_EVENT["at"], data), _closing(photos=0)])
+    assert [p.code for p in problems] == [ProblemCode.STATE_DIGEST]
+    assert problems[0].detail == "evento FOTO_ANADIDA mal formado"
+
+
+def test_unhashable_ids_in_other_events_never_raise() -> None:
+    events = [
+        _event("FOTO_RETIRADA", "2026-12-20T09:00:00.000Z", {"photo_id": ["p1"]}),
+        _event("COMENTARIO_ANADIDO", "2026-12-20T09:00:30.000Z", {"comment_id": ["c1"], "text": "x"}),
+        _closing(photos=0),
+    ]
+    problems = _verify_events(events)
+    assert [p.detail for p in problems] == ["evento COMENTARIO_ANADIDO mal formado"]
+
+
+@pytest.mark.parametrize("bad", [[], "texto", None, 3])
+def test_event_data_that_is_not_an_object_never_raises(bad: object) -> None:
+    def corrupt(chain: list[dict]) -> None:
+        for event in chain:
+            if event["type"] in ("FOTO_ANADIDA", "FOTO_RETIRADA", "COMENTARIO_ANADIDO"):
+                event["data"] = bad
+
+    events = [
+        PHOTO_EVENT,
+        _event("FOTO_RETIRADA", "2026-12-20T09:02:00.000Z", {"photo_id": "p1"}),
+        _event("COMENTARIO_ANADIDO", "2026-12-20T09:03:00.000Z", {"comment_id": "c1", "text": "x"}),
+        _closing(photos=0),
+    ]
+    codes = {p.code for p in _verify_events(events, mutate=corrupt)}
+    assert ProblemCode.EVENT_HASH in codes

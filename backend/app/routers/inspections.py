@@ -32,6 +32,16 @@ def _delete_files(ctx: Ctx, keys: list[str]) -> None:
         ctx.storage.delete(key)
 
 
+def _put_files(ctx: Ctx, files: dict[str, bytes]) -> None:
+    """Escribe los ficheros; si uno falla, borra los ya escritos (y el parcial) antes de propagar el error."""
+    for key, data in files.items():
+        try:
+            ctx.storage.put(key, data)
+        except BaseException:
+            _delete_files(ctx, list(files))
+            raise
+
+
 def _commit_with_files(ctx: Ctx, written: list[str]) -> None:
     """Si la base de datos falla, no quedan ficheros huérfanos."""
     committed = False
@@ -104,7 +114,7 @@ def upload_photo(
         uploaded_by=user_id,
     )
     stale = service.reset_signatures(ctx, inspection, user_id)
-    append_event(
+    record = append_event(
         ctx.db,
         inspection_id,
         EventType.FOTO_ANADIDA,
@@ -120,10 +130,10 @@ def upload_photo(
             "mime": photo.mime,
         },
     )
+    photo.created_at = record.occurred_at  # la verificación exige que coincida con el "at" del evento
     ctx.db.add(photo)
     inspection.version += 1
-    ctx.storage.put(photo.storage_key, image.data)
-    ctx.storage.put(photo.thumb_key, image.thumb)
+    _put_files(ctx, {photo.storage_key: image.data, photo.thumb_key: image.thumb})
     _commit_with_files(ctx, [photo.storage_key, photo.thumb_key])
     _delete_files(ctx, stale)
     return service.photo_out(ctx, photo)
@@ -231,7 +241,7 @@ def sign(inspection_id: str, body: schemas.SignIn, ctx: Context, user: CurrentUs
     inspection.version += 1
     written = [signature.drawn_key] if drawn else []
     if drawn:
-        ctx.storage.put(signature.drawn_key, drawn)
+        _put_files(ctx, {signature.drawn_key: drawn})
     _commit_with_files(ctx, written)
     return service.detail(ctx, inspection, role)
 

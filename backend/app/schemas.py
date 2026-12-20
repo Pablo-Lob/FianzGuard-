@@ -22,6 +22,17 @@ def _clean(value: str) -> str:
     return normalize_text(value.replace("\r\n", "\n")).strip()
 
 
+def _limit(max_length: int) -> AfterValidator:
+    """Longitud máxima tras normalizar: NFC puede alargar el texto (p. ej. U+0344 pasa a dos caracteres)."""
+
+    def check(value: str) -> str:
+        if len(value) > max_length:
+            raise ValueError(f"no puede superar {max_length} caracteres")
+        return value
+
+    return AfterValidator(check)
+
+
 def _required(value: str) -> str:
     if not value:
         raise ValueError("no puede estar vacío")
@@ -42,12 +53,14 @@ def _iso_date(value: str) -> str:
 
 
 def _text(max_length: int):
-    return Annotated[str, Field(max_length=max_length), AfterValidator(_clean), AfterValidator(_required)]
+    return Annotated[
+        str, Field(max_length=max_length), AfterValidator(_clean), _limit(max_length), AfterValidator(_required)
+    ]
 
 
-Email = Annotated[str, Field(max_length=254), AfterValidator(_clean), AfterValidator(_email)]
+Email = Annotated[str, Field(max_length=254), AfterValidator(_clean), _limit(254), AfterValidator(_email)]
 Password = Annotated[str, Field(min_length=1, max_length=128)]
-Note = Annotated[str, Field(max_length=1000), AfterValidator(_clean)]
+Note = Annotated[str, Field(max_length=1000), AfterValidator(_clean), _limit(1000)]
 
 
 class In(BaseModel):

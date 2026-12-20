@@ -13,6 +13,17 @@ class Base(DeclarativeBase):
     pass
 
 
+SEAL_FROZEN_COLUMNS = (
+    "inspection_id",
+    "root_hash",
+    "root_mac",
+    "pdf_sha256",
+    "sealed_at",
+    "event_count",
+    "photo_count",
+    "state_digest",
+)
+
 # Los borradores se pueden borrar (baja de cuenta); lo sellado, no.
 SQLITE_TRIGGERS = (
     """CREATE TRIGGER IF NOT EXISTS audit_events_no_update BEFORE UPDATE ON audit_events
@@ -26,6 +37,12 @@ SQLITE_TRIGGERS = (
     """CREATE TRIGGER IF NOT EXISTS inspections_sealed_no_delete BEFORE DELETE ON inspections
        WHEN OLD.status = 'CERRADA'
        BEGIN SELECT RAISE(ABORT, 'inspeccion sellada'); END""",
+    # El sello no se reescribe ni se borra; pdf_key sí cambia (baja de cuenta, regenerar el PDF).
+    f"""CREATE TRIGGER IF NOT EXISTS seals_no_update BEFORE UPDATE ON seals
+       WHEN {" OR ".join(f"OLD.{c} IS NOT NEW.{c}" for c in SEAL_FROZEN_COLUMNS)}
+       BEGIN SELECT RAISE(ABORT, 'seals es inmutable'); END""",
+    """CREATE TRIGGER IF NOT EXISTS seals_no_delete BEFORE DELETE ON seals
+       BEGIN SELECT RAISE(ABORT, 'seals es inmutable'); END""",
 )
 
 POSTGRES_TRIGGERS = (
@@ -44,6 +61,11 @@ POSTGRES_TRIGGERS = (
        FOR EACH ROW EXECUTE FUNCTION fg_forbid_sealed_event()""",
     """CREATE OR REPLACE TRIGGER inspections_sealed_no_change BEFORE UPDATE OR DELETE ON inspections
        FOR EACH ROW WHEN (OLD.status = 'CERRADA') EXECUTE FUNCTION fg_forbid()""",
+    f"""CREATE OR REPLACE TRIGGER seals_no_update BEFORE UPDATE ON seals
+       FOR EACH ROW WHEN ({" OR ".join(f"OLD.{c} IS DISTINCT FROM NEW.{c}" for c in SEAL_FROZEN_COLUMNS)})
+       EXECUTE FUNCTION fg_forbid()""",
+    """CREATE OR REPLACE TRIGGER seals_no_delete BEFORE DELETE ON seals
+       FOR EACH ROW EXECUTE FUNCTION fg_forbid()""",
 )
 
 

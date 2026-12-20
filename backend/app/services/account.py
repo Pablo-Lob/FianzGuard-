@@ -100,11 +100,30 @@ def _leave_property(ctx: Ctx, member: PropertyMember, user_id: str) -> list[str]
     return files
 
 
+def _lock_properties(ctx: Ctx, property_ids: list[str]) -> None:
+    """SELECT ... FOR UPDATE de las viviendas y sus inspecciones antes de decidir qué borradores se borran.
+
+    Mismo orden que el resto de operaciones (create_inspection bloquea Property; lock_for_write, Inspection) y
+    estable dentro de cada tabla (por id) para evitar interbloqueos. SQLite ya serializa con BEGIN IMMEDIATE y
+    omite el FOR UPDATE.
+    """
+    if not property_ids:
+        return
+    properties = select(Property).where(Property.id.in_(property_ids)).order_by(Property.id).with_for_update()
+    ctx.db.execute(properties).all()
+    inspections = (
+        select(Inspection).where(Inspection.property_id.in_(property_ids)).order_by(Inspection.id).with_for_update()
+    )
+    ctx.db.execute(inspections).all()
+
+
 def delete_account(ctx: Ctx, user_id: str) -> None:
     db = ctx.db
     begin_write(db)
     files: list[str] = []
-    for member in db.scalars(select(PropertyMember).where(PropertyMember.user_id == user_id)).all():
+    members = db.scalars(select(PropertyMember).where(PropertyMember.user_id == user_id)).all()
+    _lock_properties(ctx, sorted(member.property_id for member in members))
+    for member in members:
         files += _leave_property(ctx, member, user_id)
     pending = or_(Invitation.created_by == user_id, Invitation.used_by == user_id)
     db.execute(delete(Invitation).where(pending, Invitation.used_at.is_(None)))

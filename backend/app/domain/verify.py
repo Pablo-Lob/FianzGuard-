@@ -15,14 +15,32 @@ from app.domain.seal import name_commit, root_hash, state_digest, verify_seal_ma
 PHOTO_FIELDS = ("sha256_original", "width", "height", "size_bytes", "mime")
 
 
+def is_photo_added(event: Mapping[str, Any]) -> bool:
+    """FOTO_ANADIDA bien formado: data es un objeto y photo_id y sha256_stored son cadenas."""
+    data = event.get("data")
+    return (
+        event.get("type") == EventType.FOTO_ANADIDA
+        and isinstance(data, Mapping)
+        and isinstance(data.get("photo_id"), str)
+        and isinstance(data.get("sha256_stored"), str)
+    )
+
+
 def live_photos(chain: Iterable[Mapping[str, Any]]) -> list[tuple[str, str]]:
-    """Pares (photo_id, sha256_stored) de las fotos añadidas y no retiradas según la cadena."""
+    """Pares (photo_id, sha256_stored) de las fotos añadidas y no retiradas según la cadena.
+
+    Los eventos mal formados (data que no es un objeto, ids o hashes que no son cadenas) se ignoran:
+    quien verifica los señala aparte y la raíz recalculada ya no cuadra con el sello.
+    """
     added: dict[str, str] = {}
     for event in chain:
-        if event["type"] == EventType.FOTO_ANADIDA:
-            added[event["data"]["photo_id"]] = event["data"]["sha256_stored"]
-        elif event["type"] == EventType.FOTO_RETIRADA:
-            added.pop(event["data"]["photo_id"], None)
+        data = event.get("data")
+        if is_photo_added(event):
+            added[data["photo_id"]] = data["sha256_stored"]
+        elif event.get("type") == EventType.FOTO_RETIRADA and isinstance(data, Mapping):
+            photo_id = data.get("photo_id")
+            if isinstance(photo_id, str):
+                added.pop(photo_id, None)
     return list(added.items())
 
 
@@ -30,9 +48,11 @@ def _check_closing(
     inspection_id: str, chain: Sequence[Mapping[str, Any]], rooms: Iterable[Mapping[str, Any]], photo_count: int
 ) -> list[VerifyProblem]:
     closing = chain[-1] if chain else None
-    if closing is None or closing.get("type") != EventType.CERRADA or not isinstance(closing.get("data"), Mapping):
-        return [VerifyProblem(ProblemCode.CHAIN_BROKEN, "la cadena no termina en un evento CERRADA")]
     problems: list[VerifyProblem] = []
+    if sum(1 for event in chain if event.get("type") == EventType.CERRADA) > 1:
+        problems.append(VerifyProblem(ProblemCode.CHAIN_BROKEN, "hay más de un evento CERRADA"))
+    if closing is None or closing.get("type") != EventType.CERRADA or not isinstance(closing.get("data"), Mapping):
+        return [*problems, VerifyProblem(ProblemCode.CHAIN_BROKEN, "la cadena no termina en un evento CERRADA")]
     seq = len(chain)
     try:
         digest = state_digest(inspection_id, rooms)
@@ -60,7 +80,7 @@ def _check_photos(photos: Sequence[tuple[str, str]], disk_sha: Mapping[str, str 
 
 
 def _by_type(chain: Iterable[Mapping[str, Any]], type_: EventType) -> list[Mapping[str, Any]]:
-    return [e for e in chain if e["type"] == type_ and isinstance(e.get("data"), Mapping)]
+    return [e for e in chain if e.get("type") == type_ and isinstance(e.get("data"), Mapping)]
 
 
 def _same(expected: Any, actual: Any) -> bool:
@@ -89,39 +109,54 @@ def _check_records(chain: Sequence[Mapping[str, Any]], records: Mapping[str, Any
     """Contrasta con la cadena lo que se muestra desde tablas que no entran en el state_digest."""
     problems: list[VerifyProblem] = []
 
-    def mismatch(detail: str, photo_id: str | None = None) -> None:
-        problems.append(VerifyProblem(ProblemCode.STATE_DIGEST, detail, photo_id=photo_id))
+    def mismatch(detail: str, photo_id: str | None = None, seq: int | None = None) -> None:
+        seq = seq if type(seq) is int else None
+        problems.append(VerifyProblem(ProblemCode.STATE_DIGEST, detail, seq=seq, photo_id=photo_id))
 
     for created in _by_type(chain, EventType.INSPECCION_CREADA)[:1]:
         for field in ("property_id", "kind"):
             if field in created["data"] and created["data"][field] != records[field]:
                 mismatch(f"la inspección no coincide con la cadena: {field}")
 
-    added = {e["data"].get("photo_id"): e["data"] for e in _by_type(chain, EventType.FOTO_ANADIDA)}
+    for event in _by_type(chain, EventType.FOTO_ANADIDA):
+        if not is_photo_added(event):
+            mismatch("evento FOTO_ANADIDA mal formado", seq=event.get("seq"))
+    added = {e["data"]["photo_id"]: e for e in _by_type(chain, EventType.FOTO_ANADIDA) if is_photo_added(e)}
+    in_chain = {photo_id for photo_id, _ in live_photos(chain)}
     for row in records["photos"]:
-        data = added.get(row["photo_id"], {})
-        if any(field in data and not _same(data[field], row[field]) for field in PHOTO_FIELDS):
+        if row["photo_id"] not in in_chain:
+            mismatch("la foto no está en la cadena", row["photo_id"])
+            continue
+        event = added[row["photo_id"]]
+        data = event["data"]
+        # created_at y uploaded_by pueden no venir (los vectores compartidos no los traen)
+        extra = (("created_at", "at"), ("uploaded_by", "actor"))
+        if any(field in data and not _same(data[field], row[field]) for field in PHOTO_FIELDS) or any(
+            key in row and not _same(event.get(source), row[key]) for key, source in extra
+        ):
             mismatch("los datos de la foto no coinciden con la cadena", row["photo_id"])
 
-    comments = {
-        e["data"].get("comment_id"): {
-            "comment_id": e["data"].get("comment_id"),
+    comments = {}
+    for e in _by_type(chain, EventType.COMENTARIO_ANADIDO):
+        if not isinstance(e["data"].get("comment_id"), str):
+            mismatch("evento COMENTARIO_ANADIDO mal formado", seq=e.get("seq"))
+            continue
+        comments[e["data"]["comment_id"]] = {
+            "comment_id": e["data"]["comment_id"],
             "element_id": e["data"].get("element_id"),
-            "user_id": e["actor"],
+            "user_id": e.get("actor"),
             "text": e["data"].get("text"),
-            "created_at": e["at"],
+            "created_at": e.get("at"),
         }
-        for e in _by_type(chain, EventType.COMENTARIO_ANADIDO)
-    }
     rows = {row["comment_id"]: dict(row) for row in records["comments"]}
     if comments.keys() != rows.keys() or not all(_same(comments[i], rows[i]) for i in rows):
         mismatch("los comentarios no coinciden con la cadena")
 
     signed: dict[str, Mapping[str, Any]] = {}
     for event in chain:
-        if event["type"] == EventType.FIRMAS_REINICIADAS:
+        if event.get("type") == EventType.FIRMAS_REINICIADAS:
             signed.clear()
-        elif event["type"] == EventType.FIRMADA and isinstance(event.get("data"), Mapping):
+        elif event.get("type") == EventType.FIRMADA and isinstance(event.get("data"), Mapping):
             signed[str(event["data"].get("role"))] = event
     roles = sorted(row["role"] for row in records["signatures"])
     if roles != sorted(signed) or not all(_signature_matches(r, signed[r["role"]]) for r in records["signatures"]):

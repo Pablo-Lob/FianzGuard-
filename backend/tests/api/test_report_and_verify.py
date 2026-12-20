@@ -23,8 +23,13 @@ def _check(client, inspection_id: str, kind: str, data: bytes) -> dict:
     return client.post(url, files={"file": ("f", data, "application/octet-stream")}).json()
 
 
-def _database(settings) -> sqlite3.Connection:
-    return sqlite3.connect(settings.database_url.removeprefix("sqlite:///"), isolation_level=None)
+def _database(settings, *, drop_triggers: bool = False) -> sqlite3.Connection:
+    """Conexión directa a SQLite; con drop_triggers se quitan los triggers (como quien tiene acceso a la BD)."""
+    connection = sqlite3.connect(settings.database_url.removeprefix("sqlite:///"), isolation_level=None)
+    if drop_triggers:
+        for (name,) in connection.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'").fetchall():
+            connection.execute(f"DROP TRIGGER {name}")
+    return connection
 
 
 def test_sealed_pdf_contains_hashes_signatures_and_root(flat, client):
@@ -113,7 +118,7 @@ def test_triggers_block_writes_on_sealed_data(flat, settings):
 )
 def test_tampering_the_database_is_detected(flat, client, settings, statement, code):
     detail, _, _ = flat.sealed_entry()
-    database = _database(settings)
+    database = _database(settings, drop_triggers=True)
     database.execute(statement)
     database.close()
     result = _verify(client, detail["id"])
@@ -184,7 +189,7 @@ def _sealed_with_comment(flat) -> tuple[dict, dict, bytes]:
 def test_tampering_data_outside_the_state_digest_is_detected(flat, client, settings, statement, params, code):
     detail, _, original = _sealed_with_comment(flat)
     assert _verify(client, detail["id"])["result"] == "INTEGRO"
-    database = _database(settings)
+    database = _database(settings, drop_triggers=True)
     assert database.execute(statement, params).rowcount > 0
     database.close()
     result = _verify(client, detail["id"])
@@ -194,7 +199,7 @@ def test_tampering_data_outside_the_state_digest_is_detected(flat, client, setti
 
 def test_forged_pdf_is_never_authentic(flat, client, settings):
     detail, seal, _ = flat.sealed_entry()
-    database = _database(settings)
+    database = _database(settings, drop_triggers=True)
     database.execute("UPDATE seals SET pdf_sha256 = ?", (hashlib.sha256(FAKE_PDF).hexdigest(),))
     database.close()
     assert _check(client, detail["id"], "pdf", FAKE_PDF) == {"match": False, "method": None, "root_in_pdf": None}

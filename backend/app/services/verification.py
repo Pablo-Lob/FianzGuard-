@@ -12,9 +12,9 @@ from app.deps import Ctx
 from app.domain.canonical import CanonicalError, sha256_hex
 from app.domain.chain import EventType, ProblemCode, VerifyProblem, verify_chain
 from app.domain.seal import root_hash, verify_seal_mac
-from app.domain.verify import PHOTO_FIELDS, live_photos, verify_inspection
+from app.domain.verify import PHOTO_FIELDS, is_photo_added, live_photos, verify_inspection
 from app.errors import not_found
-from app.models import Comment, Inspection, Photo, Property, Seal, Signature, SignerPii, User
+from app.models import AuditEvent, Comment, Inspection, Photo, Property, Seal, Signature, SignerPii, User
 from app.services.events import load_events, to_chain
 from app.services.inspections import room_tree
 from app.services.pdf import ROOT_MARKER
@@ -49,7 +49,15 @@ def _records(ctx: Ctx, inspection: Inspection, photos: list[Photo]) -> dict:
     return {
         "property_id": inspection.property_id,
         "kind": inspection.kind,
-        "photos": [{"photo_id": p.id, **{f: getattr(p, f) for f in PHOTO_FIELDS}} for p in photos],
+        "photos": [
+            {
+                "photo_id": p.id,
+                **{f: getattr(p, f) for f in PHOTO_FIELDS},
+                "created_at": p.created_at,
+                "uploaded_by": p.uploaded_by,
+            }
+            for p in photos
+        ],
         "comments": [
             {
                 "comment_id": c.id,
@@ -94,6 +102,21 @@ def _authentic_chain(ctx: Ctx, inspection: Inspection, seal: Seal) -> list[dict]
     return chain if valid else None
 
 
+def _disk_sha(ctx: Ctx, photo: Photo) -> str | None:
+    """SHA-256 del fichero de la foto; una clave inválida o un error de E/S cuentan como fichero ausente."""
+    try:
+        data = ctx.storage.get(photo.storage_key)
+    except (ValueError, OSError):
+        logger.warning("No se puede leer la foto %s del almacenamiento", photo.id, exc_info=True)
+        return None
+    return None if data is None else sha256_hex(data)
+
+
+def _has_closing_event(ctx: Ctx, inspection_id: str) -> bool:
+    query = select(AuditEvent.id).where(AuditEvent.inspection_id == inspection_id, AuditEvent.type == EventType.CERRADA)
+    return ctx.db.scalars(query.limit(1)).first() is not None
+
+
 def verify(ctx: Ctx, inspection_id: str, qr_root: str | None) -> schemas.VerifyOut:
     inspection = _inspection(ctx, inspection_id)
     seal = ctx.db.get(Seal, inspection_id)
@@ -113,15 +136,12 @@ def verify(ctx: Ctx, inspection_id: str, qr_root: str | None) -> schemas.VerifyO
         photos=[],
     )
     if seal is None:
-        if inspection.status == "CERRADA":
+        if inspection.status == "CERRADA" or _has_closing_event(ctx, inspection_id):
             out.result = "MANIPULADO"
             out.problems = [schemas.VerifyProblemOut(code=ProblemCode.CHAIN_BROKEN, detail="falta el sello")]
         return out
 
-    disk_sha = {}
-    for photo in photos:
-        data = ctx.storage.get(photo.storage_key)
-        disk_sha[photo.id] = None if data is None else sha256_hex(data)
+    disk_sha = {photo.id: _disk_sha(ctx, photo) for photo in photos}
     tree = room_tree(ctx.db, inspection_id)
     problems: list[VerifyProblem] = verify_inspection(
         inspection_id,
@@ -156,7 +176,7 @@ def check_photo(ctx: Ctx, inspection_id: str, data: bytes) -> schemas.PhotoCheck
     chain = None if seal is None else _authentic_chain(ctx, inspection, seal)
     if chain is not None:
         digest = sha256_hex(data)
-        added = {e["data"]["photo_id"]: e["data"] for e in chain if e["type"] == EventType.FOTO_ANADIDA}
+        added = {e["data"]["photo_id"]: e["data"] for e in chain if is_photo_added(e)}
         photos = _live_photos(ctx, inspection_id)
         for matched_on, attribute in (("ORIGINAL", "sha256_original"), ("STORED", "sha256_stored")):
             for photo in photos:
