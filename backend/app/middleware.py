@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
+from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
-
-
-class _TooLarge(Exception):
-    pass
 
 
 class BodyLimitMiddleware:
@@ -33,10 +30,7 @@ class BodyLimitMiddleware:
             message = await receive()
             received += len(message.get("body", b""))
             if received > self.max_bytes:
-                raise _TooLarge
+                raise HTTPException(413)  # FastAPI la deja pasar al manejador de errores
             return message
 
-        try:
-            await self.app(scope, limited, send)
-        except _TooLarge:
-            await response(scope, receive, send)
+        await self.app(scope, limited, send)

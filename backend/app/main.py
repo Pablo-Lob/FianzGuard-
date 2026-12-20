@@ -23,7 +23,7 @@ from app.storage import LocalStorage
 logger = logging.getLogger(__name__)
 
 MULTIPART_MARGIN = 1024 * 1024
-HTTP_CODES = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED"}
+HTTP_CODES = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 413: "FILE_TOO_LARGE"}
 
 
 def _error(status: int, code: str, message: str, fields: list[dict] | None = None) -> JSONResponse:
