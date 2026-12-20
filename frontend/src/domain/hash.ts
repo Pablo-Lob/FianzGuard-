@@ -2,6 +2,10 @@ import { CanonicalError } from './canonical.ts';
 
 export const HEX64_RE = /^[0-9a-f]{64}$/;
 
+export function isHex64(value: unknown): value is string {
+  return typeof value === 'string' && HEX64_RE.test(value);
+}
+
 export function toHex(bytes: Uint8Array): string {
   let out = '';
   for (const b of bytes) out += b.toString(16).padStart(2, '0');

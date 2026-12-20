@@ -38,7 +38,7 @@ function serialize(value: unknown): string {
     if (normalizeText(value) !== value) throw new CanonicalError('cadena no normalizada en NFC');
     return JSON.stringify(value);
   }
-  if (Array.isArray(value)) return `[${value.map(serialize).join(',')}]`;
+  if (Array.isArray(value)) return `[${Array.from(value, serialize).join(',')}]`;
   if (typeof value === 'object') {
     const proto: unknown = Object.getPrototypeOf(value);
     if (proto !== Object.prototype && proto !== null) {

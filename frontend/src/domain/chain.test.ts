@@ -12,13 +12,13 @@ describe('cadena: vectores compartidos', () => {
     expect(chain.map(({ seq, canonical, prev_hash, hash }) => ({ seq, canonical, prev_hash, hash }))).toEqual(
       vectors.chain.expected,
     );
-    expect(await verifyChain(vectors.chain.inspection_id, chain)).toBe(true);
+    expect(await verifyChain(vectors.chain.inspection_id, chain)).toEqual([]);
   });
 });
 
 describe('cadenas demo', () => {
   it.each(demo.inspections)('la cadena de $kind verifica', async (ins) => {
-    expect(await verifyChain(ins.id, ins.events as StoredEvent[])).toBe(true);
+    expect(await verifyChain(ins.id, ins.events as StoredEvent[])).toEqual([]);
   });
 
   const entry = demo.inspections[0];
@@ -30,11 +30,11 @@ describe('cadenas demo', () => {
     const target = tampered[1];
     if (!target) throw new Error('cadena demo demasiado corta');
     target.data = { ...target.data, note: 'cambiado' };
-    expect(await verifyChain(entry.id, tampered)).toBe(false);
+    expect(await verifyChain(entry.id, tampered)).not.toEqual([]);
   });
 
   it('detecta un hueco en seq', async () => {
-    expect(await verifyChain(entry.id, [...events.slice(0, 2), ...events.slice(3)])).toBe(false);
+    expect(await verifyChain(entry.id, [...events.slice(0, 2), ...events.slice(3)])).not.toEqual([]);
   });
 
   it('detecta marcas de tiempo decrecientes aunque el hash se recalcule', async () => {
@@ -42,6 +42,6 @@ describe('cadenas demo', () => {
     const last = inputs[inputs.length - 1];
     if (!last) throw new Error('cadena demo vacía');
     last.at = '2000-01-01T00:00:00.000Z';
-    expect(await verifyChain(entry.id, await buildChain(entry.id, inputs))).toBe(false);
+    expect(await verifyChain(entry.id, await buildChain(entry.id, inputs))).not.toEqual([]);
   });
 });
