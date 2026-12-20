@@ -23,8 +23,11 @@ export async function shot(page: Page, name: string) {
   await page.screenshot({ path: resolve(SHOTS, `${name}.png`), fullPage: true, animations: 'disabled' });
 }
 
-/** Errores de la consola (CSP incluida); los de red por respuestas 4xx esperadas se ignoran. */
+/** Errores de la consola (CSP incluida) y respuestas 5xx; los de red por 4xx esperadas se ignoran. */
 export function watchErrors(page: Page, errors: string[]) {
+  page.on('response', (response) => {
+    if (response.status() >= 500) errors.push(`${response.status()} en ${response.url()}`);
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => {
     if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) errors.push(message.text());
