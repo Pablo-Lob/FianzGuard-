@@ -18,6 +18,8 @@ implementan su propia versión y **deben** pasar todos los vectores.
 - Marcas de tiempo: `YYYY-MM-DDTHH:MM:SS.mmmZ` en UTC, truncadas a milisegundos en el servidor
   (es exactamente `Date.prototype.toISOString()`). Fechas sin hora: `YYYY-MM-DD`.
 - Hashes: hexadecimal en minúsculas, 64 caracteres.
+- Claves, marcas de tiempo, hashes y nonces se validan contra la cadena **completa** (`fullmatch`; sin salto
+  de línea final) y solo con dígitos ASCII (`[0-9]`).
 
 ## 2. Evento
 Cuerpo canónico (todas las claves siempre presentes):
