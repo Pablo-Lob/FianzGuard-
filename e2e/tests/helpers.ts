@@ -43,28 +43,28 @@ export function psql(sql: string): string {
 }
 
 const TAMPER_PY = `
-import hashlib, pathlib, sys
-for path in pathlib.Path('/data/uploads/photos').iterdir():
-    data = bytearray(path.read_bytes())
-    if hashlib.sha256(data).hexdigest() == sys.argv[1]:
-        data[-1] ^= 1
-        path.write_bytes(data)
-        break
-else:
-    sys.exit('no hay ninguna foto con ese hash')
+import pathlib, sys
+path = pathlib.Path('/data/uploads') / sys.argv[1]
+data = bytearray(path.read_bytes())
+data[-1] ^= 1
+path.write_bytes(data)
 `;
 
-/** Cambia el último byte de la copia guardada de la foto con ese SHA-256. */
-export function tamperStoredPhoto(sha256: string) {
+/**
+ * Cambia el último byte de la copia guardada de una foto. En compose se busca por id: el volumen conserva
+ * copias idénticas de ejecuciones anteriores y el hash no basta. En local la carpeta es nueva cada vez.
+ */
+export function tamperStoredPhoto({ id, sha256_stored }: { id: string; sha256_stored: string }) {
   if (COMPOSE) {
-    compose('exec', '-T', 'api', 'python', '-c', TAMPER_PY, sha256);
+    const key = psql(`SELECT storage_key FROM photos WHERE id = '${id}'`).trim();
+    compose('exec', '-T', 'api', 'python', '-c', TAMPER_PY, key);
     return;
   }
   const folder = resolve(process.env.E2E_STORAGE_DIR as string, 'photos');
   for (const file of readdirSync(folder)) {
     const path = resolve(folder, file);
     const data = readFileSync(path);
-    if (createHash('sha256').update(data).digest('hex') === sha256) {
+    if (createHash('sha256').update(data).digest('hex') === sha256_stored) {
       data[data.length - 1]! ^= 1;
       writeFileSync(path, data);
       return;
