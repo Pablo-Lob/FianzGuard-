@@ -138,6 +138,7 @@ export function AppRoutes() {
         <Route path="entrar" element={<Login />} />
         <Route path="verify/:id?" element={<Verify />} />
         <Route path="invitacion/:token" element={<Invitation />} />
+        <Route path="invite/:token" element={<Invitation />} />
         <Route element={<Private />}>
           <Route path="viviendas" element={<Properties />} />
           <Route path="viviendas/:id" element={<Property />} />

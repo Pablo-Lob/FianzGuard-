@@ -350,7 +350,7 @@ export class DemoApi implements Api {
         expires_at,
         used: false,
       });
-      const url = `${globalThis.location.origin}${globalThis.location.pathname}#/invitacion/${token}`;
+      const url = `${globalThis.location.origin}${globalThis.location.pathname}#/invite/${token}`;
       return { token, url, role: other, expires_at };
     }, true);
   }
