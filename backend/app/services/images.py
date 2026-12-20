@@ -14,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 THUMB_SIDE = 800
 MAX_PIXELS = 50_000_000
+SIGNATURE_MAX_SIZE = (2000, 1000)
 FORMATS = {"JPEG": ("image/jpeg", "jpg"), "PNG": ("image/png", "png"), "WEBP": ("image/webp", "webp")}
 SAVE_OPTIONS = {"JPEG": {"quality": 92}, "PNG": {"compress_level": 4}, "WEBP": {"quality": 90, "method": 3}}
 
@@ -42,11 +43,13 @@ def _invalid(message: str) -> ApiError:
     return ApiError(400, "INVALID_FILE", message)
 
 
-def _decode(data: bytes, fmt: str) -> Image.Image:
+def _decode(data: bytes, fmt: str, max_size: tuple[int, int] | None) -> Image.Image:
     try:
         source = Image.open(io.BytesIO(data), formats=[fmt])
         if source.width * source.height > MAX_PIXELS:
             raise _invalid("La imagen tiene demasiados píxeles.")
+        if max_size and (source.width > max_size[0] or source.height > max_size[1]):
+            raise _invalid("La imagen es demasiado grande.")
         source.load()
         return ImageOps.exif_transpose(source)
     except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
@@ -71,11 +74,11 @@ def make_thumbnail(image: Image.Image) -> bytes:
     return _encode(thumb.convert("RGB"), "JPEG", quality=80)
 
 
-def process_image(data: bytes) -> CleanImage:
+def process_image(data: bytes, max_size: tuple[int, int] | None = None) -> CleanImage:
     fmt = sniff(data)
     if fmt is None:
         raise _invalid("Solo se admiten fotos JPEG, PNG o WebP.")
-    image = _decode(data, fmt)
+    image = _decode(data, fmt, max_size)
     has_alpha = fmt != "JPEG" and (image.mode in ("RGBA", "LA", "PA") or "transparency" in image.info)
     image = image.convert("RGBA" if has_alpha else "RGB")
     image.info.clear()  # EXIF, GPS, XMP, ICC y comentarios

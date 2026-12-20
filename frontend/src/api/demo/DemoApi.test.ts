@@ -67,7 +67,36 @@ async function newInspection() {
 
 const firstElement = (i: { rooms: { elements: { id: string }[] }[] }) => i.rooms[0]!.elements[0]!.id;
 
+const current = async (id: string) => (await api.getInspection(id)).version;
+
 describe('flujo completo', () => {
+  it('no deja firmar una versión que ya no es la vigente', async () => {
+    const { inspection } = await newInspection();
+    await api.updateElement(inspection.id, firstElement(inspection), { status: 'BUENO', note: '', version: 1 });
+    await expect(api.sign(inspection.id, { full_name: 'Lucía', accept: true, version: 1 })).rejects.toMatchObject({
+      code: 'VERSION_CONFLICT',
+    });
+  });
+
+  it('la baja conserva el borrador con aportaciones de la otra parte y anula las firmas', async () => {
+    const { property, inspection } = await newInspection();
+    const element = firstElement(inspection);
+    await api.login(LANDLORD);
+    await api.uploadPhoto(inspection.id, element, jpeg(1));
+    await api.login(TENANT);
+    await api.addComment(inspection.id, { element_id: null, text: 'Visto' });
+    await api.sign(inspection.id, { full_name: 'Lucía', accept: true, version: await current(inspection.id) });
+    await api.deleteAccount(TENANT.password);
+
+    await api.login(LANDLORD);
+    const kept = await api.getInspection(inspection.id);
+    expect(kept.status).toBe('BORRADOR');
+    expect(kept.signatures).toEqual([]);
+    expect(kept.rooms[0]!.elements[0]!.photos).toHaveLength(1);
+    expect(kept.comments[0]!.author_role).toBe('INQUILINO');
+    expect((await api.getProperty(property.id)).members.map((m) => m.role)).toEqual(['CASERO']);
+  });
+
   it('recorre, firma en orden, sella, verifica y ya no admite cambios', async () => {
     const { inspection } = await newInspection();
     const element = firstElement(inspection);
@@ -76,13 +105,22 @@ describe('flujo completo', () => {
     await api.addComment(inspection.id, { element_id: null, text: 'Todo correcto' });
 
     await api.login(LANDLORD);
-    await expect(api.sign(inspection.id, { full_name: 'Andrés', accept: true })).rejects.toMatchObject({
+    await expect(api.sign(inspection.id, { full_name: 'Andrés', accept: true, version: await current(inspection.id) })).rejects.toMatchObject({
       code: 'INVALID_STATE',
     });
     await api.login(TENANT);
-    await api.sign(inspection.id, { full_name: 'Lucía Prueba', accept: true, drawn_png_base64: 'iVBORw0K' });
+    await api.sign(inspection.id, {
+      full_name: 'Lucía Prueba',
+      accept: true,
+      version: await current(inspection.id),
+      drawn_png_base64: 'iVBORw0K',
+    });
     await api.login(LANDLORD);
-    const signed = await api.sign(inspection.id, { full_name: 'Andrés Prueba', accept: true });
+    const signed = await api.sign(inspection.id, {
+      full_name: 'Andrés Prueba',
+      accept: true,
+      version: await current(inspection.id),
+    });
     expect(signed.status).toBe('FIRMADA_AMBOS');
 
     const seal = await api.close(inspection.id);
@@ -97,7 +135,7 @@ describe('flujo completo', () => {
 
   it('anula las firmas al editar', async () => {
     const { inspection } = await newInspection();
-    await api.sign(inspection.id, { full_name: 'Lucía', accept: true });
+    await api.sign(inspection.id, { full_name: 'Lucía', accept: true, version: await current(inspection.id) });
     const signed = await api.getInspection(inspection.id);
     await api.updateElement(inspection.id, firstElement(inspection), {
       status: 'BUENO',

@@ -98,7 +98,7 @@ def test_isolation_returns_404(flat, client):
         flat.upload(inspection, element["id"], original, actor=stranger),
         stranger.delete(f"{base}/photos/{element['photos'][0]['id']}"),
         stranger.post(f"{base}/comments", json={"element_id": None, "text": "hola"}),
-        stranger.post(f"{base}/sign", json={"full_name": "Eva", "accept": True}),
+        stranger.post(f"{base}/sign", json={"full_name": "Eva", "accept": True, "version": 1}),
         stranger.post(f"{base}/close"),
     ]
     assert [r.status_code for r in responses] == [404] * len(responses)

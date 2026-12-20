@@ -61,13 +61,14 @@ def test_exit_needs_sealed_entry_and_kinds_are_unique(flat):
 def test_signing_order_and_close_preconditions(flat):
     inspection = flat.inspection()
     base = f"/api/inspections/{inspection['id']}"
-    body = {"full_name": "Nombre", "accept": True}
+    body = {"full_name": "Nombre", "accept": True, "version": 1}
     assert flat.landlord.post(f"{base}/sign", json=body).json()["code"] == "INVALID_STATE"
     assert flat.tenant.post(f"{base}/sign", json=body | {"accept": False}).status_code == 422
     assert flat.tenant.post(f"{base}/sign", json=body | {"accept": "true"}).status_code == 422
     assert flat.tenant.post(f"{base}/close").json()["code"] == "INVALID_STATE"
     signed = flat.tenant.post(f"{base}/sign", json=body).json()
     assert (signed["status"], signed["next_signer"]) == ("FIRMADA_INQUILINO", "CASERO")
+    body["version"] = signed["version"]
     assert flat.tenant.post(f"{base}/sign", json=body).json()["code"] == "INVALID_STATE"
     assert flat.tenant.post(f"{base}/close").json()["code"] == "INVALID_STATE"
 
@@ -77,7 +78,7 @@ def test_editing_resets_signatures_but_comments_do_not(flat, app):
     element = inspection["rooms"][0]["elements"][0]["id"]
     base = f"/api/inspections/{inspection['id']}"
     drawn = "data:image/png;base64," + base64.b64encode(image_bytes("PNG", (200, 80))).decode()
-    body = {"full_name": "Lucía", "accept": True, "drawn_png_base64": drawn}
+    body = {"full_name": "Lucía", "accept": True, "version": 1, "drawn_png_base64": drawn}
     assert flat.tenant.post(f"{base}/sign", json=body).status_code == 200
     comment = flat.landlord.post(f"{base}/comments", json={"element_id": element, "text": "Vale"})
     assert (comment.status_code, comment.json()["author_role"]) == (201, "CASERO")
@@ -93,10 +94,33 @@ def test_editing_resets_signatures_but_comments_do_not(flat, app):
     assert types[-2:] == ["FIRMAS_REINICIADAS", "ELEMENTO_ACTUALIZADO"]
 
 
+def test_cannot_sign_a_version_not_seen(flat):
+    inspection = flat.inspection()
+    base = f"/api/inspections/{inspection['id']}"
+    element = inspection["rooms"][0]["elements"][0]["id"]
+    assert flat.upload(inspection["id"], element, actor=flat.landlord).status_code == 201
+    stale = flat.tenant.post(f"{base}/sign", json={"full_name": "L", "accept": True, "version": inspection["version"]})
+    assert (stale.status_code, stale.json()["code"]) == (409, "VERSION_CONFLICT")
+    for wrong in ({}, {"version": 0}, {"version": "2"}):
+        assert flat.tenant.post(f"{base}/sign", json={"full_name": "L", "accept": True} | wrong).status_code == 422
+    assert flat.reload(inspection["id"])["signatures"] == []
+
+
+def test_oversized_drawn_signature_is_rejected_before_decoding(flat):
+    base = f"/api/inspections/{flat.inspection()['id']}"
+    for size in ((2001, 10), (10, 1001)):
+        drawn = base64.b64encode(image_bytes("PNG", size)).decode()
+        body = {"full_name": "L", "accept": True, "version": 1, "drawn_png_base64": drawn}
+        response = flat.tenant.post(f"{base}/sign", json=body)
+        assert (response.status_code, response.json()["code"]) == (400, "INVALID_FILE")
+
+
 def test_invalid_drawn_signature(flat):
     base = f"/api/inspections/{flat.inspection()['id']}"
     for drawn in ("no es base64 %%", base64.b64encode(image_bytes("JPEG")).decode()):
-        response = flat.tenant.post(f"{base}/sign", json={"full_name": "L", "accept": True, "drawn_png_base64": drawn})
+        response = flat.tenant.post(
+            f"{base}/sign", json={"full_name": "L", "accept": True, "version": 1, "drawn_png_base64": drawn}
+        )
         assert response.status_code == 422
 
 
@@ -123,7 +147,7 @@ def test_every_write_is_409_after_sealing(flat):
         flat.upload(detail["id"], element["id"], original),
         flat.tenant.delete(f"{base}/photos/{element['photos'][0]['id']}"),
         flat.tenant.post(f"{base}/comments", json={"element_id": None, "text": "tarde"}),
-        flat.tenant.post(f"{base}/sign", json={"full_name": "L", "accept": True}),
+        flat.tenant.post(f"{base}/sign", json={"full_name": "L", "accept": True, "version": detail["version"]}),
         flat.tenant.post(f"{base}/close"),
     ]
     assert [(r.status_code, r.json()["code"]) for r in responses] == [(409, "INSPECTION_SEALED")] * len(responses)

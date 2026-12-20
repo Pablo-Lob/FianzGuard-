@@ -83,6 +83,14 @@ def test_cors_is_restricted(client):
     assert "access-control-allow-origin" not in denied.headers
 
 
+def test_prod_rejects_development_secrets():
+    secret, dev = "x" * 40, "dev-only-" + "x" * 40
+    for name in ("jwt_secret", "seal_key", "url_signing_key"):
+        secrets = {"jwt_secret": secret, "seal_key": secret, "url_signing_key": secret, name: dev}
+        with pytest.raises(ValueError, match="obligatorio"):
+            Settings(env="prod", **secrets)
+
+
 def test_prod_requires_secrets_and_no_wildcard_cors(monkeypatch):
     for name in ("FG_JWT_SECRET", "FG_SEAL_KEY", "FG_URL_SIGNING_KEY"):
         monkeypatch.delenv(name, raising=False)

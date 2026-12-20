@@ -237,14 +237,33 @@ export class DemoApi implements Api {
       if ((await passwordHash(user.email, password)) !== user.password_hash) {
         throw new ApiError(401, 'INVALID_CREDENTIALS', 'Contraseña incorrecta.');
       }
-      const mine = new Set(
-        state.properties.filter((p) => p.members.some((m) => m.user_id === user.id)).map((p) => p.id),
-      );
-      state.inspections = state.inspections.filter((i) => !mine.has(i.property_id) || i.status === 'CERRADA');
-      for (const insp of state.inspections) {
-        for (const s of insp.signatures) {
-          if (s.user_id === user.id) Object.assign(s, { full_name: null, nonce: null });
+      for (const property of state.properties.filter((p) => p.members.some((m) => m.user_id === user.id))) {
+        const own = state.inspections.filter((i) => i.property_id === property.id);
+        const dropped = new Set<DInspection>();
+        for (const insp of own) {
+          if (insp.status === 'CERRADA') {
+            for (const s of insp.signatures) {
+              if (s.user_id === user.id) Object.assign(s, { full_name: null, nonce: null });
+            }
+          } else if (insp.events.every((e) => e.actor === user.id)) {
+            dropped.add(insp);
+          } else if (insp.status !== 'BORRADOR') {
+            await this.beforeEdit(insp, user.id);
+            insp.version += 1;
+          }
         }
+        if (!own.some((i) => i.status === 'CERRADA')) {
+          property.former = [...(property.former ?? []), ...property.members.filter((m) => m.user_id === user.id)];
+          property.members = property.members.filter((m) => m.user_id !== user.id);
+          if (property.members.length === 0) {
+            for (const insp of own) dropped.add(insp);
+            state.properties = state.properties.filter((p) => p !== property);
+          }
+        }
+        for (const insp of dropped) {
+          for (const photo of insp.photos) await this.store.deleteBlob(photo.id);
+        }
+        state.inspections = state.inspections.filter((i) => !dropped.has(i));
       }
       Object.assign(user, { email: '', display_name: 'Cuenta eliminada', password_hash: '' });
       this.logout();
@@ -627,6 +646,9 @@ export class DemoApi implements Api {
     return this.exclusive(async (state) => {
       const { insp, role, user } = this.inspection(state, inspectionId);
       assertOpen(insp);
+      if (s.version !== insp.version) {
+        throw new ApiError(409, 'VERSION_CONFLICT', 'La inspección ha cambiado. Recarga e inténtalo de nuevo.');
+      }
       if (role !== nextSigner(insp)) throw invalidState('No es tu turno de firma.');
       if (s.accept !== true) throw invalid('accept', 'Tienes que aceptar para firmar.');
       const fullName = text('full_name', s.full_name, 120, 1);
@@ -678,7 +700,7 @@ export class DemoApi implements Api {
       return insp.events.map((e) => ({
         seq: e.seq,
         type: e.type,
-        actor_role: property.members.find((m) => m.user_id === e.actor)?.role ?? null,
+        actor_role: [...property.members, ...(property.former ?? [])].find((m) => m.user_id === e.actor)?.role ?? null,
         at: e.at,
         data: e.data,
         prev_hash: e.prev_hash,
@@ -836,7 +858,8 @@ function nextSigner(insp: DInspection): Role | null {
 }
 
 function commentOut(state: DState, insp: DInspection, c: DInspection['comments'][number]): CommentOut {
-  const members = state.properties.find((p) => p.id === insp.property_id)?.members ?? [];
+  const property = state.properties.find((p) => p.id === insp.property_id);
+  const members = [...(property?.members ?? []), ...(property?.former ?? [])];
   return {
     id: c.id,
     element_id: c.element_id,

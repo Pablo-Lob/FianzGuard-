@@ -96,6 +96,7 @@ class CommentIn(In):
 class SignIn(In):
     full_name: _text(120)
     accept: StrictBool
+    version: Annotated[StrictInt, Field(ge=1)]
     drawn_png_base64: Annotated[str, Field(max_length=700_000)] | None = None
 
 

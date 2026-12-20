@@ -33,7 +33,9 @@ class Settings(BaseSettings):
             raise ValueError("FG_CORS_ORIGINS no admite '*'")
         if self.env == "prod":
             for name in SECRET_FIELDS:
-                if name not in self.model_fields_set or len(getattr(self, name)) < MIN_SECRET_LENGTH:
+                value = getattr(self, name)
+                weak = len(value) < MIN_SECRET_LENGTH or value.startswith("dev-only-")
+                if name not in self.model_fields_set or weak:
                     raise ValueError(f"en prod FG_{name.upper()} es obligatorio ({MIN_SECRET_LENGTH}+ caracteres)")
         return self
 

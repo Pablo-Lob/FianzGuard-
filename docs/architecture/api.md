@@ -32,7 +32,7 @@ Formato único para todos los errores (incluidos los 422 de validación):
 | `POST /auth/register` | no | `RegisterIn` → 201 `AuthOut` |
 | `POST /auth/login` | no | `LoginIn` → `AuthOut` |
 | `GET /me` | sí | `UserOut` |
-| `DELETE /me` | sí | `{password}` → 204 (borra borradores, anonimiza lo sellado) |
+| `DELETE /me` | sí | `{password}` → 204 (ver «Baja de cuenta») |
 | `GET /templates` | no | `TemplatesOut` (`shared/templates.json` completo) |
 | `GET /properties` | sí | `PropertySummary[]` |
 | `POST /properties` | sí | `PropertyIn` → 201 `PropertyDetail` |
@@ -70,8 +70,12 @@ Los DTO de detalle devuelven ya la URL firmada.
 - `version` (bloqueo optimista) empieza en 1 y sube exactamente 1 con cada escritura aceptada que
   cambia contenido o estado: `PATCH` de elemento (aunque no cambie el valor), añadir o retirar foto,
   firmar y cerrar. El reinicio de firmas va incluido en la escritura que lo provoca (no suma aparte).
-  Los comentarios **no** suben `version`. Solo `ElementPatch` la envía.
+  Los comentarios **no** suben `version`. La envían `ElementPatch` y `SignIn`; si no es la vigente se
+  responde 409 `VERSION_CONFLICT` (nadie firma contenido que no ha visto).
 - Cerrar (cualquiera de las partes) solo en `FIRMADA_AMBOS`: evento `CERRADA`, sello y PDF guardado.
+- Baja de cuenta: un borrador se borra solo si todos sus eventos son de quien se va. Si la otra parte
+  ha aportado algo se conserva, se anulan sus firmas y, si la vivienda no tiene nada sellado, quien se
+  va deja de ser miembro. En lo sellado se anonimiza. Sin miembros, la vivienda se borra entera.
 - Fotos: máx. 10 MB, tipo por magic bytes, re-codificadas sin EXIF, miniatura de 800 px, nombre aleatorio.
 
 ## DTO (TypeScript; los modelos Pydantic usan los mismos nombres de campo)
@@ -111,7 +115,7 @@ interface InspectionDetail { id: string; property_id: string; kind: InspectionKi
 
 interface ElementPatch { status: ElementStatus; note: string; version: number }
 interface CommentIn { element_id: string | null; text: string }
-interface SignIn { full_name: string; accept: true; drawn_png_base64?: string | null }
+interface SignIn { full_name: string; accept: true; version: number; drawn_png_base64?: string | null /* PNG de 2000×1000 como máximo */ }
 
 interface EventOut { seq: number; type: string; actor_role: Role | null; at: string; data: Record<string, unknown>; prev_hash: string; hash: string }
 

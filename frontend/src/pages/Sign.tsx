@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { Link, useParams } from 'react-router';
+import { ApiError } from '../api/Api.ts';
 import type { InspectionDetail } from '../api/types.ts';
 import { useApi, useLoad } from '../app/context.tsx';
 import { fill, useI18n } from '../i18n/index.tsx';
@@ -75,7 +76,18 @@ export function Sign() {
           <p className="muted">{fill(s.waiting, { role: t.role[data.next_signer] })}</p>
         )}
         {!sealed && data.next_signer === data.my_role && (
-          <SignForm key={data.version} inspection={data} onSigned={inspection.reload} />
+          <SignForm
+            key={data.version}
+            inspection={data}
+            onSigned={() => {
+              setError(null);
+              inspection.reload();
+            }}
+            onStale={(e) => {
+              setError(e);
+              inspection.reload();
+            }}
+          />
         )}
         {data.status === 'FIRMADA_AMBOS' && (
           <>
@@ -172,7 +184,15 @@ function Comments({ inspection, onChange }: { inspection: InspectionDetail; onCh
   );
 }
 
-function SignForm({ inspection, onSigned }: { inspection: InspectionDetail; onSigned: () => void }) {
+function SignForm({
+  inspection,
+  onSigned,
+  onStale,
+}: {
+  inspection: InspectionDetail;
+  onSigned: () => void;
+  onStale: (error: unknown) => void;
+}) {
   const { t } = useI18n();
   const api = useApi();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -195,9 +215,11 @@ function SignForm({ inspection, onSigned }: { inspection: InspectionDetail; onSi
     const full_name = String(new FormData(event.currentTarget).get('full_name'));
     const png = drawn ? canvas.current?.toDataURL('image/png').split(',')[1] : null;
     setBusy(true);
-    api.sign(inspection.id, { full_name, accept: true, drawn_png_base64: png ?? null }).then(onSigned, (e: unknown) => {
+    const request = { full_name, accept: true as const, version: inspection.version, drawn_png_base64: png ?? null };
+    api.sign(inspection.id, request).then(onSigned, (e: unknown) => {
       setBusy(false);
-      setError(e);
+      if (e instanceof ApiError && e.code === 'VERSION_CONFLICT') onStale(e);
+      else setError(e);
     });
   };
 

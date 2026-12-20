@@ -124,7 +124,9 @@ def run(client: httpx.Client) -> bool:
     detail = client.get(base, headers=tenant).raise_for_status().json()
     draft_s, draft = timed(lambda: client.get(detail["report_url"]))
     for headers, name in ((tenant, "Inquilina"), (landlord, "Casero")):
-        client.post(f"{base}/sign", headers=headers, json={"full_name": name, "accept": True}).raise_for_status()
+        version = client.get(base, headers=headers).json()["version"]
+        body = {"full_name": name, "accept": True, "version": version}
+        client.post(f"{base}/sign", headers=headers, json=body).raise_for_status()
     close_s, _ = timed(lambda: client.post(f"{base}/close", headers=tenant))
     verify_s, verify = timed(lambda: client.get(f"/api/public/verify/{inspection['id']}"))
 

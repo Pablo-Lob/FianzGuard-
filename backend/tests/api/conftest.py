@@ -107,7 +107,8 @@ class Flat:
 
     def sign_both(self, inspection_id: str) -> None:
         for actor, name in ((self.tenant, "Lucía Martín"), (self.landlord, "Andrés Ruiz")):
-            response = actor.post(f"/api/inspections/{inspection_id}/sign", json={"full_name": name, "accept": True})
+            body = {"full_name": name, "accept": True, "version": self.reload(inspection_id)["version"]}
+            response = actor.post(f"/api/inspections/{inspection_id}/sign", json=body)
             assert response.status_code == 200, response.text
 
     def close(self, inspection_id: str) -> dict:

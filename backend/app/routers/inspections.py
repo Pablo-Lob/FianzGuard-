@@ -16,11 +16,11 @@ from app.domain.canonical import sha256_hex
 from app.domain.chain import EventType
 from app.domain.seal import name_commit
 from app.errors import invalid_state, not_found, validation
-from app.models import Comment, Photo, PropertyMember, Signature, SignerPii, new_id
+from app.models import Comment, Photo, Signature, SignerPii, new_id
 from app.services import inspections as service
 from app.services.comparison import compare
 from app.services.events import append_event, event_data, load_events
-from app.services.images import process_image, sniff
+from app.services.images import SIGNATURE_MAX_SIZE, process_image, sniff
 from app.services.sealing import seal_inspection
 from app.storage import new_key
 
@@ -184,7 +184,7 @@ def _drawn_signature(encoded: str) -> bytes:
         raise validation("drawn_png_base64", "Base64 no válido.") from exc
     if sniff(data) != "PNG":
         raise validation("drawn_png_base64", "La firma dibujada debe ser un PNG.")
-    return process_image(data).data
+    return process_image(data, SIGNATURE_MAX_SIZE).data
 
 
 @router.post("/sign")
@@ -196,6 +196,8 @@ def sign(inspection_id: str, body: schemas.SignIn, ctx: Context, user: CurrentUs
     drawn = _drawn_signature(body.drawn_png_base64) if body.drawn_png_base64 else None
 
     inspection, role = service.lock_for_write(ctx, inspection_id, user)
+    if body.version != inspection.version:
+        raise service.version_conflict()  # no se firma contenido que no se ha visto
     if service.NEXT_SIGNER.get(inspection.status) != role:
         raise invalid_state("No es tu turno de firma.")
     nonce = secrets.token_hex(16)
@@ -249,8 +251,7 @@ def close(inspection_id: str, ctx: Context, user: CurrentUser) -> schemas.SealOu
 @router.get("/events")
 def list_events(inspection_id: str, ctx: Context, user: CurrentUser) -> list[schemas.EventOut]:
     inspection, _ = service.access(ctx.db, inspection_id, user.id)
-    query = select(PropertyMember).where(PropertyMember.property_id == inspection.property_id)
-    roles = {m.user_id: m.role for m in ctx.db.scalars(query)}
+    roles = service.roles_of(ctx.db, inspection.property_id)
     return [
         schemas.EventOut(
             seq=record.seq,

@@ -198,6 +198,8 @@ export interface CommentIn {
 export interface SignIn {
   full_name: string;
   accept: true;
+  /** version de la inspección que el firmante tiene delante. */
+  version: number;
   drawn_png_base64?: string | null;
 }
 
