@@ -8,7 +8,7 @@ import pytest
 
 from app.domain.canonical import CanonicalError, canonical, normalize_text
 from app.domain.chain import ProblemCode, build_chain, genesis_hash, verify_chain
-from app.domain.seal import name_commit, root_hash, root_mac, state_digest, verify_root_mac
+from app.domain.seal import name_commit, root_hash, seal_mac, state_digest, verify_seal_mac
 from app.domain.verify import live_photos, verify_inspection
 
 INSPECTION_ID = "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88"
@@ -20,6 +20,14 @@ SHA_B = hashlib.sha256(b"b").hexdigest()
 
 def _event(type_: str, at: str, data: dict) -> dict:
     return {"type": type_, "actor": ACTOR, "at": at, "data": data}
+
+
+SEALED = {
+    "pdf_sha256": "",
+    "sealed_at": "2026-12-20T09:04:00.000Z",
+    "property": {"address": "Calle 1", "reference": "Piso", "contract_start": "2026-01-01", "deposit_cents": 1},
+}
+EMPTY_RECORDS = {"property_id": "", "kind": "", "photos": [], "comments": [], "signatures": []}
 
 
 def _sealed(rooms: list | None = None) -> dict:
@@ -45,8 +53,10 @@ def _sealed(rooms: list | None = None) -> dict:
         "photos": photos,
         "disk_sha": {"p1": SHA_A},
         "seal_root": root,
-        "seal_mac": root_mac(KEY, root),
+        "seal_mac": seal_mac(KEY, root, SEALED),
         "seal_key": KEY,
+        "sealed": SEALED,
+        "records": EMPTY_RECORDS,
     }
 
 
@@ -160,16 +170,16 @@ def test_root_hash_rejects_bad_hashes(last: str, photos: list) -> None:
         root_hash(INSPECTION_ID, 1, last, photos)
 
 
-def test_root_mac_rejects_empty_key_and_bad_root() -> None:
+def test_seal_mac_rejects_empty_key_and_bad_root() -> None:
     with pytest.raises(ValueError, match="vacía"):
-        root_mac("", SHA_A)
+        seal_mac("", SHA_A, SEALED)
     with pytest.raises(CanonicalError):
-        root_mac(KEY, "abc")
+        seal_mac(KEY, "abc", SEALED)
 
 
 @pytest.mark.parametrize("mac", [None, "ñ", "0" * 64])
-def test_verify_root_mac_rejects(mac: object) -> None:
-    assert verify_root_mac(KEY, SHA_A, mac) is False  # type: ignore[arg-type]
+def test_verify_seal_mac_rejects(mac: object) -> None:
+    assert verify_seal_mac(KEY, SHA_A, SEALED, mac) is False  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize("nonce", ["zz" * 16, "00" * 15, "00" * 17])

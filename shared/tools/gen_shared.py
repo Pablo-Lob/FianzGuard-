@@ -251,6 +251,15 @@ def build_demo() -> dict:
     def strip(chain: list[dict]) -> list[dict]:
         return [{k: ev[k] for k in ("seq", "type", "actor", "at", "data", "prev_hash", "hash")} for ev in chain]
 
+    property_data = {
+        "address": "Calle del Ave María 00, 3.º B, 28012 Madrid",
+        "reference": "Piso compartido en Lavapiés",
+        "contract_start": "2025-09-01",
+        "deposit_cents": 85000,
+    }
+    # el PDF de la demo no lo genera este script: en la demo pdf_sha256 va vacío
+    e_sealed = {"pdf_sha256": "", "sealed_at": e_chain[-1]["at"], "property": property_data}
+
     return {
         "format": 1,
         "notice": "Datos ficticios generados por shared/tools/gen_shared.py. No editar a mano.",
@@ -261,10 +270,7 @@ def build_demo() -> dict:
         ],
         "property": {
             "id": prop,
-            "address": "Calle del Ave María 00, 3.º B, 28012 Madrid",
-            "reference": "Piso compartido en Lavapiés",
-            "contract_start": "2025-09-01",
-            "deposit_cents": 85000,
+            **property_data,
             "created_by": landlord,
             "members": [{"user_id": landlord, "role": "CASERO"}, {"user_id": tenant, "role": "INQUILINO"}],
         },
@@ -274,7 +280,7 @@ def build_demo() -> dict:
                 "id": entry, "kind": "ENTRADA", "based_on": None, "status": "CERRADA", "created_by": landlord,
                 "signatures": [tenant_sig, landlord_sig], "events": strip(e_chain),
                 "expected_state": e_state,
-                "seal": {"root_hash": e_root, "root_mac_demo": fg.root_mac(DEMO_SEAL_KEY, e_root),
+                "seal": {"root_hash": e_root, "root_mac_demo": fg.seal_mac(DEMO_SEAL_KEY, e_root, e_sealed),
                          "event_count": len(e_chain), "photo_count": e_photo_count,
                          "state_digest": e_events[-1]["data"]["state_digest"], "sealed_at": e_chain[-1]["at"]},
             },
@@ -301,10 +307,19 @@ def build_verify_vectors() -> dict:
     rooms = [{"room_id": did("verify:room"), "name": "Baño", "position": 1,
               "elements": [{"element_id": element, "name": "Grifos", "position": 1, "status": "BUENO",
                             "note": "", "photo_ids": [photo]}]}]
+    prop, comment = did("verify:property"), did("verify:comment")
+    nonce, name = "00112233445566778899aabbccddeeff", "Lucía Martín"
+    commit = fg.name_commit(nonce, name)
     inputs = [
-        {"type": "INSPECCION_CREADA", "actor": actor, "at": "2026-12-20T09:00:00.000Z", "data": {"kind": "ENTRADA"}},
+        {"type": "INSPECCION_CREADA", "actor": actor, "at": "2026-12-20T09:00:00.000Z",
+         "data": {"property_id": prop, "kind": "ENTRADA"}},
         {"type": "FOTO_ANADIDA", "actor": actor, "at": "2026-12-20T09:01:00.000Z",
-         "data": {"photo_id": photo, "element_id": element, "sha256_stored": sha}},
+         "data": {"photo_id": photo, "element_id": element, "sha256_original": sha, "sha256_stored": sha,
+                  "width": 4, "height": 3, "size_bytes": 4, "mime": "image/png"}},
+        {"type": "COMENTARIO_ANADIDO", "actor": actor, "at": "2026-12-20T09:01:20.000Z",
+         "data": {"comment_id": comment, "element_id": None, "text": "Todo correcto."}},
+        {"type": "FIRMADA", "actor": actor, "at": "2026-12-20T09:01:40.000Z",
+         "data": {"role": "INQUILINO", "name_commit": commit, "accepted": True, "drawn_sha256": None}},
         {"type": "CERRADA", "actor": actor, "at": "2026-12-20T09:02:00.000Z",
          "data": {"state_digest": fg.state_digest(insp, rooms), "photo_count": 1}},
     ]
@@ -314,34 +329,73 @@ def build_verify_vectors() -> dict:
 
     chain = strip(fg.build_chain(insp, inputs))
     root = fg.root_hash(insp, len(chain), chain[-1]["hash"], [(photo, sha)])
+    sealed = {"pdf_sha256": fg.sha256_hex(b"pdf"), "sealed_at": chain[-1]["at"],
+              "property": {"address": "Calle Falsa 1", "reference": "Piso", "contract_start": "2026-09-01",
+                           "deposit_cents": 85000}}
+    records = {
+        "property_id": prop,
+        "kind": "ENTRADA",
+        "photos": [{"photo_id": photo, "sha256_original": sha, "width": 4, "height": 3, "size_bytes": 4,
+                    "mime": "image/png"}],
+        "comments": [{"comment_id": comment, "element_id": None, "user_id": actor, "text": "Todo correcto.",
+                      "created_at": "2026-12-20T09:01:20.000Z"}],
+        "signatures": [{"role": "INQUILINO", "user_id": actor, "signed_at": "2026-12-20T09:01:40.000Z",
+                        "name_commit": commit, "full_name": name, "nonce": nonce, "anonymized": False}],
+    }
     base = {"inspection_id": insp, "chain": chain, "rooms": rooms, "photos": [[photo, sha]],
-            "disk_sha": {photo: sha}, "seal_root": root, "seal_mac": fg.root_mac(key, root),
+            "disk_sha": {photo: sha}, "seal_root": root, "seal_mac": fg.seal_mac(key, root, sealed),
+            "sealed": sealed, "records": records,
             "seal_key": key, "qr_root": root}
 
     def with_event(index: int, **changes: object) -> list[dict]:
         return [{**ev, **changes} if i == index else ev for i, ev in enumerate(chain)]
 
     edited_rooms = [{**rooms[0], "name": "Aseo"}]
-    backwards = [inputs[0], {**inputs[1], "at": "2026-12-20T08:00:00.000Z"}, inputs[2]]
+    backwards = [inputs[0], {**inputs[1], "at": "2026-12-20T08:00:00.000Z"}, *inputs[2:]]
     other = fg.sha256_hex(b"otra")
 
     def case(name: str, expected: list[list], **override: object) -> dict:
         return {"name": name, "override": override, "expected": expected}
 
+    def with_record(key_: str, **changes: object) -> dict:
+        return {**records, key_: [{**records[key_][0], **changes}]}
+
+    table = [["STATE_DIGEST", None]]
+    bad_seal = [["MAC_INVALID", None]]
+    extra_comment = {**records["comments"][0], "comment_id": "inventado", "text": "Sin daños."}
+    seal_changes = [
+        ("pdf_sha256_editado", {"pdf_sha256": other}),
+        ("fecha_de_sello_editada", {"sealed_at": "2025-01-01T00:00:00.000Z"}),
+        *[(f"vivienda_{field}_editada", {"property": {**sealed["property"], field: value}})
+          for field, value in (("address", "Otra calle 2"), ("reference", "Otro"),
+                               ("contract_start", "2020-01-01"), ("deposit_cents", 1))],
+    ]
+
     cases = [
         case("integra", []),
+        case("comentario_insertado", table, records={**records, "comments": [*records["comments"], extra_comment]}),
+        case("comentario_editado", table, records=with_record("comments", text="Otro texto.")),
+        case("sha256_original_editado", table, records=with_record("photos", sha256_original=other)),
+        case("nombre_del_firmante_editado", table, records=with_record("signatures", full_name="Otra Persona")),
+        case("fecha_de_firma_editada", table,
+             records=with_record("signatures", signed_at="2025-01-01T00:00:00.000Z")),
+        case("firma_borrada", table, records={**records, "signatures": []}),
+        case("nombre_borrado_sin_baja", table, records=with_record("signatures", full_name=None, nonce=None)),
+        case("anonimizada", [], records=with_record("signatures", full_name=None, nonce=None, anonymized=True)),
+        case("inspeccion_movida", table, records={**records, "property_id": "otra"}),
+        *[case(label, bad_seal, sealed={**sealed, **changes}) for label, changes in seal_changes],
         case("dato_editado", [["EVENT_HASH", 2]], chain=with_event(1, data={**chain[1]["data"], "element_id": "x"})),
         case("marca_con_salto_final", [["EVENT_HASH", 2]], chain=with_event(1, at=chain[1]["at"] + "\n")),
-        case("hueco_en_seq", [["SEQ_GAP", 2], ["CHAIN_BROKEN", 2], ["EVENT_HASH", 2], ["ROOT_MISMATCH", None],
-                              ["QR_ROOT_MISMATCH", None]], chain=[chain[0], chain[2]]),
+        case("hueco_en_seq", [["SEQ_GAP", 4], ["CHAIN_BROKEN", 4], ["EVENT_HASH", 4], ["ROOT_MISMATCH", None],
+                              ["QR_ROOT_MISMATCH", None]], chain=[*chain[:3], chain[4]], records={**records, "signatures": []}),
         case("orden_temporal", [["TIME_ORDER", 2], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
              chain=strip(fg.build_chain(insp, backwards))),
         case("sin_cerrada", [["CHAIN_BROKEN", None], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
              chain=chain[:-1]),
-        case("estado_editado", [["STATE_DIGEST", 3]], rooms=edited_rooms),
+        case("estado_editado", [["STATE_DIGEST", 5]], rooms=edited_rooms),
         case("foto_alterada", [["PHOTO_HASH", None]], disk_sha={photo: other}),
         case("foto_ausente", [["PHOTO_MISSING", None]], disk_sha={photo: None}),
-        case("foto_de_mas", [["PHOTO_COUNT", 3], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
+        case("foto_de_mas", [["PHOTO_COUNT", 5], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
              photos=[[photo, sha], ["z", other]], disk_sha={photo: sha, "z": other}),
         case("clave_erronea", [["MAC_INVALID", None]], seal_key="otra"),
         case("raiz_del_sello_invalida", [["ROOT_MISMATCH", None], ["MAC_INVALID", None]], seal_root="no-hex"),
@@ -449,6 +503,9 @@ def build_vectors(demo: dict) -> dict:
     root_photos = [["f0000000-0000-4000-8000-000000000002", fg.sha256_hex(b"b")],
                    ["f0000000-0000-4000-8000-000000000001", fg.sha256_hex(b"a")]]
     root = fg.root_hash(insp, len(chain), chain[-1]["hash"], [tuple(p) for p in root_photos])
+    mac_input = {"pdf_sha256": fg.sha256_hex(b"pdf"), "sealed_at": "2026-12-20T09:06:00.000Z",
+                 "property": {"address": "Calle del Ave María 00", "reference": "Piso de Lavapiés",
+                              "contract_start": "2025-09-01", "deposit_cents": 85000}}
     photo_samples = [b"", b"FianzaGuard", bytes(range(256))]
 
     return {
@@ -471,7 +528,8 @@ def build_vectors(demo: dict) -> dict:
         "state_digest": {"inspection_id": insp, "rooms": state_rooms, "expected": fg.state_digest(insp, state_rooms)},
         "root": {"inspection_id": insp, "event_count": len(chain), "last_event_hash": chain[-1]["hash"],
                  "photos": root_photos, "expected": root},
-        "root_mac": {"key": "clave-de-prueba", "root": root, "expected": fg.root_mac("clave-de-prueba", root)},
+        "seal_mac": {"key": "clave-de-prueba", "root": root, "sealed": mac_input,
+                     "expected": fg.seal_mac("clave-de-prueba", root, mac_input)},
         "name_commit": [
             {"nonce": "00112233445566778899aabbccddeeff", "name": "Lucía Martín", "expected": fg.name_commit("00112233445566778899aabbccddeeff", "Lucía Martín")},
             {"nonce": "00112233445566778899aabbccddeeff", "name": "Luci\u0301a Marti\u0301n", "expected": fg.name_commit("00112233445566778899aabbccddeeff", "Luci\u0301a Marti\u0301n")},

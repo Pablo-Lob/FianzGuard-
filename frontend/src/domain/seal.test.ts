@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { StoredEvent } from './chain.ts';
 import { sha256Hex } from './hash.ts';
 import { project, type InspectionCreatedData } from './project.ts';
-import { nameCommit, rootHash, rootMac, stateDigest } from './seal.ts';
+import { nameCommit, rootHash, sealMac, stateDigest } from './seal.ts';
 import { base64ToBytes, demo, demoPhotoBytes, vectors } from './testdata.ts';
 
 describe('sello: vectores compartidos', () => {
@@ -18,8 +18,9 @@ describe('sello: vectores compartidos', () => {
     expect(await rootHash(r.inspection_id, r.event_count, r.last_event_hash, photos)).toBe(r.expected);
   });
 
-  it('root_mac', async () => {
-    expect(await rootMac(vectors.root_mac.key, vectors.root_mac.root)).toBe(vectors.root_mac.expected);
+  it('seal_mac', async () => {
+    const { key, root, sealed, expected } = vectors.seal_mac;
+    expect(await sealMac(key, root, sealed)).toBe(expected);
   });
 
   it.each(vectors.name_commit)('name_commit de $name', async (v) => {
@@ -52,7 +53,8 @@ describe('sello de la ENTRADA demo', () => {
     const root = await rootHash(entry.id, events.length, last.hash, photos);
     expect(root).toBe(seal.root_hash);
     expect(vectors.demo_roots).toContainEqual({ inspection_id: entry.id, root_hash: root });
-    expect(await rootMac(demo.seal_key_demo, root)).toBe(seal.root_mac_demo);
+    const sealed = { pdf_sha256: '', sealed_at: seal.sealed_at, property: demo.property };
+    expect(await sealMac(demo.seal_key_demo, root, sealed)).toBe(seal.root_mac_demo);
   });
 
   it('el state_digest proyectado coincide con el del evento CERRADA', async () => {

@@ -23,7 +23,7 @@ sequenceDiagram
   API->>DB: state_digest desde las tablas
   API->>DB: Evento CERRADA (state_digest, photo_count)
   API->>API: root = SHA256(último hash, nº de eventos, fotos)
-  API->>API: root_mac = HMAC-SHA256(FG_SEAL_KEY, root)
+  API->>API: root_mac = HMAC-SHA256(FG_SEAL_KEY, root + pdf_sha256 + fecha + vivienda)
   API->>FS: PDF con raíz y QR
   API->>DB: seals (root_hash, root_mac, pdf_sha256) y estado CERRADA
   API-->>C: SealOut (raíz y enlace de verificación)

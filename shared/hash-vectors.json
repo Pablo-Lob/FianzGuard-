@@ -185,10 +185,11 @@
           "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
           "at": "2026-12-20T09:00:00.000Z",
           "data": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
             "kind": "ENTRADA"
           },
           "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
-          "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+          "hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942"
         },
         {
           "seq": 2,
@@ -198,13 +199,45 @@
           "data": {
             "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
             "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
-            "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+            "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+            "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+            "width": 4,
+            "height": 3,
+            "size_bytes": 4,
+            "mime": "image/png"
           },
-          "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
-          "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+          "prev_hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942",
+          "hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d"
         },
         {
           "seq": 3,
+          "type": "COMENTARIO_ANADIDO",
+          "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+          "at": "2026-12-20T09:01:20.000Z",
+          "data": {
+            "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+            "element_id": null,
+            "text": "Todo correcto."
+          },
+          "prev_hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d",
+          "hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533"
+        },
+        {
+          "seq": 4,
+          "type": "FIRMADA",
+          "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+          "at": "2026-12-20T09:01:40.000Z",
+          "data": {
+            "role": "INQUILINO",
+            "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+            "accepted": true,
+            "drawn_sha256": null
+          },
+          "prev_hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533",
+          "hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00"
+        },
+        {
+          "seq": 5,
           "type": "CERRADA",
           "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
           "at": "2026-12-20T09:02:00.000Z",
@@ -212,8 +245,8 @@
             "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
             "photo_count": 1
           },
-          "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
-          "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+          "prev_hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00",
+          "hash": "280b85ae83212838e0e77f802e27336430f4beea6fc296e51119453696fa58c5"
         }
       ],
       "rooms": [
@@ -244,16 +277,583 @@
       "disk_sha": {
         "c9ac97ab-55c0-5c7d-850c-74415cc36a75": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
       },
-      "seal_root": "2df5db8765d321499505e60521fb2abac472503df1b3a94e358fbeea8a63788a",
-      "seal_mac": "4dfdcc73d119af641d05ce9d331591f209508b79a75f60f602c73de4b97d52e2",
+      "seal_root": "c059b72e22a85e04e573cc3f56a775d08322bb6aee8bc3613de6887f25c4adde",
+      "seal_mac": "3271e9f121265471600d6ba50716f35405441767efea5b19618c7cd9e71c35f9",
+      "sealed": {
+        "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+        "sealed_at": "2026-12-20T09:02:00.000Z",
+        "property": {
+          "address": "Calle Falsa 1",
+          "reference": "Piso",
+          "contract_start": "2026-09-01",
+          "deposit_cents": 85000
+        }
+      },
+      "records": {
+        "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+        "kind": "ENTRADA",
+        "photos": [
+          {
+            "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+            "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+            "width": 4,
+            "height": 3,
+            "size_bytes": 4,
+            "mime": "image/png"
+          }
+        ],
+        "comments": [
+          {
+            "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+            "element_id": null,
+            "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+            "text": "Todo correcto.",
+            "created_at": "2026-12-20T09:01:20.000Z"
+          }
+        ],
+        "signatures": [
+          {
+            "role": "INQUILINO",
+            "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+            "signed_at": "2026-12-20T09:01:40.000Z",
+            "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+            "full_name": "Lucía Martín",
+            "nonce": "00112233445566778899aabbccddeeff",
+            "anonymized": false
+          }
+        ]
+      },
       "seal_key": "clave-de-prueba",
-      "qr_root": "2df5db8765d321499505e60521fb2abac472503df1b3a94e358fbeea8a63788a"
+      "qr_root": "c059b72e22a85e04e573cc3f56a775d08322bb6aee8bc3613de6887f25c4adde"
     },
     "cases": [
       {
         "name": "integra",
         "override": {},
         "expected": []
+      },
+      {
+        "name": "comentario_insertado",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              },
+              {
+                "comment_id": "inventado",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Sin daños.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": "Lucía Martín",
+                "nonce": "00112233445566778899aabbccddeeff",
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "comentario_editado",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Otro texto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": "Lucía Martín",
+                "nonce": "00112233445566778899aabbccddeeff",
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "sha256_original_editado",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "a138a1bc2fcb7314e0bb69dff5ff32c32851554476e3f65742649f2b7ae8beff",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": "Lucía Martín",
+                "nonce": "00112233445566778899aabbccddeeff",
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "nombre_del_firmante_editado",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": "Otra Persona",
+                "nonce": "00112233445566778899aabbccddeeff",
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "fecha_de_firma_editada",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2025-01-01T00:00:00.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": "Lucía Martín",
+                "nonce": "00112233445566778899aabbccddeeff",
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "firma_borrada",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": []
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "nombre_borrado_sin_baja",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": null,
+                "nonce": null,
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "anonimizada",
+        "override": {
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": null,
+                "nonce": null,
+                "anonymized": true
+              }
+            ]
+          }
+        },
+        "expected": []
+      },
+      {
+        "name": "inspeccion_movida",
+        "override": {
+          "records": {
+            "property_id": "otra",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": [
+              {
+                "role": "INQUILINO",
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "signed_at": "2026-12-20T09:01:40.000Z",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "full_name": "Lucía Martín",
+                "nonce": "00112233445566778899aabbccddeeff",
+                "anonymized": false
+              }
+            ]
+          }
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "pdf_sha256_editado",
+        "override": {
+          "sealed": {
+            "pdf_sha256": "a138a1bc2fcb7314e0bb69dff5ff32c32851554476e3f65742649f2b7ae8beff",
+            "sealed_at": "2026-12-20T09:02:00.000Z",
+            "property": {
+              "address": "Calle Falsa 1",
+              "reference": "Piso",
+              "contract_start": "2026-09-01",
+              "deposit_cents": 85000
+            }
+          }
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "fecha_de_sello_editada",
+        "override": {
+          "sealed": {
+            "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+            "sealed_at": "2025-01-01T00:00:00.000Z",
+            "property": {
+              "address": "Calle Falsa 1",
+              "reference": "Piso",
+              "contract_start": "2026-09-01",
+              "deposit_cents": 85000
+            }
+          }
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "vivienda_address_editada",
+        "override": {
+          "sealed": {
+            "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+            "sealed_at": "2026-12-20T09:02:00.000Z",
+            "property": {
+              "address": "Otra calle 2",
+              "reference": "Piso",
+              "contract_start": "2026-09-01",
+              "deposit_cents": 85000
+            }
+          }
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "vivienda_reference_editada",
+        "override": {
+          "sealed": {
+            "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+            "sealed_at": "2026-12-20T09:02:00.000Z",
+            "property": {
+              "address": "Calle Falsa 1",
+              "reference": "Otro",
+              "contract_start": "2026-09-01",
+              "deposit_cents": 85000
+            }
+          }
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "vivienda_contract_start_editada",
+        "override": {
+          "sealed": {
+            "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+            "sealed_at": "2026-12-20T09:02:00.000Z",
+            "property": {
+              "address": "Calle Falsa 1",
+              "reference": "Piso",
+              "contract_start": "2020-01-01",
+              "deposit_cents": 85000
+            }
+          }
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "vivienda_deposit_cents_editada",
+        "override": {
+          "sealed": {
+            "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+            "sealed_at": "2026-12-20T09:02:00.000Z",
+            "property": {
+              "address": "Calle Falsa 1",
+              "reference": "Piso",
+              "contract_start": "2026-09-01",
+              "deposit_cents": 1
+            }
+          }
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
       },
       {
         "name": "dato_editado",
@@ -265,10 +865,11 @@
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:00:00.000Z",
               "data": {
+                "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
                 "kind": "ENTRADA"
               },
               "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
-              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+              "hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942"
             },
             {
               "seq": 2,
@@ -278,13 +879,45 @@
               "data": {
                 "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
                 "element_id": "x",
-                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
               },
-              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
-              "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+              "prev_hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942",
+              "hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d"
             },
             {
               "seq": 3,
+              "type": "COMENTARIO_ANADIDO",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:20.000Z",
+              "data": {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "text": "Todo correcto."
+              },
+              "prev_hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d",
+              "hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533"
+            },
+            {
+              "seq": 4,
+              "type": "FIRMADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:40.000Z",
+              "data": {
+                "role": "INQUILINO",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "accepted": true,
+                "drawn_sha256": null
+              },
+              "prev_hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533",
+              "hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00"
+            },
+            {
+              "seq": 5,
               "type": "CERRADA",
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:02:00.000Z",
@@ -292,8 +925,8 @@
                 "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
                 "photo_count": 1
               },
-              "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
-              "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+              "prev_hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00",
+              "hash": "280b85ae83212838e0e77f802e27336430f4beea6fc296e51119453696fa58c5"
             }
           ]
         },
@@ -314,10 +947,11 @@
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:00:00.000Z",
               "data": {
+                "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
                 "kind": "ENTRADA"
               },
               "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
-              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+              "hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942"
             },
             {
               "seq": 2,
@@ -327,13 +961,45 @@
               "data": {
                 "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
                 "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
-                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
               },
-              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
-              "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+              "prev_hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942",
+              "hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d"
             },
             {
               "seq": 3,
+              "type": "COMENTARIO_ANADIDO",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:20.000Z",
+              "data": {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "text": "Todo correcto."
+              },
+              "prev_hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d",
+              "hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533"
+            },
+            {
+              "seq": 4,
+              "type": "FIRMADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:40.000Z",
+              "data": {
+                "role": "INQUILINO",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "accepted": true,
+                "drawn_sha256": null
+              },
+              "prev_hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533",
+              "hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00"
+            },
+            {
+              "seq": 5,
               "type": "CERRADA",
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:02:00.000Z",
@@ -341,8 +1007,8 @@
                 "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
                 "photo_count": 1
               },
-              "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
-              "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+              "prev_hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00",
+              "hash": "280b85ae83212838e0e77f802e27336430f4beea6fc296e51119453696fa58c5"
             }
           ]
         },
@@ -363,13 +1029,45 @@
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:00:00.000Z",
               "data": {
+                "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
                 "kind": "ENTRADA"
               },
               "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
-              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+              "hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942"
+            },
+            {
+              "seq": 2,
+              "type": "FOTO_ANADIDA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:00.000Z",
+              "data": {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              },
+              "prev_hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942",
+              "hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d"
             },
             {
               "seq": 3,
+              "type": "COMENTARIO_ANADIDO",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:20.000Z",
+              "data": {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "text": "Todo correcto."
+              },
+              "prev_hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d",
+              "hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533"
+            },
+            {
+              "seq": 5,
               "type": "CERRADA",
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:02:00.000Z",
@@ -377,23 +1075,47 @@
                 "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
                 "photo_count": 1
               },
-              "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
-              "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+              "prev_hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00",
+              "hash": "280b85ae83212838e0e77f802e27336430f4beea6fc296e51119453696fa58c5"
             }
-          ]
+          ],
+          "records": {
+            "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
+            "kind": "ENTRADA",
+            "photos": [
+              {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
+              }
+            ],
+            "comments": [
+              {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "user_id": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+                "text": "Todo correcto.",
+                "created_at": "2026-12-20T09:01:20.000Z"
+              }
+            ],
+            "signatures": []
+          }
         },
         "expected": [
           [
             "SEQ_GAP",
-            2
+            4
           ],
           [
             "CHAIN_BROKEN",
-            2
+            4
           ],
           [
             "EVENT_HASH",
-            2
+            4
           ],
           [
             "ROOT_MISMATCH",
@@ -415,10 +1137,11 @@
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:00:00.000Z",
               "data": {
+                "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
                 "kind": "ENTRADA"
               },
               "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
-              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+              "hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942"
             },
             {
               "seq": 2,
@@ -428,13 +1151,45 @@
               "data": {
                 "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
                 "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
-                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
               },
-              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
-              "hash": "6a5e05e5c7cff4c1a4a72120df4dc4a15e43e519967db87d1591d7842ff020c7"
+              "prev_hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942",
+              "hash": "21d32a94bcd5960ea4beeb8c548caf95680095d04b294584bb74911b77aa82a6"
             },
             {
               "seq": 3,
+              "type": "COMENTARIO_ANADIDO",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:20.000Z",
+              "data": {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "text": "Todo correcto."
+              },
+              "prev_hash": "21d32a94bcd5960ea4beeb8c548caf95680095d04b294584bb74911b77aa82a6",
+              "hash": "e3467e925688c7aad2b12e12d618004d27047749c38be255d3dd275fa2343701"
+            },
+            {
+              "seq": 4,
+              "type": "FIRMADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:40.000Z",
+              "data": {
+                "role": "INQUILINO",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "accepted": true,
+                "drawn_sha256": null
+              },
+              "prev_hash": "e3467e925688c7aad2b12e12d618004d27047749c38be255d3dd275fa2343701",
+              "hash": "e36d53ccc419584e1ff4e849c8093e05c86cb33d53a4a1d976ec5127c7c70400"
+            },
+            {
+              "seq": 5,
               "type": "CERRADA",
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:02:00.000Z",
@@ -442,8 +1197,8 @@
                 "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
                 "photo_count": 1
               },
-              "prev_hash": "6a5e05e5c7cff4c1a4a72120df4dc4a15e43e519967db87d1591d7842ff020c7",
-              "hash": "a9e322f108a420425bdaaa64b63e4e0500e93d90c6577eea0b578af2153ddace"
+              "prev_hash": "e36d53ccc419584e1ff4e849c8093e05c86cb33d53a4a1d976ec5127c7c70400",
+              "hash": "502a4f947b9d30ef96ab087052f9125242cb150380926f4cbd335c2e22a3e840"
             }
           ]
         },
@@ -472,10 +1227,11 @@
               "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
               "at": "2026-12-20T09:00:00.000Z",
               "data": {
+                "property_id": "67e2418a-4476-5896-a822-b73b2dc4d9ce",
                 "kind": "ENTRADA"
               },
               "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
-              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+              "hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942"
             },
             {
               "seq": 2,
@@ -485,10 +1241,42 @@
               "data": {
                 "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
                 "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
-                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+                "sha256_original": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+                "width": 4,
+                "height": 3,
+                "size_bytes": 4,
+                "mime": "image/png"
               },
-              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
-              "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+              "prev_hash": "22e369d880f8ad44a2d053f8d5f4095fbe8601c6d26931b5b6ad69b28d3d2942",
+              "hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d"
+            },
+            {
+              "seq": 3,
+              "type": "COMENTARIO_ANADIDO",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:20.000Z",
+              "data": {
+                "comment_id": "604d95a8-b1f1-5068-9ebe-16cb6217b809",
+                "element_id": null,
+                "text": "Todo correcto."
+              },
+              "prev_hash": "94834d2b1e842f5b16bce29c1fd2aec941196f08cf3962a1fbe293839bfbd83d",
+              "hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533"
+            },
+            {
+              "seq": 4,
+              "type": "FIRMADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:40.000Z",
+              "data": {
+                "role": "INQUILINO",
+                "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+                "accepted": true,
+                "drawn_sha256": null
+              },
+              "prev_hash": "25c9f486f4eff6c5ae8f10704ff9fb2372a8067afea5191cabafc571bf295533",
+              "hash": "5b39d05eb972c538c48d37af39985da65c1872806070febd0b48f8791c55aa00"
             }
           ]
         },
@@ -533,7 +1321,7 @@
         "expected": [
           [
             "STATE_DIGEST",
-            3
+            5
           ]
         ]
       },
@@ -586,7 +1374,7 @@
         "expected": [
           [
             "PHOTO_COUNT",
-            3
+            5
           ],
           [
             "ROOT_MISMATCH",
@@ -806,10 +1594,20 @@
     ],
     "expected": "d4c560d6ff6e2c71ebee9a2b0d6a7c5ad76bd77a95d1fdc8dd7039e38d3337a1"
   },
-  "root_mac": {
+  "seal_mac": {
     "key": "clave-de-prueba",
     "root": "d4c560d6ff6e2c71ebee9a2b0d6a7c5ad76bd77a95d1fdc8dd7039e38d3337a1",
-    "expected": "ac4b867c25514c05483b0b81d1d0436f076fd93eaf24b8945cb238bf8f6bec42"
+    "sealed": {
+      "pdf_sha256": "c35b21d6ca39aa7cc3b79a705d989f1a6e88b99ab43988d74048799e3db926a3",
+      "sealed_at": "2026-12-20T09:06:00.000Z",
+      "property": {
+        "address": "Calle del Ave María 00",
+        "reference": "Piso de Lavapiés",
+        "contract_start": "2025-09-01",
+        "deposit_cents": 85000
+      }
+    },
+    "expected": "c7792844a3ae7f7e019efb77265d580742085a832e5c8822fbf29a86171274c8"
   },
   "name_commit": [
     {

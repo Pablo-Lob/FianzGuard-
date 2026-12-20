@@ -13,7 +13,7 @@ from hypothesis import strategies as st
 
 from app.domain.canonical import MAX_SAFE_INT, canonical, normalize_text, sha256_hex
 from app.domain.chain import EventType, ProblemCode, build_chain, event_body, event_hash, genesis_hash, verify_chain
-from app.domain.seal import name_commit, root_hash, root_mac, state_digest
+from app.domain.seal import name_commit, root_hash, seal_mac, state_digest
 from app.domain.verify import live_photos, verify_inspection
 from tests.domain.shared_data import load_reference
 
@@ -110,6 +110,14 @@ def mutate(draw: st.DrawFn, value: Any) -> Any:
 # --- Determinismo -----------------------------------------------------------------------------
 
 
+SEALED = {
+    "pdf_sha256": "",
+    "sealed_at": "2026-12-20T09:04:00.000Z",
+    "property": {"address": "Calle 1", "reference": "Piso", "contract_start": "2026-01-01", "deposit_cents": 1},
+}
+EMPTY_RECORDS = {"property_id": "", "kind": "", "photos": [], "comments": [], "signatures": []}
+
+
 @given(json_values)
 def test_same_input_same_canonical_and_hash(value: Any) -> None:
     clone = copy.deepcopy(value)
@@ -192,8 +200,8 @@ def test_root_matches_reference(inspection_id: str, count: int, last: str, photo
 
 
 @given(st.text(min_size=1, max_size=20), hex64)
-def test_root_mac_matches_reference(key: str, root: str) -> None:
-    assert _outcome(root_mac, key, root) == _outcome(ref.root_mac, key, root)
+def test_seal_mac_matches_reference(key: str, root: str) -> None:
+    assert _outcome(seal_mac, key, root, SEALED) == _outcome(ref.seal_mac, key, root, SEALED)
 
 
 @given(st.binary(min_size=16, max_size=16), st.text(max_size=20))
@@ -262,7 +270,7 @@ def sealed_inspections(draw: st.DrawFn) -> dict:
         "photos": stored,
         "files": dict(photos),
         "root": root,
-        "mac": root_mac(SEAL_KEY, root),
+        "mac": seal_mac(SEAL_KEY, root, SEALED),
     }
 
 
@@ -277,6 +285,8 @@ def _verify(insp: dict, **overrides: Any) -> set[ProblemCode]:
         "seal_mac": insp["mac"],
         "seal_key": SEAL_KEY,
         "qr_root": insp["root"],
+        "sealed": SEALED,
+        "records": {**EMPTY_RECORDS, "kind": "ENTRADA"},
     }
     args.update(overrides)
     return {p.code for p in verify_inspection(**args)}

@@ -1,6 +1,6 @@
 """Verificación completa de una inspección sellada (docs/architecture/hashing.md, §6).
 
-Sin E/S: quien llama aporta las filas de la BD y el SHA-256 de cada fichero en disco.
+Sin E/S: quien llama aporta las filas de la BD, los datos del sello y el SHA-256 de cada foto en disco.
 """
 
 from __future__ import annotations
@@ -8,9 +8,11 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from app.domain.canonical import CanonicalError
+from app.domain.canonical import CanonicalError, canonical
 from app.domain.chain import EventType, ProblemCode, VerifyProblem, verify_chain
-from app.domain.seal import root_hash, state_digest, verify_root_mac
+from app.domain.seal import name_commit, root_hash, state_digest, verify_seal_mac
+
+PHOTO_FIELDS = ("sha256_original", "width", "height", "size_bytes", "mime")
 
 
 def live_photos(chain: Iterable[Mapping[str, Any]]) -> list[tuple[str, str]]:
@@ -57,6 +59,76 @@ def _check_photos(photos: Sequence[tuple[str, str]], disk_sha: Mapping[str, str 
     return problems
 
 
+def _by_type(chain: Iterable[Mapping[str, Any]], type_: EventType) -> list[Mapping[str, Any]]:
+    return [e for e in chain if e["type"] == type_ and isinstance(e.get("data"), Mapping)]
+
+
+def _same(expected: Any, actual: Any) -> bool:
+    """Igualdad estricta de valores; lo que no es canónico nunca coincide."""
+    try:
+        return canonical(expected) == canonical(actual)
+    except CanonicalError:
+        return False
+
+
+def _signature_matches(row: Mapping[str, Any], event: Mapping[str, Any]) -> bool:
+    commit = event["data"].get("name_commit")
+    if row["user_id"] != event["actor"] or row["signed_at"] != event["at"]:
+        return False
+    if row.get("name_commit") not in (None, commit):
+        return False
+    if row["full_name"] is None or row["nonce"] is None:
+        return bool(row["anonymized"])  # solo la baja de cuenta borra el nombre
+    try:
+        return name_commit(row["nonce"], row["full_name"]) == commit
+    except CanonicalError:
+        return False
+
+
+def _check_records(chain: Sequence[Mapping[str, Any]], records: Mapping[str, Any]) -> list[VerifyProblem]:
+    """Contrasta con la cadena lo que se muestra desde tablas que no entran en el state_digest."""
+    problems: list[VerifyProblem] = []
+
+    def mismatch(detail: str, photo_id: str | None = None) -> None:
+        problems.append(VerifyProblem(ProblemCode.STATE_DIGEST, detail, photo_id=photo_id))
+
+    for created in _by_type(chain, EventType.INSPECCION_CREADA)[:1]:
+        for field in ("property_id", "kind"):
+            if field in created["data"] and created["data"][field] != records[field]:
+                mismatch(f"la inspección no coincide con la cadena: {field}")
+
+    added = {e["data"].get("photo_id"): e["data"] for e in _by_type(chain, EventType.FOTO_ANADIDA)}
+    for row in records["photos"]:
+        data = added.get(row["photo_id"], {})
+        if any(field in data and not _same(data[field], row[field]) for field in PHOTO_FIELDS):
+            mismatch("los datos de la foto no coinciden con la cadena", row["photo_id"])
+
+    comments = {
+        e["data"].get("comment_id"): {
+            "comment_id": e["data"].get("comment_id"),
+            "element_id": e["data"].get("element_id"),
+            "user_id": e["actor"],
+            "text": e["data"].get("text"),
+            "created_at": e["at"],
+        }
+        for e in _by_type(chain, EventType.COMENTARIO_ANADIDO)
+    }
+    rows = {row["comment_id"]: dict(row) for row in records["comments"]}
+    if comments.keys() != rows.keys() or not all(_same(comments[i], rows[i]) for i in rows):
+        mismatch("los comentarios no coinciden con la cadena")
+
+    signed: dict[str, Mapping[str, Any]] = {}
+    for event in chain:
+        if event["type"] == EventType.FIRMAS_REINICIADAS:
+            signed.clear()
+        elif event["type"] == EventType.FIRMADA and isinstance(event.get("data"), Mapping):
+            signed[str(event["data"].get("role"))] = event
+    roles = sorted(row["role"] for row in records["signatures"])
+    if roles != sorted(signed) or not all(_signature_matches(r, signed[r["role"]]) for r in records["signatures"]):
+        mismatch("las firmas no coinciden con la cadena")
+    return problems
+
+
 def verify_inspection(
     inspection_id: str,
     chain: Sequence[Mapping[str, Any]],
@@ -67,15 +139,21 @@ def verify_inspection(
     seal_mac: str,
     seal_key: str,
     qr_root: str | None = None,
+    *,
+    sealed: Mapping[str, Any],
+    records: Mapping[str, Any],
 ) -> list[VerifyProblem]:
     """Pasos 1-4 de la verificación. Lista vacía = íntegra.
 
     photos: (photo_id, sha256_stored) de las fotos no retiradas según la BD.
     disk_sha: photo_id -> SHA-256 del fichero en disco (None si falta).
+    sealed: datos del sello que cubre el HMAC (ver seal.seal_mac).
+    records: {property_id, kind, photos, comments, signatures} tal como están en las tablas.
     """
     problems = verify_chain(inspection_id, chain)
     problems += _check_closing(inspection_id, chain, rooms, len(photos))
     problems += _check_photos(photos, disk_sha)
+    problems += _check_records(chain, records)
 
     try:
         root = root_hash(inspection_id, len(chain), chain[-1].get("hash") if chain else "", photos)
@@ -86,10 +164,14 @@ def verify_inspection(
         if root != seal_root:
             problems.append(VerifyProblem(ProblemCode.ROOT_MISMATCH, "la raíz recalculada no coincide con el sello"))
     try:
-        if not verify_root_mac(seal_key, seal_root, seal_mac):
-            problems.append(VerifyProblem(ProblemCode.MAC_INVALID, "el HMAC del sello no es válido"))
+        if not verify_seal_mac(seal_key, seal_root, sealed, seal_mac):
+            problems.append(
+                VerifyProblem(
+                    ProblemCode.MAC_INVALID, "el HMAC del sello no es válido: raíz, PDF, fecha o datos de la vivienda"
+                )
+            )
     except CanonicalError as exc:
-        problems.append(VerifyProblem(ProblemCode.MAC_INVALID, f"raíz del sello no válida: {exc}"))
+        problems.append(VerifyProblem(ProblemCode.MAC_INVALID, f"datos del sello no válidos: {exc}"))
     if qr_root is not None and qr_root != (root if root is not None else seal_root):
         problems.append(VerifyProblem(ProblemCode.QR_ROOT_MISMATCH, "la raíz del QR no coincide"))
     return problems

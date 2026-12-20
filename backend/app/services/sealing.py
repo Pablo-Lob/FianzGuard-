@@ -5,7 +5,7 @@ from __future__ import annotations
 from app.deps import Ctx
 from app.domain.canonical import sha256_hex
 from app.domain.chain import EventType
-from app.domain.seal import root_hash, root_mac, state_digest
+from app.domain.seal import root_hash, seal_mac, state_digest
 from app.models import Inspection, Property, Seal
 from app.services.events import append_event, load_events
 from app.services.inspections import RoomTree, comments_of, room_tree, signatures_of, verify_url
@@ -37,6 +37,20 @@ def state_snapshot(tree: list[RoomTree]) -> list[dict]:
 
 def photo_pairs(tree: list[RoomTree]) -> list[tuple[str, str]]:
     return [(p.id, p.sha256_stored) for node in tree for e in node.elements for p in node.photos.get(e.id, [])]
+
+
+def sealed_data(prop: Property, pdf_sha256: str, sealed_at: str) -> dict:
+    """Lo que el HMAC del sello cubre además de la raíz."""
+    return {
+        "pdf_sha256": pdf_sha256,
+        "sealed_at": sealed_at,
+        "property": {
+            "address": prop.address,
+            "reference": prop.reference,
+            "contract_start": prop.contract_start,
+            "deposit_cents": prop.deposit_cents,
+        },
+    }
 
 
 def build_report(ctx: Ctx, inspection: Inspection, seal: tuple[str, str] | None = None) -> bytes:
@@ -89,16 +103,18 @@ def seal_inspection(ctx: Ctx, inspection: Inspection, actor_id: str, at: str | N
     pdf = build_report(ctx, inspection, (root, closing.occurred_at))
     key = new_key("reports", "pdf")
     ctx.storage.put(key, pdf)
+    pdf_digest = sha256_hex(pdf)
+    sealed = sealed_data(db.get(Property, inspection.property_id), pdf_digest, closing.occurred_at)
     seal = Seal(
         inspection_id=inspection.id,
         root_hash=root,
-        root_mac=root_mac(ctx.settings.seal_key, root),
+        root_mac=seal_mac(ctx.settings.seal_key, root, sealed),
         event_count=count,
         photo_count=len(pairs),
         state_digest=digest,
         sealed_at=closing.occurred_at,
         pdf_key=key,
-        pdf_sha256=sha256_hex(pdf),
+        pdf_sha256=pdf_digest,
     )
     db.add(seal)
     inspection.status = "CERRADA"

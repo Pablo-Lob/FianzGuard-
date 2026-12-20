@@ -6,7 +6,7 @@ import pytest
 
 from app.domain.canonical import sha256_hex
 from app.domain.chain import EventType, verify_chain
-from app.domain.seal import name_commit, root_hash, root_mac, state_digest, verify_root_mac
+from app.domain.seal import name_commit, root_hash, seal_mac, state_digest, verify_seal_mac
 from tests.domain.shared_data import DEMO, SHARED_DIR
 
 INSPECTIONS = DEMO["inspections"]
@@ -59,8 +59,9 @@ def test_entrada_state_digest_matches_closing_event() -> None:
 
 def test_entrada_demo_mac() -> None:
     seal = ENTRADA["seal"]
-    assert root_mac(DEMO["seal_key_demo"], seal["root_hash"]) == seal["root_mac_demo"]
-    assert verify_root_mac(DEMO["seal_key_demo"], seal["root_hash"], seal["root_mac_demo"])
+    sealed = {"pdf_sha256": "", "sealed_at": seal["sealed_at"], "property": DEMO["property"]}
+    assert seal_mac(DEMO["seal_key_demo"], seal["root_hash"], sealed) == seal["root_mac_demo"]
+    assert verify_seal_mac(DEMO["seal_key_demo"], seal["root_hash"], sealed, seal["root_mac_demo"])
 
 
 def test_entrada_signatures_open_name_commits() -> None:

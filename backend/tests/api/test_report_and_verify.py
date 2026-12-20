@@ -141,3 +141,69 @@ def test_tampering_a_photo_file_is_detected(flat, client, app, content, code):
         stored.write_bytes(content)
     result = _verify(client, detail["id"])
     assert (result["result"], result["problems"][0]["code"], result["photos"][0]["ok"]) == ("MANIPULADO", code, False)
+
+
+FAKE_PDF = b"%PDF-1.4 inventado: sin danos, fianza integra"
+
+
+def _sealed_with_comment(flat) -> tuple[dict, dict, bytes]:
+    inspection = flat.inspection()
+    element = inspection["rooms"][0]["elements"][0]
+    assert flat.set_element(inspection["id"], element["id"]).status_code == 200
+    original = image_bytes()
+    assert flat.upload(inspection["id"], element["id"], original).status_code == 201
+    comment = {"element_id": None, "text": "La pared tiene un golpe."}
+    assert flat.tenant.post(f"/api/inspections/{inspection['id']}/comments", json=comment).status_code == 201
+    seal = flat.close(inspection["id"])
+    return flat.reload(inspection["id"]), seal, original
+
+
+@pytest.mark.parametrize(
+    ("statement", "params", "code"),
+    [
+        ("UPDATE properties SET address = 'Otra calle 2'", (), "MAC_INVALID"),
+        ("UPDATE properties SET reference = 'Otro piso'", (), "MAC_INVALID"),
+        ("UPDATE properties SET contract_start = '2020-01-01'", (), "MAC_INVALID"),
+        ("UPDATE properties SET deposit_cents = 100", (), "MAC_INVALID"),
+        ("UPDATE seals SET pdf_sha256 = ?", (hashlib.sha256(FAKE_PDF).hexdigest(),), "MAC_INVALID"),
+        ("UPDATE seals SET sealed_at = '2020-01-01T00:00:00.000Z'", (), "MAC_INVALID"),
+        ("UPDATE signer_pii SET full_name = 'Otra Persona'", (), "STATE_DIGEST"),
+        ("DELETE FROM signer_pii", (), "STATE_DIGEST"),
+        ("UPDATE signatures SET signed_at = '2020-01-01T00:00:00.000Z'", (), "STATE_DIGEST"),
+        ("UPDATE comments SET text = 'Sin golpes.'", (), "STATE_DIGEST"),
+        ("DELETE FROM comments", (), "STATE_DIGEST"),
+        (
+            "INSERT INTO comments SELECT 'inventado', inspection_id, element_id, user_id, 'Todo bien.', created_at "
+            "FROM comments",
+            (),
+            "STATE_DIGEST",
+        ),
+        ("UPDATE photos SET sha256_original = ?", ("a" * 64,), "STATE_DIGEST"),
+    ],
+)
+def test_tampering_data_outside_the_state_digest_is_detected(flat, client, settings, statement, params, code):
+    detail, _, original = _sealed_with_comment(flat)
+    assert _verify(client, detail["id"])["result"] == "INTEGRO"
+    database = _database(settings)
+    assert database.execute(statement, params).rowcount > 0
+    database.close()
+    result = _verify(client, detail["id"])
+    assert result["result"] == "MANIPULADO"
+    assert code in {p["code"] for p in result["problems"]}
+
+
+def test_forged_pdf_is_never_authentic(flat, client, settings):
+    detail, seal, _ = flat.sealed_entry()
+    database = _database(settings)
+    database.execute("UPDATE seals SET pdf_sha256 = ?", (hashlib.sha256(FAKE_PDF).hexdigest(),))
+    database.close()
+    assert _check(client, detail["id"], "pdf", FAKE_PDF) == {"match": False, "method": None, "root_in_pdf": None}
+
+
+def test_photo_with_rewritten_original_hash_is_not_confirmed(flat, client, settings):
+    detail, _, _ = flat.sealed_entry()
+    other = image_bytes(color=(1, 2, 3))
+    database = _database(settings)
+    database.execute("UPDATE photos SET sha256_original = ?", (hashlib.sha256(other).hexdigest(),))
+    database.close()
+    assert _check(client, detail["id"], "photo", other)["match"] is False

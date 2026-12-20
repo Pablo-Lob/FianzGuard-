@@ -2,21 +2,25 @@
 
 from __future__ import annotations
 
+import logging
 import re
 
 from sqlalchemy import select
 
 from app import schemas
 from app.deps import Ctx
-from app.domain.canonical import sha256_hex
-from app.domain.chain import ProblemCode, VerifyProblem
-from app.domain.verify import verify_inspection
+from app.domain.canonical import CanonicalError, sha256_hex
+from app.domain.chain import EventType, ProblemCode, VerifyProblem, verify_chain
+from app.domain.seal import root_hash, verify_seal_mac
+from app.domain.verify import PHOTO_FIELDS, live_photos, verify_inspection
 from app.errors import not_found
-from app.models import Inspection, Photo, Seal
+from app.models import Comment, Inspection, Photo, Property, Seal, Signature, SignerPii, User
 from app.services.events import load_events, to_chain
 from app.services.inspections import room_tree
 from app.services.pdf import ROOT_MARKER
-from app.services.sealing import photo_pairs, state_snapshot
+from app.services.sealing import photo_pairs, sealed_data, state_snapshot
+
+logger = logging.getLogger(__name__)
 
 ROOT_IN_PDF = re.compile(re.escape(ROOT_MARKER).encode() + rb"([0-9a-f]{64})")
 
@@ -31,6 +35,63 @@ def _inspection(ctx: Ctx, inspection_id: str) -> Inspection:
 def _live_photos(ctx: Ctx, inspection_id: str) -> list[Photo]:
     query = select(Photo).where(Photo.inspection_id == inspection_id, Photo.removed.is_(False)).order_by(Photo.id)
     return list(ctx.db.scalars(query))
+
+
+def _records(ctx: Ctx, inspection: Inspection, photos: list[Photo]) -> dict:
+    """Filas que se muestran y no entran en el state_digest, para contrastarlas con la cadena."""
+    comments = ctx.db.scalars(select(Comment).where(Comment.inspection_id == inspection.id))
+    signatures = (
+        select(Signature, SignerPii.full_name, SignerPii.nonce, User.anonymized_at)
+        .join(User, User.id == Signature.user_id)
+        .outerjoin(SignerPii, SignerPii.signature_id == Signature.id)
+        .where(Signature.inspection_id == inspection.id)
+    )
+    return {
+        "property_id": inspection.property_id,
+        "kind": inspection.kind,
+        "photos": [{"photo_id": p.id, **{f: getattr(p, f) for f in PHOTO_FIELDS}} for p in photos],
+        "comments": [
+            {
+                "comment_id": c.id,
+                "element_id": c.element_id,
+                "user_id": c.user_id,
+                "text": c.text,
+                "created_at": c.created_at,
+            }
+            for c in comments
+        ],
+        "signatures": [
+            {
+                "role": s.role,
+                "user_id": s.user_id,
+                "signed_at": s.signed_at,
+                "name_commit": s.name_commit,
+                "full_name": full_name,
+                "nonce": nonce,
+                "anonymized": anonymized_at is not None,
+            }
+            for s, full_name, nonce, anonymized_at in ctx.db.execute(signatures)
+        ],
+    }
+
+
+def _sealed(ctx: Ctx, inspection: Inspection, seal: Seal) -> dict:
+    return sealed_data(ctx.db.get(Property, inspection.property_id), seal.pdf_sha256, seal.sealed_at)
+
+
+def _authentic_chain(ctx: Ctx, inspection: Inspection, seal: Seal) -> list[dict] | None:
+    """La cadena, solo si es íntegra, da la raíz del sello y el HMAC cubre los datos actuales."""
+    chain = to_chain(load_events(ctx.db, inspection.id))
+    if not chain or verify_chain(inspection.id, chain):
+        return None
+    try:
+        root = root_hash(inspection.id, len(chain), chain[-1]["hash"], live_photos(chain))
+        sealed = _sealed(ctx, inspection, seal)
+        valid = root == seal.root_hash and verify_seal_mac(ctx.settings.seal_key, root, sealed, seal.root_mac)
+    except CanonicalError:
+        logger.warning("Sello de %s no verificable", inspection.id, exc_info=True)
+        return None
+    return chain if valid else None
 
 
 def verify(ctx: Ctx, inspection_id: str, qr_root: str | None) -> schemas.VerifyOut:
@@ -72,6 +133,8 @@ def verify(ctx: Ctx, inspection_id: str, qr_root: str | None) -> schemas.VerifyO
         seal.root_mac,
         ctx.settings.seal_key,
         qr_root,
+        sealed=_sealed(ctx, inspection, seal),
+        records=_records(ctx, inspection, photos),
     )
     bad = {p.photo_id for p in problems if p.photo_id}
     out.result = "MANIPULADO" if problems else "INTEGRO"
@@ -87,25 +150,29 @@ def verify(ctx: Ctx, inspection_id: str, qr_root: str | None) -> schemas.VerifyO
 
 
 def check_photo(ctx: Ctx, inspection_id: str, data: bytes) -> schemas.PhotoCheckOut:
-    _inspection(ctx, inspection_id)
-    if ctx.db.get(Seal, inspection_id) is not None:
+    """Solo confirma si el hash coincide en la tabla y en la cadena sellada."""
+    inspection = _inspection(ctx, inspection_id)
+    seal = ctx.db.get(Seal, inspection_id)
+    chain = None if seal is None else _authentic_chain(ctx, inspection, seal)
+    if chain is not None:
         digest = sha256_hex(data)
+        added = {e["data"]["photo_id"]: e["data"] for e in chain if e["type"] == EventType.FOTO_ANADIDA}
         photos = _live_photos(ctx, inspection_id)
         for matched_on, attribute in (("ORIGINAL", "sha256_original"), ("STORED", "sha256_stored")):
             for photo in photos:
-                if getattr(photo, attribute) == digest:
+                if getattr(photo, attribute) == digest == added.get(photo.id, {}).get(attribute):
                     return schemas.PhotoCheckOut(match=True, photo_id=photo.id, matched_on=matched_on)
     return schemas.PhotoCheckOut(match=False, photo_id=None, matched_on=None)
 
 
 def check_pdf(ctx: Ctx, inspection_id: str, data: bytes) -> schemas.PdfCheckOut:
     """BYTES: es el fichero sellado. ROOT: solo declara la misma raíz (no prueba que el contenido sea igual)."""
-    _inspection(ctx, inspection_id)
+    inspection = _inspection(ctx, inspection_id)
     seal = ctx.db.get(Seal, inspection_id)
     found = ROOT_IN_PDF.search(data)
     declared = found.group(1).decode() if found else None
     method = None
-    if seal is not None:
+    if seal is not None and _authentic_chain(ctx, inspection, seal) is not None:
         if sha256_hex(data) == seal.pdf_sha256:
             method = "BYTES"
         elif declared == seal.root_hash:

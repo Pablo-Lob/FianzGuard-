@@ -9,7 +9,7 @@ import pytest
 
 from app.domain.canonical import CanonicalError, canonical, canonical_bytes, normalize_text, sha256_hex
 from app.domain.chain import build_chain, event_body, event_hash, genesis_hash, verify_chain
-from app.domain.seal import name_commit, root_hash, root_mac, state_digest, verify_root_mac
+from app.domain.seal import name_commit, root_hash, seal_mac, state_digest, verify_seal_mac
 from app.domain.verify import verify_inspection
 from tests.domain.shared_data import DEMO, VECTORS
 
@@ -73,10 +73,10 @@ def test_root() -> None:
     assert root_hash(case["inspection_id"], case["event_count"], case["last_event_hash"], photos) == case["expected"]
 
 
-def test_root_mac() -> None:
-    case = VECTORS["root_mac"]
-    assert root_mac(case["key"], case["root"]) == case["expected"]
-    assert verify_root_mac(case["key"], case["root"], case["expected"])
+def test_seal_mac() -> None:
+    case = VECTORS["seal_mac"]
+    assert seal_mac(case["key"], case["root"], case["sealed"]) == case["expected"]
+    assert verify_seal_mac(case["key"], case["root"], case["sealed"], case["expected"])
 
 
 @pytest.mark.parametrize("case", VECTORS["name_commit"], ids=_ids(VECTORS["name_commit"], "expected"))

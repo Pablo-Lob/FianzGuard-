@@ -1012,7 +1012,7 @@
       ],
       "seal": {
         "root_hash": "2fc04d29e044384baed6bbaa9058b29b1950af343eca608bc3a6941c43447a4a",
-        "root_mac_demo": "0cbd1ee4ed8aa77456e0e551ac8540e2e99cabc9e3b3ec13efa4358774e89c86",
+        "root_mac_demo": "a0871db53951c5a1ebcc1f86998a06521d69303123c2ecee99b0c9c57dc6d17c",
         "event_count": 34,
         "photo_count": 5,
         "state_digest": "be1f833845928e54d3a6855240d01b80f637ff94d51e6ed98c3871b57516c12f",

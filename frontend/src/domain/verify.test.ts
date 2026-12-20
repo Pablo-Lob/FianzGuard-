@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CanonicalError, canonicalize } from './canonical.ts';
 import { eventBody, eventHash, type StoredEvent } from './chain.ts';
-import { nameCommit, rootHash, rootMac, type StateRoom } from './seal.ts';
+import { nameCommit, rootHash, sealMac, type StateRoom } from './seal.ts';
 import { vectors } from './testdata.ts';
 import { livePhotos, verifyInspection, type PhotoPair } from './verify.ts';
 
@@ -20,6 +20,8 @@ describe('verifyInspection: mismos códigos que el back', () => {
       sealMac: v.seal_mac,
       sealKey: v.seal_key,
       qrRoot: v.qr_root,
+      sealed: v.sealed,
+      records: v.records,
     });
     expect(problems.map((p) => [p.code, p.seq ?? null])).toEqual(c.expected);
   });
@@ -53,8 +55,9 @@ describe('rechazos compartidos', () => {
     const sha = 'a'.repeat(64);
     await expect(rootHash('i', 1, 'x', [])).rejects.toThrow(CanonicalError);
     await expect(rootHash('i', 1, sha, [['p', 'x']])).rejects.toThrow(CanonicalError);
-    await expect(rootMac('k', 'abc')).rejects.toThrow(CanonicalError);
-    await expect(rootMac('', sha)).rejects.toThrow(/vacía/);
+    const { sealed } = vectors.seal_mac;
+    await expect(sealMac('k', 'abc', sealed)).rejects.toThrow(CanonicalError);
+    await expect(sealMac('', sha, sealed)).rejects.toThrow(/vacía/);
     expect(() => canonicalize({ a: [, 1] })).toThrow(CanonicalError);
   });
 });

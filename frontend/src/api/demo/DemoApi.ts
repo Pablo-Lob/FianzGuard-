@@ -1,12 +1,12 @@
 // Implementación de Api sin back end (ADR-0007): IndexedDB + el dominio de src/domain.
 import templatesJson from '../../../../shared/templates.json';
 import { CanonicalError, normalizeText, utf8 } from '../../domain/canonical.ts';
-import { eventBody, eventHash, genesisHash, type EventData } from '../../domain/chain.ts';
+import { eventBody, eventHash, genesisHash, verifyChain, type EventData } from '../../domain/chain.ts';
 import { buildComparison } from '../../domain/comparison.ts';
 import { sha256Hex, toHex } from '../../domain/hash.ts';
 import { project, type CreatedRoom, type InspectionCreatedData } from '../../domain/project.ts';
-import { nameCommit, rootHash, rootMac, stateDigest } from '../../domain/seal.ts';
-import { livePhotos, verifyInspection } from '../../domain/verify.ts';
+import { nameCommit, rootHash, sealMac, stateDigest, type SealedData } from '../../domain/seal.ts';
+import { livePhotos, verifyInspection, type Records } from '../../domain/verify.ts';
 import { ApiError, type Api } from '../Api.ts';
 import type {
   AuthOut,
@@ -161,7 +161,7 @@ export class DemoApi implements Api {
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(options: DemoOptions = {}) {
-    this.store = new DemoStore(options.factory ?? indexedDB, options.dbName ?? 'fianzaguard-demo');
+    this.store = new DemoStore(options.factory ?? indexedDB, options.dbName ?? 'fianzaguard-demo-v2');
     this.sanitize = options.sanitize ?? canvasSanitizer;
     this.toUrl = options.toUrl ?? ((bytes, mime) => URL.createObjectURL(new Blob([bytes], { type: mime })));
     this.storage = options.storage ?? localStorage;
@@ -684,12 +684,13 @@ export class DemoApi implements Api {
       insp.version += 1;
       insp.seal = {
         root_hash: root,
-        root_mac: await rootMac(SEAL_KEY, root),
+        root_mac: '',
         event_count: insp.events.length,
         photo_count: insp.photos.length,
         sealed_at: sealedAt,
         pdf_sha256: '',
       };
+      insp.seal.root_mac = await sealMac(SEAL_KEY, root, sealedData(state, insp));
       return { ...insp.seal, verify_url: verifyUrl(insp.id, root) };
     }, true);
   }
@@ -763,6 +764,8 @@ export class DemoApi implements Api {
         sealMac: insp.seal.root_mac,
         sealKey: SEAL_KEY,
         qrRoot: qrRoot ?? null,
+        sealed: sealedData(state, insp),
+        records: recordsOf(state, insp),
       });
       return {
         ...base,
@@ -784,8 +787,20 @@ export class DemoApi implements Api {
     return this.exclusive(async (state) => {
       const insp = this.publicInspection(state, inspectionId);
       const sha = await sha256Hex(await file.arrayBuffer());
-      const stored = insp.photos.find((p) => p.sha256_stored === sha);
-      const found = stored ?? insp.photos.find((p) => p.sha256_original === sha);
+      // Solo se confirma si el hash coincide en la tabla y en la cadena sellada.
+      const authentic = await authenticSeal(state, insp);
+      const by = (field: 'sha256_stored' | 'sha256_original') =>
+        authentic
+          ? insp.photos.find(
+              (p) =>
+                p[field] === sha &&
+                insp.events.some(
+                  (e) => e.type === 'FOTO_ANADIDA' && e.data.photo_id === p.id && e.data[field] === sha,
+                ),
+            )
+          : undefined;
+      const stored = by('sha256_stored');
+      const found = stored ?? by('sha256_original');
       return { match: !!found, photo_id: found?.id ?? null, matched_on: stored ? 'STORED' : found ? 'ORIGINAL' : null };
     });
   }
@@ -793,7 +808,7 @@ export class DemoApi implements Api {
   verifyPdf(inspectionId: string, file: File): Promise<PdfCheckOut> {
     return this.exclusive(async (state) => {
       const insp = this.publicInspection(state, inspectionId);
-      if (!insp.seal) return { match: false, method: null, root_in_pdf: null };
+      if (!insp.seal || !(await authenticSeal(state, insp))) return { match: false, method: null, root_in_pdf: null };
       const bytes = await file.arrayBuffer();
       if (insp.id === SEED_ENTRY_ID && (await matchesDemoPdf(bytes))) {
         return { match: true, method: 'BYTES', root_in_pdf: insp.seal.root_hash };
@@ -821,6 +836,66 @@ export class DemoApi implements Api {
       Object.assign(state, await seedState(this.store));
     });
     this.urls.clear();
+  }
+}
+
+function sealedData(state: DState, insp: DInspection): SealedData {
+  const property = state.properties.find((p) => p.id === insp.property_id);
+  return {
+    pdf_sha256: insp.seal!.pdf_sha256,
+    sealed_at: insp.seal!.sealed_at,
+    property: {
+      address: property?.address ?? '',
+      reference: property?.reference ?? '',
+      contract_start: property?.contract_start ?? '',
+      deposit_cents: property?.deposit_cents ?? 0,
+    },
+  };
+}
+
+function recordsOf(state: DState, insp: DInspection): Records {
+  // La baja en la demo deja al usuario sin contraseña.
+  const anonymized = (id: string) => state.users.find((u) => u.id === id)?.password_hash === '';
+  return {
+    property_id: insp.property_id,
+    kind: insp.kind,
+    photos: insp.photos.map((p) => ({
+      photo_id: p.id,
+      sha256_original: p.sha256_original,
+      width: p.width,
+      height: p.height,
+      size_bytes: p.size_bytes,
+      mime: p.mime,
+    })),
+    comments: insp.comments.map((c) => ({
+      comment_id: c.id,
+      element_id: c.element_id,
+      user_id: c.user_id,
+      text: c.text,
+      created_at: c.created_at,
+    })),
+    signatures: insp.signatures.map((s) => ({
+      role: s.role,
+      user_id: s.user_id,
+      signed_at: s.signed_at,
+      full_name: s.full_name,
+      nonce: s.nonce,
+      anonymized: anonymized(s.user_id),
+    })),
+  };
+}
+
+/** Cadena íntegra, raíz igual a la del sello y HMAC válido para los datos actuales. */
+async function authenticSeal(state: DState, insp: DInspection): Promise<boolean> {
+  if (!insp.seal || (await verifyChain(insp.id, insp.events)).length > 0) return false;
+  try {
+    const root = await rootHash(insp.id, insp.events.length, insp.events.at(-1)!.hash, livePhotos(insp.events));
+    const mac = await sealMac(SEAL_KEY, root, sealedData(state, insp));
+    return root === insp.seal.root_hash && mac === insp.seal.root_mac;
+  } catch (error) {
+    if (!(error instanceof CanonicalError)) throw error;
+    console.warn('Sello no verificable', error);
+    return false;
   }
 }
 

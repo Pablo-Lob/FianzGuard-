@@ -12,6 +12,8 @@ from app.domain.canonical import FORMAT_VERSION, CanonicalError, canonical_bytes
 
 STATE_PREFIX = b"fianzaguard:state:v1\n"
 ROOT_PREFIX = b"fianzaguard:root:v1\n"
+SEAL_PREFIX = b"fianzaguard:seal:v1\n"
+PROPERTY_FIELDS = ("address", "reference", "contract_start", "deposit_cents")
 NAME_NONCE_BYTES = 16
 NONCE_RE = re.compile(rf"[0-9a-fA-F]{{{NAME_NONCE_BYTES * 2}}}")
 
@@ -68,19 +70,31 @@ def root_hash(inspection_id: str, event_count: int, last_event_hash: str, photos
     return sha256_hex(ROOT_PREFIX + canonical_bytes(payload))
 
 
-def root_mac(seal_key: str, root: str) -> str:
+def seal_mac(seal_key: str, root: str, sealed: Mapping[str, Any]) -> str:
+    """HMAC del sello: la raíz y lo que se muestra o se comprueba fuera de la cadena.
+
+    sealed: {pdf_sha256, sealed_at, property: {address, reference, contract_start, deposit_cents}}.
+    """
     if not seal_key:
         raise ValueError("la clave del sello no puede estar vacía")
     if not is_hex64(root):
         raise CanonicalError("root debe ser hexadecimal en minúsculas de 64 caracteres")
-    return hmac.new(seal_key.encode("utf-8"), root.encode("ascii"), hashlib.sha256).hexdigest()
+    prop = sealed["property"]
+    payload = {
+        "v": FORMAT_VERSION,
+        "root": root,
+        "pdf_sha256": sealed["pdf_sha256"],
+        "sealed_at": sealed["sealed_at"],
+        "property": {key: prop[key] for key in PROPERTY_FIELDS},
+    }
+    return hmac.new(seal_key.encode("utf-8"), SEAL_PREFIX + canonical_bytes(payload), hashlib.sha256).hexdigest()
 
 
-def verify_root_mac(seal_key: str, root: str, mac: str) -> bool:
+def verify_seal_mac(seal_key: str, root: str, sealed: Mapping[str, Any], mac: str) -> bool:
     """Comparación en tiempo constante del HMAC del sello."""
     if not isinstance(mac, str) or not mac.isascii():
         return False
-    return hmac.compare_digest(root_mac(seal_key, root), mac)
+    return hmac.compare_digest(seal_mac(seal_key, root, sealed), mac)
 
 
 def name_commit(nonce_hex: str, full_name: str) -> str:

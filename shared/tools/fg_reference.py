@@ -171,8 +171,18 @@ def root_hash(inspection_id: str, event_count: int, last_event_hash: str, photos
     return sha256_hex(ROOT_PREFIX + canonical_bytes(payload))
 
 
-def root_mac(seal_key: str, root: str) -> str:
-    return hmac.new(seal_key.encode("utf-8"), root.encode("ascii"), hashlib.sha256).hexdigest()
+def seal_mac(seal_key: str, root: str, sealed: dict) -> str:
+    """sealed = {pdf_sha256, sealed_at, property: {address, reference, contract_start, deposit_cents}}."""
+    prop = sealed["property"]
+    payload = {
+        "v": 1,
+        "root": root,
+        "pdf_sha256": sealed["pdf_sha256"],
+        "sealed_at": sealed["sealed_at"],
+        "property": {k: prop[k] for k in ("address", "reference", "contract_start", "deposit_cents")},
+    }
+    message = b"fianzaguard:seal:v1\n" + canonical_bytes(payload)
+    return hmac.new(seal_key.encode("utf-8"), message, hashlib.sha256).hexdigest()
 
 
 def name_commit(nonce_hex: str, full_name: str) -> str:

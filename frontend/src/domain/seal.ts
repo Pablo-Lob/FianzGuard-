@@ -3,6 +3,7 @@ import { concatBytes, fromHex, isHex64, sha256Hex, toHex } from './hash.ts';
 
 const STATE_PREFIX = utf8('fianzaguard:state:v1\n');
 const ROOT_PREFIX = utf8('fianzaguard:root:v1\n');
+const SEAL_PREFIX = utf8('fianzaguard:seal:v1\n');
 
 export interface StateElement {
   element_id: string;
@@ -67,13 +68,29 @@ export async function rootHash(
   return sha256Hex(concatBytes(ROOT_PREFIX, canonicalBytes(payload)));
 }
 
-export async function rootMac(sealKey: string, root: string): Promise<string> {
+/** Lo que el HMAC del sello cubre además de la raíz. */
+export interface SealedData {
+  pdf_sha256: string;
+  sealed_at: string;
+  property: { address: string; reference: string; contract_start: string; deposit_cents: number };
+}
+
+export async function sealMac(sealKey: string, root: string, sealed: SealedData): Promise<string> {
   if (!sealKey) throw new Error('la clave del sello no puede estar vacía');
   if (!isHex64(root)) throw new CanonicalError('la raíz debe ser hexadecimal de 64 caracteres');
+  const { address, reference, contract_start, deposit_cents } = sealed.property;
+  const payload = {
+    v: FORMAT_VERSION,
+    root,
+    pdf_sha256: sealed.pdf_sha256,
+    sealed_at: sealed.sealed_at,
+    property: { address, reference, contract_start, deposit_cents },
+  };
   const key = await crypto.subtle.importKey('raw', utf8(sealKey), { name: 'HMAC', hash: 'SHA-256' }, false, [
     'sign',
   ]);
-  return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, utf8(root))));
+  const message = concatBytes(SEAL_PREFIX, canonicalBytes(payload));
+  return toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, message as BufferSource)));
 }
 
 /** §3: compromiso del nombre del firmante con un nonce de 16 bytes. */
