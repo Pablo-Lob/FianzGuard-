@@ -1,17 +1,16 @@
 export const legalEs = {
   link: 'Aviso legal y privacidad',
   title: 'Aviso legal y política de privacidad',
-  draft: 'Borrador de un proyecto académico, sin revisión jurídica profesional. Los datos entre corchetes están pendientes de completar. Versión de 20 de diciembre de 2026.',
+  draft: 'Borrador de un proyecto académico, sin revisión jurídica profesional. Versión de 20 de diciembre de 2026.',
   deposit: 'En el arrendamiento de vivienda, la fianza legal es de una mensualidad de renta (art. 36.1 de la Ley 29/1994, de Arrendamientos Urbanos). Las garantías adicionales son aparte.',
   calcScope: 'Los costes los escribes tú. El resultado es una resta orientativa: no decide qué puede retener el casero ni vincula a las partes.',
   sections: [
     {
       title: 'Quién es responsable',
       items: [
-        'Responsable del tratamiento y titular del servicio: [RESPONSABLE: nombre y apellidos].',
-        'Identificación y domicilio: [NIF Y DIRECCIÓN DE CONTACTO].',
-        'Correo para privacidad y ejercicio de derechos: [CORREO DE CONTACTO].',
-        'Alojamiento: [PROVEEDOR Y PAÍS DEL SERVIDOR O DE LA DEMO].',
+        'FianzaGuard es un trabajo universitario (Capstone de Ingeniería Informática, UAX) sin servicio público: se ejecuta en el equipo de quien lo instala.',
+        'Quien lo instale y lo use con datos de otras personas es el responsable del tratamiento. Antes tiene que indicar aquí su identidad y un contacto.',
+        'Alojamiento: ninguno. No hay proveedor externo mientras se ejecute en local.',
       ],
     },
     {
@@ -45,7 +44,7 @@ export const legalEs = {
       items: [
         'La otra parte de la vivienda ve los datos de la vivienda, la inspección y los nombres de los firmantes. Quien tenga un enlace de invitación ve tu nombre visible y el nombre corto de la vivienda.',
         'Cualquiera con el identificador de una inspección puede usar la verificación pública: ve el tipo, el estado, fechas, recuentos y huellas, pero no la dirección, los nombres ni las notas.',
-        'El proveedor de alojamiento, como encargado del tratamiento. [CONFIRMAR PROVEEDOR Y SI HAY TRANSFERENCIAS FUERA DEL ESPACIO ECONÓMICO EUROPEO].',
+        'En local no interviene ningún proveedor ni hay transferencias fuera del Espacio Económico Europeo. Si se publica en internet, el proveedor de alojamiento será encargado del tratamiento y habrá que identificarlo aquí.',
         'Los PDF que alguien descargue quedan fuera de nuestro control.',
       ],
     },
@@ -80,7 +79,7 @@ export const legalEs = {
     {
       title: 'Tus derechos',
       items: [
-        'Puedes pedir acceso, rectificación, supresión, limitación, portabilidad u oponerte escribiendo al correo de contacto. Parte de lo sellado puede conservarse para la defensa de reclamaciones (art. 17.3.e del RGPD).',
+        'Puedes pedir acceso, rectificación, supresión, limitación, portabilidad u oponerte escribiendo a quien sea responsable de la instalación que usas. Parte de lo sellado puede conservarse para la defensa de reclamaciones (art. 17.3.e del RGPD).',
         'Puedes reclamar ante la Agencia Española de Protección de Datos (www.aepd.es).',
       ],
     },

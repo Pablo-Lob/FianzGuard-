@@ -3,17 +3,16 @@ import type { legalEs } from './legal.es.ts';
 export const legalEn: typeof legalEs = {
   link: 'Legal notice and privacy',
   title: 'Legal notice and privacy policy',
-  draft: 'Draft from an academic project, not reviewed by a legal professional. Details in square brackets are still to be completed. Version of 20 December 2026.',
+  draft: 'Draft from an academic project, not reviewed by a legal professional. Version of 20 December 2026.',
   deposit: 'For residential leases in Spain, the statutory deposit is one month of rent (art. 36.1 of Law 29/1994 on Urban Leases). Additional guarantees are separate.',
   calcScope: 'You type the costs. The result is an indicative subtraction: it does not decide what the landlord may keep and binds neither party.',
   sections: [
     {
       title: 'Who is responsible',
       items: [
-        'Data controller and service owner: [CONTROLLER: full name].',
-        'Identification and address: [TAX ID AND CONTACT ADDRESS].',
-        'Email for privacy and data rights: [CONTACT EMAIL].',
-        'Hosting: [PROVIDER AND COUNTRY OF THE SERVER OR DEMO].',
+        'FianzaGuard is a university project (Computer Engineering Capstone, UAX) with no public service: it runs on the computer of whoever installs it.',
+        'Whoever installs it and uses it with other people’s data is the data controller. They must first state their identity and a contact here.',
+        'Hosting: none. There is no external provider while it runs locally.',
       ],
     },
     {
@@ -47,7 +46,7 @@ export const legalEn: typeof legalEs = {
       items: [
         'The other party of the home sees the home data, the inspection and the signers’ names. Anyone holding an invitation link sees your display name and the short name of the home.',
         'Anyone with an inspection identifier can use public verification: they see the type, status, dates, counts and fingerprints, but not the address, names or notes.',
-        'The hosting provider, as data processor. [CONFIRM PROVIDER AND WHETHER DATA LEAVES THE EUROPEAN ECONOMIC AREA].',
+        'Running locally, no provider is involved and no data leaves the European Economic Area. If it is published on the internet, the hosting provider will be a data processor and must be identified here.',
         'PDF files that someone downloads are outside our control.',
       ],
     },
@@ -82,7 +81,7 @@ export const legalEn: typeof legalEs = {
     {
       title: 'Your rights',
       items: [
-        'You can request access, rectification, erasure, restriction, portability or object by writing to the contact email. Part of the sealed records may be kept for the defence of legal claims (art. 17.3.e GDPR).',
+        'You can request access, rectification, erasure, restriction, portability or object by writing to the controller of the installation you use. Part of the sealed records may be kept for the defence of legal claims (art. 17.3.e GDPR).',
         'You can lodge a complaint with the Spanish Data Protection Agency (www.aepd.es).',
       ],
     },
