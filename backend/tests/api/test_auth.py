@@ -68,7 +68,10 @@ def test_password_is_stored_with_argon2id(client, app):
 
 def test_health_templates_openapi_and_unknown_route(client):
     assert client.get("/api/health").json() == {"status": "ok"}
-    assert client.get("/api/templates").json()["version"] == 1
+    templates = client.get("/api/templates").json()
+    assert templates["version"] == 1
+    shared_flat = next(t for t in templates["templates"] if t["key"] == "piso_compartido_4")
+    assert shared_flat["rooms"].count("dormitorio") == 4
     assert client.get("/docs").status_code == 200
     missing = client.get("/api/no-existe")
     assert missing.status_code == 404

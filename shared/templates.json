@@ -12,6 +12,11 @@
       "rooms": ["cocina", "bano", "dormitorio", "dormitorio", "dormitorio", "salon", "pasillo"]
     },
     {
+      "key": "piso_compartido_4",
+      "name": { "es": "Piso compartido (4 dormitorios)", "en": "Shared flat (4 bedrooms)" },
+      "rooms": ["cocina", "bano", "dormitorio", "dormitorio", "dormitorio", "dormitorio", "salon", "pasillo"]
+    },
+    {
       "key": "estudio",
       "name": { "es": "Estudio", "en": "Studio" },
       "rooms": ["cocina", "bano", "salon"]
