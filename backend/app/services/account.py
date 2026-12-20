@@ -22,6 +22,7 @@ from app.models import (
     SignerPii,
     User,
 )
+from app.services.inspections import reset_signatures
 
 ANONYMOUS_NAME = "Usuario eliminado"
 
@@ -60,11 +61,10 @@ def _anonymize_sealed(ctx: Ctx, inspection: Inspection, user_id: str) -> list[st
     return keys
 
 
-def _participated(ctx: Ctx, inspection: Inspection, user_id: str) -> bool:
-    if inspection.created_by == user_id:
-        return True
-    query = select(AuditEvent.id).where(AuditEvent.inspection_id == inspection.id, AuditEvent.actor_id == user_id)
-    return ctx.db.scalars(query.limit(1)).first() is not None
+def _only_by(ctx: Ctx, inspection: Inspection, user_id: str) -> bool:
+    """Si la otra parte ha aportado algo (un solo evento), el borrador también es suyo."""
+    query = select(AuditEvent.id).where(AuditEvent.inspection_id == inspection.id, AuditEvent.actor_id != user_id)
+    return ctx.db.scalars(query.limit(1)).first() is None
 
 
 def _leave_property(ctx: Ctx, member: PropertyMember, user_id: str) -> list[str]:
@@ -78,9 +78,13 @@ def _leave_property(ctx: Ctx, member: PropertyMember, user_id: str) -> list[str]
     for inspection in sorted(inspections, key=lambda i: i.kind, reverse=True):
         if inspection.status == "CERRADA":
             files += _anonymize_sealed(ctx, inspection, user_id)
-        elif _participated(ctx, inspection, user_id):
+        elif _only_by(ctx, inspection, user_id):
             files += _delete_draft(ctx, inspection)
         else:
+            # las firmas eran sobre un borrador compartido con quien se va: se anulan
+            signed = inspection.status != "BORRADOR"
+            files += reset_signatures(ctx, inspection, user_id)
+            inspection.version += signed
             drafts_kept.append(inspection)
     if has_sealed:
         return files  # la otra parte conserva el acceso a lo sellado

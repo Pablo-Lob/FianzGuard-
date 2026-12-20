@@ -62,7 +62,7 @@ export const legalEn: typeof legalEs = {
       title: 'Retention and account deletion',
       items: [
         'Nothing is deleted automatically with age: data is kept until you delete your account, unless the project is taken down. You can delete it from “My homes”.',
-        'Deletion removes the drafts you took part in, your email, password and display name and, in sealed records, your signer name, your drawn signature and the stored PDF.',
+        'Deletion removes the drafts where only you acted, your email, password and display name and, in sealed records, your signer name, your drawn signature and the stored PDF. Drafts that include contributions from the other party are kept for them, without signatures; your photos, notes and comments in them remain.',
         'Sealed records keep photos, notes, comments, dates, fingerprints, an internal identifier and the home data, and the other party keeps access. The result is therefore pseudonymisation, not guaranteed anonymity.',
       ],
     },

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 import io
 import json
 
@@ -8,7 +9,7 @@ from pypdf import PdfReader
 
 from app import seed
 
-from .conftest import PASSWORD
+from .conftest import PASSWORD, image_bytes
 
 
 def _text(data: bytes) -> str:
@@ -52,6 +53,29 @@ def test_delete_account_without_sealed_data_removes_property(flat):
     # el borrador lo creó la inquilina y el casero no participó: se conserva
     assert flat.tenant.get(f"/api/inspections/{inspection['id']}").status_code == 200
     assert flat.tenant.delete("/api/me", json={"password": PASSWORD}).status_code == 204
+
+
+def test_delete_account_keeps_shared_drafts_and_resets_signatures(flat, app):
+    inspection = flat.inspection()
+    element = inspection["rooms"][0]["elements"][0]["id"]
+    assert flat.upload(inspection["id"], element, actor=flat.landlord).status_code == 201
+    base = f"/api/inspections/{inspection['id']}"
+    assert flat.tenant.post(f"{base}/comments", json={"element_id": None, "text": "Visto"}).status_code == 201
+    drawn = base64.b64encode(image_bytes("PNG", (300, 90))).decode()
+    body = {"full_name": "L", "accept": True, "version": flat.reload(inspection["id"])["version"]}
+    assert flat.tenant.post(f"{base}/sign", json=body | {"drawn_png_base64": drawn}).status_code == 200
+
+    assert flat.tenant.delete("/api/me", json={"password": PASSWORD}).status_code == 204
+
+    kept = flat.landlord.get(base).json()
+    assert (kept["status"], kept["signatures"], kept["version"]) == ("BORRADOR", [], body["version"] + 2)
+    assert len(kept["rooms"][0]["elements"][0]["photos"]) == 1
+    assert [c["author_role"] for c in kept["comments"]] == ["INQUILINO"]
+    assert {e["actor_role"] for e in flat.landlord.get(f"{base}/events").json()} == {"INQUILINO", "CASERO"}
+    members = flat.landlord.get(f"/api/properties/{flat.id}").json()["members"]
+    assert [m["role"] for m in members] == ["CASERO"]
+    signatures = app.state.storage.root / "signatures"
+    assert not list(signatures.iterdir())
 
 
 def test_seed_reproduces_demo_and_verifies(settings, client, tmp_path):

@@ -17,6 +17,7 @@ from app.models import (
     Comment,
     Element,
     Inspection,
+    Invitation,
     Photo,
     Property,
     PropertyMember,
@@ -139,19 +140,26 @@ def signatures_of(db: Session, inspection_id: str) -> list[tuple[Signature, str]
     return [(signature, name or ANONYMOUS_SIGNER) for signature, name in db.execute(query)]
 
 
+def roles_of(db: Session, property_id: str) -> dict[str, str]:
+    """Papel de cada usuario, incluidos quienes se dieron de baja (según las invitaciones usadas)."""
+    roles: dict[str, str] = {}
+    query = select(Invitation).where(Invitation.property_id == property_id, Invitation.used_by.is_not(None))
+    for invitation in db.scalars(query):
+        roles[invitation.created_by] = "CASERO" if invitation.role == "INQUILINO" else "INQUILINO"
+        roles[invitation.used_by] = invitation.role
+    members = select(PropertyMember).where(PropertyMember.property_id == property_id)
+    roles.update({m.user_id: m.role for m in db.scalars(members)})
+    return roles
+
+
 def comments_of(db: Session, inspection: Inspection) -> list[schemas.CommentOut]:
-    query = (
-        select(Comment, PropertyMember.role)
-        .join(
-            PropertyMember,
-            (PropertyMember.user_id == Comment.user_id) & (PropertyMember.property_id == inspection.property_id),
-        )
-        .where(Comment.inspection_id == inspection.id)
-        .order_by(Comment.created_at, Comment.id)
-    )
+    roles = roles_of(db, inspection.property_id)
+    query = select(Comment).where(Comment.inspection_id == inspection.id).order_by(Comment.created_at, Comment.id)
     return [
-        schemas.CommentOut(id=c.id, element_id=c.element_id, author_role=role, text=c.text, created_at=c.created_at)
-        for c, role in db.execute(query)
+        schemas.CommentOut(
+            id=c.id, element_id=c.element_id, author_role=roles[c.user_id], text=c.text, created_at=c.created_at
+        )
+        for c in db.scalars(query)
     ]
 
 

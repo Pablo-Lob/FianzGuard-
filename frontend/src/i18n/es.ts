@@ -79,7 +79,7 @@ export const es = {
     youAre: 'Eres',
     badDeposit: 'Escribe la fianza como un importe, por ejemplo 850 o 850,50.',
     deleteAccount: 'Borrar mi cuenta',
-    deleteHint: 'Borra los borradores y quita tus datos identificativos de lo sellado; las notas, comentarios y fotos selladas se conservan. No se puede deshacer.',
+    deleteHint: 'Borra los borradores que solo has tocado tú (los compartidos se conservan sin firmas) y quita tus datos identificativos de lo sellado; las notas, comentarios y fotos selladas se conservan. No se puede deshacer.',
     deleteConfirm: 'Borrar definitivamente',
   },
   property: {
