@@ -1,0 +1,2 @@
+# .env.demo no lleva secretos: solo fija el modo demo de la build.
+!.env.demo
