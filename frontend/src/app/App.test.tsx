@@ -25,6 +25,15 @@ const open = (hash: string) => {
 };
 
 describe('interfaz', () => {
+  it('al borrar la cuenta desde una zona privada vuelve a la portada', async () => {
+    await api.login(TENANT);
+    open('#/viviendas');
+    await userEvent.click(await screen.findByText('Borrar mi cuenta'));
+    await userEvent.type(screen.getByLabelText('Contraseña'), TENANT.password);
+    await userEvent.click(screen.getByRole('button', { name: 'Borrar definitivamente' }));
+    expect(await screen.findByRole('button', { name: 'Ver demo' })).toBeInTheDocument();
+  });
+
   it('entra en la demo desde la portada', async () => {
     open('#/');
     const button = await screen.findByRole('button', { name: 'Ver demo' });

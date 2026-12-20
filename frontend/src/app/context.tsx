@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, type Api } from '../api/Api.ts';
 import type { LoginIn, RegisterIn, UserOut } from '../api/types.ts';
 
@@ -30,7 +30,8 @@ export function SessionProvider({ api, children }: { api: Api; children: ReactNo
     register: async (i) => setUser((await api.register(i)).user),
     logout: () => {
       api.logout();
-      setUser(null);
+      // En la misma transición que la navegación: si no, la zona privada redirige antes a «Entrar».
+      startTransition(() => setUser(null));
     },
   };
   return <Context.Provider value={value}>{children}</Context.Provider>;
