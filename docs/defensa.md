@@ -43,8 +43,10 @@ consenso entre muchos nodos, así que una blockchain añadiría coste y compleji
 ante terceros, el siguiente paso sería un sello de tiempo RFC 3161.
 
 **2. ¿Para qué el HMAC si ya hay cadena de hashes?**
-Quien controla la base de datos puede recalcular toda la cadena. Sin `FG_SEAL_KEY` no puede generar un
-HMAC válido. Con la clave sí, y entonces solo lo delata la raíz impresa en el PDF/QR.
+Quien edita la base de datos puede recalcular toda la cadena, pero no escribir a mano un HMAC válido sin
+`FG_SEAL_KEY`. No es infalible: si además quita los triggers, borra el sello y vuelve a cerrar desde la
+aplicación, obtiene uno válido. Entonces solo lo delata la raíz impresa en el PDF/QR que guarda cada
+parte (ADR-0011). Lo encontró la revisión de seguridad.
 
 **3. ¿Qué es la serialización canónica y por qué importa?**
 El mismo dato debe producir los mismos bytes en Python y en TypeScript: claves ordenadas, sin floats,
@@ -52,7 +54,8 @@ texto en NFC. Ambas implementaciones pasan los mismos vectores (`shared/hash-vec
 
 **4. ¿Qué ataques NO detecta el sistema?**
 - Engaños antes de sellar: foto preparada, editada, antigua o de otro sitio; daño sin fotografiar.
-- Servidor con la clave que rehace todo: solo se ve comparando con la raíz de un PDF guardado.
+- Operador que rehace la inspección entera, con la clave o volviendo a cerrarla: solo se ve comparando con
+  la raíz de un PDF guardado.
 - Cambios en lo que no se sella: nombre visible y correo de las cuentas, miniaturas y trazo de firma.
 - Operador que modifica el código de verificación o el reloj del servidor.
 - Suplantación: no se comprueba identidad ni correo, y el login no limita intentos.
@@ -66,7 +69,10 @@ y el PDF no se reconoce. Lo encontramos revisando nuestro propio diseño y hay u
 
 **6. ¿Tiene validez legal?**
 No lo afirmamos. Es un registro ordenado y verificable; la firma no es electrónica cualificada. Su
-valor lo apreciaría quien resuelva el conflicto.
+valor lo apreciaría quien resuelva el conflicto. El problema sí está en la ley: desde el 8-10-2026, el
+art. 36.7 LAU pide dejar constancia escrita y firmada del estado de la vivienda al terminar el contrato
+(RDL 29/2026, convalidado; comprobado en el BOE el 20-12-2026). No decimos que nuestro informe cumpla por
+sí solo ese requisito.
 
 **7. ¿Cómo cumplís el RGPD si la cadena no se puede borrar?**
 Los eventos usan un UUID y un compromiso `SHA256(nonce || nombre)`; nombre y nonce están aparte y se

@@ -77,11 +77,12 @@ El último evento es siempre `CERRADA`. El QR del PDF apunta a `#/verify/<inspec
 
 ## 6. Verificación
 1. `seq` contiguos desde 1, `prev_hash` encadenado desde genesis, `at` no decreciente, cada `H_n` recalculado.
-2. `state_digest` recalculado desde tablas = el del evento `CERRADA`.
+2. Un único `CERRADA`, el último. `state_digest` recalculado desde tablas = el de ese evento.
 3. SHA-256 de cada foto en disco = `sha256_stored`; nº de fotos = `photo_count`.
 4. `root` recalculado = `seals.root_hash`; `root_mac` válido; si viene `?r=`, igual a `root`.
 5. Las tablas que se muestran coinciden con los eventos (si no, `STATE_DIGEST`): tipo y vivienda de la
-   inspección; `sha256_original`, dimensiones, tamaño y tipo de cada foto; comentarios; firmas vigentes
+   inspección; `sha256_original`, dimensiones, tamaño, tipo, fecha y autor de cada foto, que debe estar en la
+   cadena; comentarios; firmas vigentes
    (papel, usuario, fecha y `name_commit` abierto con nombre y nonce). Sin nombre solo vale si la
    cuenta se dio de baja.
 
@@ -89,7 +90,9 @@ El último evento es siempre `CERRADA`. El QR del PDF apunta a `#/verify/<inspec
 |---|---|
 | Editar un byte de un evento, foto o estado | 1, 3 o 2 |
 | Truncar la cadena | `event_count`/`root` del sello; si se reescribe el sello, el HMAC |
-| Reescribir cadena + sello solo con acceso a BD | HMAC (sin `FG_SEAL_KEY` no se forja) |
+| Reescribir cadena + sello solo con acceso a BD | HMAC, si se escribe el sello a mano |
+| Reescribir la cadena, borrar el sello y volver a cerrar desde la aplicación (ADR-0011) | Solo el `root` impreso en el PDF/QR |
+| Borrar el sello y volver a borrador | Cadena con `CERRADA` sin sello: `CHAIN_BROKEN` |
 | Cambiar vivienda, `pdf_sha256` o fecha del sello | HMAC |
 | Insertar o editar comentarios, firmas o `sha256_original` | 5 |
 | Reescribir todo con la clave | El `root` impreso en el PDF/QR que guardan las partes |
