@@ -1,0 +1,360 @@
+{
+  "format": 1,
+  "generated_by": "shared/tools/gen_shared.py (implementación de referencia: shared/tools/fg_reference.py)",
+  "spec": "docs/architecture/hashing.md",
+  "canonical": [
+    {
+      "name": "vacio",
+      "input": {},
+      "canonical": "{}",
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "name": "orden_claves",
+      "input": {
+        "b": 1,
+        "a": 2,
+        "a_b": 3,
+        "a0": 4
+      },
+      "canonical": "{\"a\":2,\"a0\":4,\"a_b\":3,\"b\":1}",
+      "sha256": "994752b9b9c4140889592442b9d6e634c97203b9b2b2b800dec38bbd2af9e851"
+    },
+    {
+      "name": "anidado",
+      "input": {
+        "z": {
+          "y": [
+            3,
+            2,
+            1
+          ],
+          "x": null
+        },
+        "a": [
+          {
+            "d": true,
+            "c": false
+          }
+        ]
+      },
+      "canonical": "{\"a\":[{\"c\":false,\"d\":true}],\"z\":{\"x\":null,\"y\":[3,2,1]}}",
+      "sha256": "4a63f39d4d639c88a35c8703dddad6a96bef44e6e1cb3bd390c2c38c7e9d0a98"
+    },
+    {
+      "name": "enteros",
+      "input": {
+        "cero": 0,
+        "negativo": -42,
+        "max_seguro": 9007199254740991,
+        "min_seguro": -9007199254740991
+      },
+      "canonical": "{\"cero\":0,\"max_seguro\":9007199254740991,\"min_seguro\":-9007199254740991,\"negativo\":-42}",
+      "sha256": "87cde31969abd0d30b7127b5ec48b4581596093f8937bce70ff1a5d05034819f"
+    },
+    {
+      "name": "unicode_es",
+      "input": {
+        "name": "Baño",
+        "note": "Señal en el salón; pequeña raya en la puerta."
+      },
+      "canonical": "{\"name\":\"Baño\",\"note\":\"Señal en el salón; pequeña raya en la puerta.\"}",
+      "sha256": "9e485b6175c4ad86a97a238b6677debc3ba1dece20f278d7b08074b284d94fbd"
+    },
+    {
+      "name": "emoji_y_cjk",
+      "input": {
+        "note": "Todo bien 👍 — 部屋"
+      },
+      "canonical": "{\"note\":\"Todo bien 👍 — 部屋\"}",
+      "sha256": "e7f3b877b26b582f45d6cc18ff2cf0f190e9bdb2fdc400e97cabb8a54512af5e"
+    },
+    {
+      "name": "escapes",
+      "input": {
+        "note": "Comillas \" barra \\ y\nsalto de línea / barra normal"
+      },
+      "canonical": "{\"note\":\"Comillas \\\" barra \\\\ y\\nsalto de línea / barra normal\"}",
+      "sha256": "19627281154dc1b5e8402720ddf2a57ea8c7db7a63ad1e49d6644d5826194532"
+    },
+    {
+      "name": "separadores_unicode",
+      "input": {
+        "note": "a b c"
+      },
+      "canonical": "{\"note\":\"a b c\"}",
+      "sha256": "ea33775cdc5bfd2f273500e4671e2cbc189cb5ac5c782407bdf0ecde8b9d7f1d"
+    },
+    {
+      "name": "lista_vacia_y_null",
+      "input": {
+        "photo_ids": [],
+        "drawn_sha256": null
+      },
+      "canonical": "{\"drawn_sha256\":null,\"photo_ids\":[]}",
+      "sha256": "966df74cffaa4aaacf22d3bf918680d8a7605fa1e618e27e671e5d33a3e9a429"
+    }
+  ],
+  "normalize": [
+    {
+      "name": "nfd_a_nfc",
+      "input": "Baño",
+      "output": "Baño"
+    },
+    {
+      "name": "ya_nfc",
+      "input": "Baño",
+      "output": "Baño"
+    },
+    {
+      "name": "salto_linea_permitido",
+      "input": "línea 1\nlínea 2",
+      "output": "línea 1\nlínea 2"
+    }
+  ],
+  "invalid": [
+    {
+      "name": "float",
+      "input_json": "{\"a\":1.5}"
+    },
+    {
+      "name": "entero_no_seguro",
+      "input_json": "{\"a\":9007199254740992}"
+    },
+    {
+      "name": "clave_mayuscula",
+      "input_json": "{\"A\":1}"
+    },
+    {
+      "name": "clave_no_ascii",
+      "input_json": "{\"año\":1}"
+    },
+    {
+      "name": "clave_empieza_por_digito",
+      "input_json": "{\"1a\":1}"
+    },
+    {
+      "name": "control_u0001",
+      "input_json": "{\"a\":\"x\\u0001y\"}"
+    },
+    {
+      "name": "tabulador",
+      "input_json": "{\"a\":\"x\\ty\"}"
+    },
+    {
+      "name": "del_u007f",
+      "input_json": "{\"a\":\"x\\u007fy\"}"
+    },
+    {
+      "name": "surrogate_suelto",
+      "input_json": "{\"a\":\"x\\ud800y\"}"
+    },
+    {
+      "name": "cadena_nfd_sin_normalizar",
+      "input_json": "{\"a\":\"Ban\\u0303o\"}"
+    }
+  ],
+  "genesis": [
+    {
+      "inspection_id": "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88",
+      "hash": "9f2faf4ceb506fa237841c016b364946ff7fd8064359c6c1b547a6532e142d70"
+    },
+    {
+      "inspection_id": "263ca1db-1dc9-52a4-bb9a-697f0fbb19a4",
+      "hash": "da5fd0cbd9971557f838d3236791e613d9d125f34f762278880973c21f61448a"
+    }
+  ],
+  "chain": {
+    "inspection_id": "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88",
+    "input": [
+      {
+        "type": "INSPECCION_CREADA",
+        "actor": "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "at": "2026-12-20T09:00:00.000Z",
+        "data": {
+          "property_id": "9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d",
+          "kind": "ENTRADA",
+          "based_on": null,
+          "template_key": "estudio",
+          "rooms": [
+            {
+              "room_id": "a0000000-0000-4000-8000-000000000001",
+              "template_key": "bano",
+              "name": "Baño",
+              "position": 1,
+              "elements": [
+                {
+                  "element_id": "e0000000-0000-4000-8000-000000000001",
+                  "name": "Grifos",
+                  "position": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "type": "ELEMENTO_ACTUALIZADO",
+        "actor": "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "at": "2026-12-20T09:01:30.250Z",
+        "data": {
+          "element_id": "e0000000-0000-4000-8000-000000000001",
+          "status": "DESGASTE_NORMAL",
+          "note": "Cal en el grifo; \"leve\"."
+        }
+      },
+      {
+        "type": "FOTO_ANADIDA",
+        "actor": "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "at": "2026-12-20T09:02:00.000Z",
+        "data": {
+          "photo_id": "f0000000-0000-4000-8000-000000000001",
+          "element_id": "e0000000-0000-4000-8000-000000000001",
+          "sha256_original": "0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5",
+          "sha256_stored": "87b04e58961f9a99d853d4046a0b5b793e7c3e4bbd21f5aca8fb17c20cdb1d8b",
+          "width": 4032,
+          "height": 3024,
+          "size_bytes": 5242880,
+          "mime": "image/jpeg"
+        }
+      },
+      {
+        "type": "FIRMADA",
+        "actor": "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "at": "2026-12-20T09:05:00.000Z",
+        "data": {
+          "role": "INQUILINO",
+          "name_commit": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10",
+          "accepted": true,
+          "drawn_sha256": null
+        }
+      }
+    ],
+    "expected": [
+      {
+        "seq": 1,
+        "canonical": "{\"actor\":\"1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d\",\"at\":\"2026-12-20T09:00:00.000Z\",\"data\":{\"based_on\":null,\"kind\":\"ENTRADA\",\"property_id\":\"9b8a7c6d-5e4f-4a3b-9c2d-1e0f9a8b7c6d\",\"rooms\":[{\"elements\":[{\"element_id\":\"e0000000-0000-4000-8000-000000000001\",\"name\":\"Grifos\",\"position\":1}],\"name\":\"Baño\",\"position\":1,\"room_id\":\"a0000000-0000-4000-8000-000000000001\",\"template_key\":\"bano\"}],\"template_key\":\"estudio\"},\"inspection_id\":\"6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88\",\"seq\":1,\"type\":\"INSPECCION_CREADA\",\"v\":1}",
+        "prev_hash": "9f2faf4ceb506fa237841c016b364946ff7fd8064359c6c1b547a6532e142d70",
+        "hash": "36186277fa62592fc57f5568451ccc7441478cc5dbd36ed2e7ce81b813b4024e"
+      },
+      {
+        "seq": 2,
+        "canonical": "{\"actor\":\"1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d\",\"at\":\"2026-12-20T09:01:30.250Z\",\"data\":{\"element_id\":\"e0000000-0000-4000-8000-000000000001\",\"note\":\"Cal en el grifo; \\\"leve\\\".\",\"status\":\"DESGASTE_NORMAL\"},\"inspection_id\":\"6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88\",\"seq\":2,\"type\":\"ELEMENTO_ACTUALIZADO\",\"v\":1}",
+        "prev_hash": "36186277fa62592fc57f5568451ccc7441478cc5dbd36ed2e7ce81b813b4024e",
+        "hash": "dbd67458ee0a10bb89d625aa75883a112fcf41794c84c0ce3989479bc06911ad"
+      },
+      {
+        "seq": 3,
+        "canonical": "{\"actor\":\"1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d\",\"at\":\"2026-12-20T09:02:00.000Z\",\"data\":{\"element_id\":\"e0000000-0000-4000-8000-000000000001\",\"height\":3024,\"mime\":\"image/jpeg\",\"photo_id\":\"f0000000-0000-4000-8000-000000000001\",\"sha256_original\":\"0682c5f2076f099c34cfdd15a9e063849ed437a49677e6fcc5b4198c76575be5\",\"sha256_stored\":\"87b04e58961f9a99d853d4046a0b5b793e7c3e4bbd21f5aca8fb17c20cdb1d8b\",\"size_bytes\":5242880,\"width\":4032},\"inspection_id\":\"6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88\",\"seq\":3,\"type\":\"FOTO_ANADIDA\",\"v\":1}",
+        "prev_hash": "dbd67458ee0a10bb89d625aa75883a112fcf41794c84c0ce3989479bc06911ad",
+        "hash": "48be1b83d1c4a5b5c344a1f9559a2117e0bd376d25e2d361f97d6ebe743f4bae"
+      },
+      {
+        "seq": 4,
+        "canonical": "{\"actor\":\"1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d\",\"at\":\"2026-12-20T09:05:00.000Z\",\"data\":{\"accepted\":true,\"drawn_sha256\":null,\"name_commit\":\"bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10\",\"role\":\"INQUILINO\"},\"inspection_id\":\"6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88\",\"seq\":4,\"type\":\"FIRMADA\",\"v\":1}",
+        "prev_hash": "48be1b83d1c4a5b5c344a1f9559a2117e0bd376d25e2d361f97d6ebe743f4bae",
+        "hash": "cccd6da71779ea01c8b52bccd81465350552b9531e832ec81a475241bc3a2363"
+      }
+    ]
+  },
+  "state_digest": {
+    "inspection_id": "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88",
+    "rooms": [
+      {
+        "room_id": "a0000000-0000-4000-8000-000000000002",
+        "name": "Salón",
+        "position": 2,
+        "elements": [
+          {
+            "element_id": "e0000000-0000-4000-8000-000000000003",
+            "name": "Sofá",
+            "position": 1,
+            "status": "DANADO",
+            "note": "Rasgado",
+            "photo_ids": [
+              "f2",
+              "f1"
+            ]
+          }
+        ]
+      },
+      {
+        "room_id": "a0000000-0000-4000-8000-000000000001",
+        "name": "Baño",
+        "position": 1,
+        "elements": [
+          {
+            "element_id": "e0000000-0000-4000-8000-000000000002",
+            "name": "Espejo",
+            "position": 2,
+            "status": null,
+            "note": "",
+            "photo_ids": []
+          },
+          {
+            "element_id": "e0000000-0000-4000-8000-000000000001",
+            "name": "Grifos",
+            "position": 1,
+            "status": "BUENO",
+            "note": "",
+            "photo_ids": []
+          }
+        ]
+      }
+    ],
+    "expected": "4fbfbc0f109a623c40d71ccccc78d7e7fc0c183d34516635df55bc23555774bc"
+  },
+  "root": {
+    "inspection_id": "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88",
+    "event_count": 4,
+    "last_event_hash": "cccd6da71779ea01c8b52bccd81465350552b9531e832ec81a475241bc3a2363",
+    "photos": [
+      [
+        "f0000000-0000-4000-8000-000000000002",
+        "3e23e8160039594a33894f6564e1b1348bbd7a0088d42c4acb73eeaed59c009d"
+      ],
+      [
+        "f0000000-0000-4000-8000-000000000001",
+        "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+      ]
+    ],
+    "expected": "d4c560d6ff6e2c71ebee9a2b0d6a7c5ad76bd77a95d1fdc8dd7039e38d3337a1"
+  },
+  "root_mac": {
+    "key": "clave-de-prueba",
+    "root": "d4c560d6ff6e2c71ebee9a2b0d6a7c5ad76bd77a95d1fdc8dd7039e38d3337a1",
+    "expected": "ac4b867c25514c05483b0b81d1d0436f076fd93eaf24b8945cb238bf8f6bec42"
+  },
+  "name_commit": [
+    {
+      "nonce": "00112233445566778899aabbccddeeff",
+      "name": "Lucía Martín",
+      "expected": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10"
+    },
+    {
+      "nonce": "00112233445566778899aabbccddeeff",
+      "name": "Lucía Martín",
+      "expected": "bf3887190910bd6a44adc008ffed6cc868b50958674b37823b8f00248967cc10"
+    }
+  ],
+  "photo_sha256": [
+    {
+      "base64": "",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "base64": "RmlhbnphR3VhcmQ=",
+      "sha256": "d0bb301bdef09ebc735e8181b5960d4bcf940f744646c698d7e171e9eca9a697"
+    },
+    {
+      "base64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+      "sha256": "40aff2e9d2d8922e47afd4648e6967497158785fbd1da870e7110266bf944880"
+    }
+  ],
+  "demo_roots": [
+    {
+      "inspection_id": "263ca1db-1dc9-52a4-bb9a-697f0fbb19a4",
+      "root_hash": "2fc04d29e044384baed6bbaa9058b29b1950af343eca608bc3a6941c43447a4a"
+    }
+  ]
+}

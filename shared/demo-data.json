@@ -1,0 +1,1855 @@
+{
+  "format": 1,
+  "notice": "Datos ficticios generados por shared/tools/gen_shared.py. No editar a mano.",
+  "seal_key_demo": "demo-seal-key-solo-para-modo-demo",
+  "users": [
+    {
+      "id": "36279747-a15b-5672-a90f-3016728039a1",
+      "email": "lucia@demo.fianzaguard.test",
+      "display_name": "Lucía",
+      "password": "Demo-Fianza-2026"
+    },
+    {
+      "id": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+      "email": "andres@demo.fianzaguard.test",
+      "display_name": "Andrés",
+      "password": "Demo-Fianza-2026"
+    }
+  ],
+  "property": {
+    "id": "548cc65c-93b5-5c81-a1aa-d42af05d3725",
+    "address": "Calle del Ave María 00, 3.º B, 28012 Madrid",
+    "reference": "Piso compartido en Lavapiés",
+    "contract_start": "2025-09-01",
+    "deposit_cents": 85000,
+    "created_by": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+    "members": [
+      {
+        "user_id": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+        "role": "CASERO"
+      },
+      {
+        "user_id": "36279747-a15b-5672-a90f-3016728039a1",
+        "role": "INQUILINO"
+      }
+    ]
+  },
+  "photos": [
+    {
+      "photo_id": "644fbbe3-34b4-5522-b1fa-de81317ac8eb",
+      "file": "demo-photos/entrada-encimera.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2069,
+      "sha256": "65af074ea7cb30d978c7178613fc743bc7468e8f31a233d2bfd137e386338e61"
+    },
+    {
+      "photo_id": "6ecaa03b-a85c-5ad8-b764-0e567dfdf348",
+      "file": "demo-photos/entrada-sanitarios.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2065,
+      "sha256": "33da4264acb21d02fb3ad0383dfbafd874705088acb8dee968ace553afcfd4bf"
+    },
+    {
+      "photo_id": "268bc986-2450-5821-923c-db7989a5f1a4",
+      "file": "demo-photos/entrada-dormitorio-paredes.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2059,
+      "sha256": "4c2077350cd2e714dbf6f5236967782fa71c112ae5b08dcc716bdb11c7d2d9aa"
+    },
+    {
+      "photo_id": "ba4cda5f-cfa3-53d2-92be-00aa95b92c53",
+      "file": "demo-photos/entrada-sofa.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2059,
+      "sha256": "b795452b6cfc6c49ab70b209ec515df7ee152a30fdc3bea172f2001d2e39aa03"
+    },
+    {
+      "photo_id": "69b31b5b-d696-5efa-9f3f-1ca582d40ebb",
+      "file": "demo-photos/entrada-salon-suelo.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2060,
+      "sha256": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb"
+    },
+    {
+      "photo_id": "cc649e1d-523b-5137-88b4-8739cbeb8a5b",
+      "file": "demo-photos/salida-encimera.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2723,
+      "sha256": "3fcca94821c6abfe6892298a0e13180ad18e525ec7a5509dcbab849ccbb1b0cb"
+    },
+    {
+      "photo_id": "91fc80b5-19b1-5b46-856a-e71eaaac4bee",
+      "file": "demo-photos/salida-dormitorio-paredes.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2709,
+      "sha256": "ce22f9541becd3bd7d8c3ed7e45d1f87934fc00a924869e2c5b3e08e7bddd14f"
+    },
+    {
+      "photo_id": "9e541162-dffd-52e6-9113-87bcae54fa40",
+      "file": "demo-photos/salida-sofa.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2711,
+      "sha256": "e8354183aacf8c0c59867e50ee1a95e5fbffdb113ceb81b01c781501e705338e"
+    },
+    {
+      "photo_id": "3ffc2a57-d1dc-5307-bfb2-1e2953c2dd0b",
+      "file": "demo-photos/salida-salon-suelo.png",
+      "mime": "image/png",
+      "width": 480,
+      "height": 360,
+      "size_bytes": 2060,
+      "sha256": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb"
+    }
+  ],
+  "inspections": [
+    {
+      "id": "263ca1db-1dc9-52a4-bb9a-697f0fbb19a4",
+      "kind": "ENTRADA",
+      "based_on": null,
+      "status": "CERRADA",
+      "created_by": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+      "signatures": [
+        {
+          "role": "INQUILINO",
+          "user_id": "36279747-a15b-5672-a90f-3016728039a1",
+          "full_name": "Lucía Martín Gómez",
+          "nonce": "0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+          "signed_at": "2025-09-01T10:31:00.000Z"
+        },
+        {
+          "role": "CASERO",
+          "user_id": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "full_name": "Andrés Ruiz Peña",
+          "nonce": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+          "signed_at": "2025-09-01T10:36:00.000Z"
+        }
+      ],
+      "events": [
+        {
+          "seq": 1,
+          "type": "INSPECCION_CREADA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2025-09-01T10:00:00.000Z",
+          "data": {
+            "property_id": "548cc65c-93b5-5c81-a1aa-d42af05d3725",
+            "kind": "ENTRADA",
+            "based_on": null,
+            "template_key": "piso_estandar",
+            "rooms": [
+              {
+                "room_id": "7b226197-c61e-5e4a-962f-1f6dce51db79",
+                "template_key": "cocina",
+                "name": "Cocina",
+                "position": 1,
+                "elements": [
+                  {
+                    "element_id": "a29416bc-31f3-560d-899d-54d79b4c3758",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "538558c2-03ec-576c-88bd-89d45bfe900e",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "ce2d4229-8a5e-5f84-88eb-a5441af1400a",
+                    "name": "Ventanas",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "a6ffdfa0-07ad-5cf9-8bbc-ecfce63b2169",
+                    "name": "Encimera",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "e77916da-9082-56eb-ac27-e1a3c9dbcb15",
+                    "name": "Frigorífico",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "41c3c77e-b6bc-5634-844a-2783f46a5c20",
+                    "name": "Horno y placa",
+                    "position": 6
+                  },
+                  {
+                    "element_id": "38f8d3ca-f869-5f9d-b5f2-935a4d41b653",
+                    "name": "Armarios",
+                    "position": 7
+                  }
+                ]
+              },
+              {
+                "room_id": "de854371-2a13-507e-9377-87cd9b6bcb0f",
+                "template_key": "bano",
+                "name": "Baño",
+                "position": 2,
+                "elements": [
+                  {
+                    "element_id": "a22d42cd-2cb7-5b4d-839a-9423e2990255",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "ab133ba7-d8e8-503a-bbd1-aa8b50cae6bc",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "bf8e0ba1-de75-5715-8546-58f3b41a64d0",
+                    "name": "Sanitarios",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "983cf3f3-87e7-5504-a6df-0ed8c8976fcd",
+                    "name": "Ducha o bañera",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "628bdf5c-fe89-5cbe-ab38-babf02d5dd1b",
+                    "name": "Grifos",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "f796a4f4-2fd4-59bf-ae29-483033abe1ce",
+                    "name": "Espejo",
+                    "position": 6
+                  }
+                ]
+              },
+              {
+                "room_id": "a0c611c2-30c0-5615-862d-ff6a08fab26f",
+                "template_key": "dormitorio",
+                "name": "Dormitorio 1",
+                "position": 3,
+                "elements": [
+                  {
+                    "element_id": "2b9eb98a-c319-5fcf-ae33-a1baa8a2ed82",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "e9c678e0-0178-56e1-ae73-1a7eabd661bd",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "312c37d3-202e-5155-ad78-8b10f8074200",
+                    "name": "Ventanas",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "30c3ef75-59cf-554b-bb00-95bfcac096f4",
+                    "name": "Puerta",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "e30ac8ad-fcd3-5d2a-8326-dffdc282862d",
+                    "name": "Armario",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "b6dc4e59-94f6-5e4b-a06f-05191b290b9a",
+                    "name": "Cama y colchón",
+                    "position": 6
+                  }
+                ]
+              },
+              {
+                "room_id": "0abe1778-300d-5468-9517-795a9f63fec0",
+                "template_key": "salon",
+                "name": "Salón",
+                "position": 4,
+                "elements": [
+                  {
+                    "element_id": "2f7b8be8-c39a-5cdc-9111-d0278064413f",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "9bd4e146-51dc-5167-8ec1-422bcd52d680",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "067a6fa6-0515-5886-bbe1-3367a618d3bd",
+                    "name": "Ventanas",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "51656e91-5396-538b-860e-75b2c8170cf3",
+                    "name": "Sofá",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "380eb27b-1a83-5be9-9281-537b26f4e889",
+                    "name": "Mesa y sillas",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "e76c0ee8-9d04-5e87-be0d-ec52ce510f3f",
+                    "name": "Radiadores",
+                    "position": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "prev_hash": "da5fd0cbd9971557f838d3236791e613d9d125f34f762278880973c21f61448a",
+          "hash": "59994352c40e65bc12f727f012cf02145d1f9e40209a8398ae0f46afb8d17251"
+        },
+        {
+          "seq": 2,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:01:00.000Z",
+          "data": {
+            "element_id": "a29416bc-31f3-560d-899d-54d79b4c3758",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "59994352c40e65bc12f727f012cf02145d1f9e40209a8398ae0f46afb8d17251",
+          "hash": "c319cf33f398065593f6c4b08efa2a558eddeca2b5d5d0b42bf773a3a3cf3475"
+        },
+        {
+          "seq": 3,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:02:00.000Z",
+          "data": {
+            "element_id": "538558c2-03ec-576c-88bd-89d45bfe900e",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "c319cf33f398065593f6c4b08efa2a558eddeca2b5d5d0b42bf773a3a3cf3475",
+          "hash": "bd1a6fee13deb57e4469e9b48a3654f00c01c636f53e922582343c18cb568f00"
+        },
+        {
+          "seq": 4,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:03:00.000Z",
+          "data": {
+            "element_id": "ce2d4229-8a5e-5f84-88eb-a5441af1400a",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "bd1a6fee13deb57e4469e9b48a3654f00c01c636f53e922582343c18cb568f00",
+          "hash": "1aec78347aa6bf45c579d944f2cab6b658ce9ae163e62c2f42d476524ff79e9a"
+        },
+        {
+          "seq": 5,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:04:00.000Z",
+          "data": {
+            "element_id": "a6ffdfa0-07ad-5cf9-8bbc-ecfce63b2169",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "1aec78347aa6bf45c579d944f2cab6b658ce9ae163e62c2f42d476524ff79e9a",
+          "hash": "157ea42654a0afff36fa67aa1cbddc766aee6378560b8a3f2428cf0eda4b0c48"
+        },
+        {
+          "seq": 6,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:05:00.000Z",
+          "data": {
+            "element_id": "e77916da-9082-56eb-ac27-e1a3c9dbcb15",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "157ea42654a0afff36fa67aa1cbddc766aee6378560b8a3f2428cf0eda4b0c48",
+          "hash": "c11f456bd8d1337ad351b18aa7dee6febeca244487f29e24b1b14e9107e0cd4b"
+        },
+        {
+          "seq": 7,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:06:00.000Z",
+          "data": {
+            "element_id": "41c3c77e-b6bc-5634-844a-2783f46a5c20",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "c11f456bd8d1337ad351b18aa7dee6febeca244487f29e24b1b14e9107e0cd4b",
+          "hash": "6963f0fa15af0d66b09ec4adfb811a0ba3e4da26a092af59e3ac5ff1c05408df"
+        },
+        {
+          "seq": 8,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:07:00.000Z",
+          "data": {
+            "element_id": "38f8d3ca-f869-5f9d-b5f2-935a4d41b653",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "6963f0fa15af0d66b09ec4adfb811a0ba3e4da26a092af59e3ac5ff1c05408df",
+          "hash": "7e223757332ce51e1b3baa02c80d36bb7099fec3593022aa17c3c230c738dc88"
+        },
+        {
+          "seq": 9,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:08:00.000Z",
+          "data": {
+            "element_id": "a22d42cd-2cb7-5b4d-839a-9423e2990255",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "7e223757332ce51e1b3baa02c80d36bb7099fec3593022aa17c3c230c738dc88",
+          "hash": "8d9c5ea08859d79afacfa513fc9552cfaaee6495ca293c65396dd7b9aab85c0c"
+        },
+        {
+          "seq": 10,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:09:00.000Z",
+          "data": {
+            "element_id": "ab133ba7-d8e8-503a-bbd1-aa8b50cae6bc",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "8d9c5ea08859d79afacfa513fc9552cfaaee6495ca293c65396dd7b9aab85c0c",
+          "hash": "c2da84598af5e53de8593c1acc978a829b17f811b5c8e34bd5c323d0559a5556"
+        },
+        {
+          "seq": 11,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:10:00.000Z",
+          "data": {
+            "element_id": "bf8e0ba1-de75-5715-8546-58f3b41a64d0",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "c2da84598af5e53de8593c1acc978a829b17f811b5c8e34bd5c323d0559a5556",
+          "hash": "8789f0e42a33c848d78f7ea7ce8fda6f374775ad00f5d5c3782e6451fca01977"
+        },
+        {
+          "seq": 12,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:11:00.000Z",
+          "data": {
+            "element_id": "983cf3f3-87e7-5504-a6df-0ed8c8976fcd",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "8789f0e42a33c848d78f7ea7ce8fda6f374775ad00f5d5c3782e6451fca01977",
+          "hash": "e328b5944fc166e7ae24a09ae7fb5fbd9688601caf20ee6bd6aa8d4666c57119"
+        },
+        {
+          "seq": 13,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:12:00.000Z",
+          "data": {
+            "element_id": "628bdf5c-fe89-5cbe-ab38-babf02d5dd1b",
+            "status": "DESGASTE_NORMAL",
+            "note": "Cal en el grifo del lavabo."
+          },
+          "prev_hash": "e328b5944fc166e7ae24a09ae7fb5fbd9688601caf20ee6bd6aa8d4666c57119",
+          "hash": "e2a739d1a45b2514f2f7d76f3f308370d5b2090552e04b5954778cbed463dcf3"
+        },
+        {
+          "seq": 14,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:13:00.000Z",
+          "data": {
+            "element_id": "f796a4f4-2fd4-59bf-ae29-483033abe1ce",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "e2a739d1a45b2514f2f7d76f3f308370d5b2090552e04b5954778cbed463dcf3",
+          "hash": "a426d60537dc0b623b8dd914337fce783637156a5219853c5e7d07fcfe81a768"
+        },
+        {
+          "seq": 15,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:14:00.000Z",
+          "data": {
+            "element_id": "2b9eb98a-c319-5fcf-ae33-a1baa8a2ed82",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "a426d60537dc0b623b8dd914337fce783637156a5219853c5e7d07fcfe81a768",
+          "hash": "d4309b860b866b83011a0db0f5c3a618ea106ceb73c653ed5a21842e28bbe001"
+        },
+        {
+          "seq": 16,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:15:00.000Z",
+          "data": {
+            "element_id": "e9c678e0-0178-56e1-ae73-1a7eabd661bd",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "d4309b860b866b83011a0db0f5c3a618ea106ceb73c653ed5a21842e28bbe001",
+          "hash": "6bf28e64253540eeec160258c9920a5117509c66b5ca925a2cf9930b2f348b66"
+        },
+        {
+          "seq": 17,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:16:00.000Z",
+          "data": {
+            "element_id": "312c37d3-202e-5155-ad78-8b10f8074200",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "6bf28e64253540eeec160258c9920a5117509c66b5ca925a2cf9930b2f348b66",
+          "hash": "19ed84db45337fc4f0fe1b5ca9f1113f0d50ad4c9193dce85a97fc454251b7c9"
+        },
+        {
+          "seq": 18,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:17:00.000Z",
+          "data": {
+            "element_id": "30c3ef75-59cf-554b-bb00-95bfcac096f4",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "19ed84db45337fc4f0fe1b5ca9f1113f0d50ad4c9193dce85a97fc454251b7c9",
+          "hash": "443a6acc4e1833d3bf95afbd6923c538d9fe847d27b089a6798a36d1a274a8ea"
+        },
+        {
+          "seq": 19,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:18:00.000Z",
+          "data": {
+            "element_id": "e30ac8ad-fcd3-5d2a-8326-dffdc282862d",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "443a6acc4e1833d3bf95afbd6923c538d9fe847d27b089a6798a36d1a274a8ea",
+          "hash": "908ed8430a40f3043024b7584e7c3aaff7464bc44f09dfa033ba2a3160df6bca"
+        },
+        {
+          "seq": 20,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:19:00.000Z",
+          "data": {
+            "element_id": "b6dc4e59-94f6-5e4b-a06f-05191b290b9a",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "908ed8430a40f3043024b7584e7c3aaff7464bc44f09dfa033ba2a3160df6bca",
+          "hash": "1fb2c7dc1f6bd43c8e2f4974c1b9f8e1e13d160fda786dea0036bd337cfb140b"
+        },
+        {
+          "seq": 21,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:20:00.000Z",
+          "data": {
+            "element_id": "2f7b8be8-c39a-5cdc-9111-d0278064413f",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "1fb2c7dc1f6bd43c8e2f4974c1b9f8e1e13d160fda786dea0036bd337cfb140b",
+          "hash": "825db4fc0530c5c3de3c931f7b6e23f72d1ac1a50c49d011b0f371e01a2890c4"
+        },
+        {
+          "seq": 22,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:21:00.000Z",
+          "data": {
+            "element_id": "9bd4e146-51dc-5167-8ec1-422bcd52d680",
+            "status": "DESGASTE_NORMAL",
+            "note": "Pequeñas rozaduras junto a la puerta del balcón."
+          },
+          "prev_hash": "825db4fc0530c5c3de3c931f7b6e23f72d1ac1a50c49d011b0f371e01a2890c4",
+          "hash": "9ede89911376c311951c2f337f26e69a7487ca907a28874adde45916307f2acf"
+        },
+        {
+          "seq": 23,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:22:00.000Z",
+          "data": {
+            "element_id": "067a6fa6-0515-5886-bbe1-3367a618d3bd",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "9ede89911376c311951c2f337f26e69a7487ca907a28874adde45916307f2acf",
+          "hash": "f5d1bad3c18612486830e5cc5119568a71139e7dfd676faa03099b31e3a9fe98"
+        },
+        {
+          "seq": 24,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:23:00.000Z",
+          "data": {
+            "element_id": "51656e91-5396-538b-860e-75b2c8170cf3",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "f5d1bad3c18612486830e5cc5119568a71139e7dfd676faa03099b31e3a9fe98",
+          "hash": "8b02d7e249e572a2dca7ef2b01c2c46f78535b73711ad193cc10b7894470bb12"
+        },
+        {
+          "seq": 25,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:24:00.000Z",
+          "data": {
+            "element_id": "380eb27b-1a83-5be9-9281-537b26f4e889",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "8b02d7e249e572a2dca7ef2b01c2c46f78535b73711ad193cc10b7894470bb12",
+          "hash": "120fc86508675cb58a9afa3a03e4d161f595628ddbe64d0590dcdc094e5bd83f"
+        },
+        {
+          "seq": 26,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:25:00.000Z",
+          "data": {
+            "element_id": "e76c0ee8-9d04-5e87-be0d-ec52ce510f3f",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "120fc86508675cb58a9afa3a03e4d161f595628ddbe64d0590dcdc094e5bd83f",
+          "hash": "2663c8769563d0f83d0b48b4b500191fb059ffd6243a4d16baea04d6b453e0d7"
+        },
+        {
+          "seq": 27,
+          "type": "FOTO_ANADIDA",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:26:00.000Z",
+          "data": {
+            "photo_id": "644fbbe3-34b4-5522-b1fa-de81317ac8eb",
+            "element_id": "a6ffdfa0-07ad-5cf9-8bbc-ecfce63b2169",
+            "sha256_original": "65af074ea7cb30d978c7178613fc743bc7468e8f31a233d2bfd137e386338e61",
+            "sha256_stored": "65af074ea7cb30d978c7178613fc743bc7468e8f31a233d2bfd137e386338e61",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2069,
+            "mime": "image/png"
+          },
+          "prev_hash": "2663c8769563d0f83d0b48b4b500191fb059ffd6243a4d16baea04d6b453e0d7",
+          "hash": "c02c738d6287c57e0b5a762b32224769792ab25ec4e199a0d40e3d8aeb114df5"
+        },
+        {
+          "seq": 28,
+          "type": "FOTO_ANADIDA",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:27:00.000Z",
+          "data": {
+            "photo_id": "6ecaa03b-a85c-5ad8-b764-0e567dfdf348",
+            "element_id": "bf8e0ba1-de75-5715-8546-58f3b41a64d0",
+            "sha256_original": "33da4264acb21d02fb3ad0383dfbafd874705088acb8dee968ace553afcfd4bf",
+            "sha256_stored": "33da4264acb21d02fb3ad0383dfbafd874705088acb8dee968ace553afcfd4bf",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2065,
+            "mime": "image/png"
+          },
+          "prev_hash": "c02c738d6287c57e0b5a762b32224769792ab25ec4e199a0d40e3d8aeb114df5",
+          "hash": "b4b5cc804aa7be2e1ab06f31a959401a10deb911c11d46dbe97b41ee6a7ef488"
+        },
+        {
+          "seq": 29,
+          "type": "FOTO_ANADIDA",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:28:00.000Z",
+          "data": {
+            "photo_id": "268bc986-2450-5821-923c-db7989a5f1a4",
+            "element_id": "2b9eb98a-c319-5fcf-ae33-a1baa8a2ed82",
+            "sha256_original": "4c2077350cd2e714dbf6f5236967782fa71c112ae5b08dcc716bdb11c7d2d9aa",
+            "sha256_stored": "4c2077350cd2e714dbf6f5236967782fa71c112ae5b08dcc716bdb11c7d2d9aa",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2059,
+            "mime": "image/png"
+          },
+          "prev_hash": "b4b5cc804aa7be2e1ab06f31a959401a10deb911c11d46dbe97b41ee6a7ef488",
+          "hash": "e65625fe42ed301ada5328adb7289265f2acb51b951f3a90508ded97891b6666"
+        },
+        {
+          "seq": 30,
+          "type": "FOTO_ANADIDA",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:29:00.000Z",
+          "data": {
+            "photo_id": "ba4cda5f-cfa3-53d2-92be-00aa95b92c53",
+            "element_id": "51656e91-5396-538b-860e-75b2c8170cf3",
+            "sha256_original": "b795452b6cfc6c49ab70b209ec515df7ee152a30fdc3bea172f2001d2e39aa03",
+            "sha256_stored": "b795452b6cfc6c49ab70b209ec515df7ee152a30fdc3bea172f2001d2e39aa03",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2059,
+            "mime": "image/png"
+          },
+          "prev_hash": "e65625fe42ed301ada5328adb7289265f2acb51b951f3a90508ded97891b6666",
+          "hash": "1f782e6032ed451a5716861b9d7064087a600ab5cb2113f33f0f1a35a1efa1a7"
+        },
+        {
+          "seq": 31,
+          "type": "FOTO_ANADIDA",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:30:00.000Z",
+          "data": {
+            "photo_id": "69b31b5b-d696-5efa-9f3f-1ca582d40ebb",
+            "element_id": "9bd4e146-51dc-5167-8ec1-422bcd52d680",
+            "sha256_original": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
+            "sha256_stored": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2060,
+            "mime": "image/png"
+          },
+          "prev_hash": "1f782e6032ed451a5716861b9d7064087a600ab5cb2113f33f0f1a35a1efa1a7",
+          "hash": "ed26ecf6c8a2ba30e89a102167d5e3c48dd151ffcfeaa36e2312d16d01febff4"
+        },
+        {
+          "seq": 32,
+          "type": "FIRMADA",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2025-09-01T10:31:00.000Z",
+          "data": {
+            "role": "INQUILINO",
+            "name_commit": "bac0c3f3b67bc061705c61b1964fb287a3850743f090ad990555c7335dbed482",
+            "accepted": true,
+            "drawn_sha256": null
+          },
+          "prev_hash": "ed26ecf6c8a2ba30e89a102167d5e3c48dd151ffcfeaa36e2312d16d01febff4",
+          "hash": "98b4f7c557af67cc41aa3aff8ff4a2d824f7d73b0e0b7e428b7da377975e674b"
+        },
+        {
+          "seq": 33,
+          "type": "FIRMADA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2025-09-01T10:36:00.000Z",
+          "data": {
+            "role": "CASERO",
+            "name_commit": "a8b095a487babf88f02e850ba07cdb7c723967ca61c3cf721f5a26e95ac74239",
+            "accepted": true,
+            "drawn_sha256": null
+          },
+          "prev_hash": "98b4f7c557af67cc41aa3aff8ff4a2d824f7d73b0e0b7e428b7da377975e674b",
+          "hash": "fe3e09675dce5ad0df3f4ff0f54027406885259df43f73bdc5e2f9897ea19b23"
+        },
+        {
+          "seq": 34,
+          "type": "CERRADA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2025-09-01T10:37:00.000Z",
+          "data": {
+            "state_digest": "be1f833845928e54d3a6855240d01b80f637ff94d51e6ed98c3871b57516c12f",
+            "photo_count": 5
+          },
+          "prev_hash": "fe3e09675dce5ad0df3f4ff0f54027406885259df43f73bdc5e2f9897ea19b23",
+          "hash": "d4afd81ecd415a8d2fa92f85d01fc777553a512636a3649196eacd2d3a2dc5e7"
+        }
+      ],
+      "expected_state": [
+        {
+          "room_id": "7b226197-c61e-5e4a-962f-1f6dce51db79",
+          "name": "Cocina",
+          "position": 1,
+          "elements": [
+            {
+              "element_id": "a29416bc-31f3-560d-899d-54d79b4c3758",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "538558c2-03ec-576c-88bd-89d45bfe900e",
+              "name": "Suelo",
+              "position": 2,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "ce2d4229-8a5e-5f84-88eb-a5441af1400a",
+              "name": "Ventanas",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "a6ffdfa0-07ad-5cf9-8bbc-ecfce63b2169",
+              "name": "Encimera",
+              "position": 4,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": [
+                "644fbbe3-34b4-5522-b1fa-de81317ac8eb"
+              ]
+            },
+            {
+              "element_id": "e77916da-9082-56eb-ac27-e1a3c9dbcb15",
+              "name": "Frigorífico",
+              "position": 5,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "41c3c77e-b6bc-5634-844a-2783f46a5c20",
+              "name": "Horno y placa",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "38f8d3ca-f869-5f9d-b5f2-935a4d41b653",
+              "name": "Armarios",
+              "position": 7,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        },
+        {
+          "room_id": "de854371-2a13-507e-9377-87cd9b6bcb0f",
+          "name": "Baño",
+          "position": 2,
+          "elements": [
+            {
+              "element_id": "a22d42cd-2cb7-5b4d-839a-9423e2990255",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "ab133ba7-d8e8-503a-bbd1-aa8b50cae6bc",
+              "name": "Suelo",
+              "position": 2,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "bf8e0ba1-de75-5715-8546-58f3b41a64d0",
+              "name": "Sanitarios",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": [
+                "6ecaa03b-a85c-5ad8-b764-0e567dfdf348"
+              ]
+            },
+            {
+              "element_id": "983cf3f3-87e7-5504-a6df-0ed8c8976fcd",
+              "name": "Ducha o bañera",
+              "position": 4,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "628bdf5c-fe89-5cbe-ab38-babf02d5dd1b",
+              "name": "Grifos",
+              "position": 5,
+              "status": "DESGASTE_NORMAL",
+              "note": "Cal en el grifo del lavabo.",
+              "photo_ids": []
+            },
+            {
+              "element_id": "f796a4f4-2fd4-59bf-ae29-483033abe1ce",
+              "name": "Espejo",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        },
+        {
+          "room_id": "a0c611c2-30c0-5615-862d-ff6a08fab26f",
+          "name": "Dormitorio 1",
+          "position": 3,
+          "elements": [
+            {
+              "element_id": "2b9eb98a-c319-5fcf-ae33-a1baa8a2ed82",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": [
+                "268bc986-2450-5821-923c-db7989a5f1a4"
+              ]
+            },
+            {
+              "element_id": "e9c678e0-0178-56e1-ae73-1a7eabd661bd",
+              "name": "Suelo",
+              "position": 2,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "312c37d3-202e-5155-ad78-8b10f8074200",
+              "name": "Ventanas",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "30c3ef75-59cf-554b-bb00-95bfcac096f4",
+              "name": "Puerta",
+              "position": 4,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "e30ac8ad-fcd3-5d2a-8326-dffdc282862d",
+              "name": "Armario",
+              "position": 5,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "b6dc4e59-94f6-5e4b-a06f-05191b290b9a",
+              "name": "Cama y colchón",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        },
+        {
+          "room_id": "0abe1778-300d-5468-9517-795a9f63fec0",
+          "name": "Salón",
+          "position": 4,
+          "elements": [
+            {
+              "element_id": "2f7b8be8-c39a-5cdc-9111-d0278064413f",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "9bd4e146-51dc-5167-8ec1-422bcd52d680",
+              "name": "Suelo",
+              "position": 2,
+              "status": "DESGASTE_NORMAL",
+              "note": "Pequeñas rozaduras junto a la puerta del balcón.",
+              "photo_ids": [
+                "69b31b5b-d696-5efa-9f3f-1ca582d40ebb"
+              ]
+            },
+            {
+              "element_id": "067a6fa6-0515-5886-bbe1-3367a618d3bd",
+              "name": "Ventanas",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "51656e91-5396-538b-860e-75b2c8170cf3",
+              "name": "Sofá",
+              "position": 4,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": [
+                "ba4cda5f-cfa3-53d2-92be-00aa95b92c53"
+              ]
+            },
+            {
+              "element_id": "380eb27b-1a83-5be9-9281-537b26f4e889",
+              "name": "Mesa y sillas",
+              "position": 5,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "e76c0ee8-9d04-5e87-be0d-ec52ce510f3f",
+              "name": "Radiadores",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        }
+      ],
+      "seal": {
+        "root_hash": "2fc04d29e044384baed6bbaa9058b29b1950af343eca608bc3a6941c43447a4a",
+        "root_mac_demo": "0cbd1ee4ed8aa77456e0e551ac8540e2e99cabc9e3b3ec13efa4358774e89c86",
+        "event_count": 34,
+        "photo_count": 5,
+        "state_digest": "be1f833845928e54d3a6855240d01b80f637ff94d51e6ed98c3871b57516c12f",
+        "sealed_at": "2025-09-01T10:37:00.000Z"
+      }
+    },
+    {
+      "id": "7ab9637b-7182-57fe-8c41-bfebd7eb76e0",
+      "kind": "SALIDA",
+      "based_on": "263ca1db-1dc9-52a4-bb9a-697f0fbb19a4",
+      "status": "BORRADOR",
+      "created_by": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+      "signatures": [],
+      "events": [
+        {
+          "seq": 1,
+          "type": "INSPECCION_CREADA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:00:00.000Z",
+          "data": {
+            "property_id": "548cc65c-93b5-5c81-a1aa-d42af05d3725",
+            "kind": "SALIDA",
+            "based_on": "263ca1db-1dc9-52a4-bb9a-697f0fbb19a4",
+            "template_key": "piso_estandar",
+            "rooms": [
+              {
+                "room_id": "40b80946-0236-5fda-b153-823588a340bb",
+                "template_key": "cocina",
+                "name": "Cocina",
+                "position": 1,
+                "elements": [
+                  {
+                    "element_id": "0c9bb021-3698-5e6a-b5b0-af2e8761761e",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "ea5dde75-cc91-511f-8bdd-545f524f97b2",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "7dd1f156-98f8-5d62-83fe-7341abdd58d4",
+                    "name": "Ventanas",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "c87ce377-27f3-5bdb-957e-a1610bf0b2cf",
+                    "name": "Encimera",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "3a6badd6-9398-5394-98db-21840087da94",
+                    "name": "Frigorífico",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "51c4e131-d893-5275-8d1e-74a664bd289c",
+                    "name": "Horno y placa",
+                    "position": 6
+                  },
+                  {
+                    "element_id": "eec16e86-7cc7-5e30-817d-30993c1329d4",
+                    "name": "Armarios",
+                    "position": 7
+                  }
+                ]
+              },
+              {
+                "room_id": "5a26303b-a0f9-54ef-bd1d-6fa9a8163785",
+                "template_key": "bano",
+                "name": "Baño",
+                "position": 2,
+                "elements": [
+                  {
+                    "element_id": "3ba8a9d8-1a10-5210-8702-943b16a2db27",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "ee72f881-e2f3-5a5f-a409-0e4bef62184a",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "f427dd0e-41ae-5460-bae5-3acaba032d86",
+                    "name": "Sanitarios",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "fecab703-982a-55c5-a11b-a3c6d50e40dd",
+                    "name": "Ducha o bañera",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "05a7b2e0-427e-5c2d-80fd-a2382a64f6bc",
+                    "name": "Grifos",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "8fdb6721-664a-58d7-9a6e-9b96efc7c7de",
+                    "name": "Espejo",
+                    "position": 6
+                  }
+                ]
+              },
+              {
+                "room_id": "d77d4029-a6ab-5806-8a74-85e207a69c1b",
+                "template_key": "dormitorio",
+                "name": "Dormitorio 1",
+                "position": 3,
+                "elements": [
+                  {
+                    "element_id": "2bebd98b-9511-5488-979d-13c2bb019fa4",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "8d01f6c0-f7f9-5e5d-9d41-e8df64104d5d",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "1e3c3da6-49ee-540b-a325-96da135f47ef",
+                    "name": "Ventanas",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "04501f16-5ef5-56e8-adde-014ec826a9e8",
+                    "name": "Puerta",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "ed5cb883-e99e-5078-981e-dcbba5a2cff0",
+                    "name": "Armario",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "8e313f25-1ac8-50da-bf18-536769045d73",
+                    "name": "Cama y colchón",
+                    "position": 6
+                  }
+                ]
+              },
+              {
+                "room_id": "beb2716a-7476-59cd-864c-171ca4588e67",
+                "template_key": "salon",
+                "name": "Salón",
+                "position": 4,
+                "elements": [
+                  {
+                    "element_id": "d49a9b33-9028-56d5-afe7-f5d48e68cdc1",
+                    "name": "Paredes",
+                    "position": 1
+                  },
+                  {
+                    "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
+                    "name": "Suelo",
+                    "position": 2
+                  },
+                  {
+                    "element_id": "dd796e44-2892-5efc-b838-e6a0c4e69cb2",
+                    "name": "Ventanas",
+                    "position": 3
+                  },
+                  {
+                    "element_id": "08e274ce-8f7f-52f4-a847-66cb63dd929a",
+                    "name": "Sofá",
+                    "position": 4
+                  },
+                  {
+                    "element_id": "f1b96ed6-0460-540a-bd5b-18bc733f0c2a",
+                    "name": "Mesa y sillas",
+                    "position": 5
+                  },
+                  {
+                    "element_id": "2875577d-6a34-5046-a71c-cf5090a9db9c",
+                    "name": "Radiadores",
+                    "position": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "prev_hash": "46d1cf1715b7bf3b308c84da8313667e23a6fdd6e5536001bcc9e3d02eb78e3a",
+          "hash": "f4a480761c65310c3b7fd26199188f3147f8468f4b34c5d37488a8d4b3b39bf7"
+        },
+        {
+          "seq": 2,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:01:00.000Z",
+          "data": {
+            "element_id": "0c9bb021-3698-5e6a-b5b0-af2e8761761e",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "f4a480761c65310c3b7fd26199188f3147f8468f4b34c5d37488a8d4b3b39bf7",
+          "hash": "f0b08dd6635daf9229f02beb307bca74cbb47255f8af4a493a52f06caac7388e"
+        },
+        {
+          "seq": 3,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:02:00.000Z",
+          "data": {
+            "element_id": "ea5dde75-cc91-511f-8bdd-545f524f97b2",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "f0b08dd6635daf9229f02beb307bca74cbb47255f8af4a493a52f06caac7388e",
+          "hash": "2c8169c6af20626c83390b8b13070f21b508e25621b96da163eab7b53b0cc88c"
+        },
+        {
+          "seq": 4,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:03:00.000Z",
+          "data": {
+            "element_id": "7dd1f156-98f8-5d62-83fe-7341abdd58d4",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "2c8169c6af20626c83390b8b13070f21b508e25621b96da163eab7b53b0cc88c",
+          "hash": "7ed23e9a2fa610371277e31a1fe6befd88fef03cb886bf6cf1af05c411cba8e9"
+        },
+        {
+          "seq": 5,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:04:00.000Z",
+          "data": {
+            "element_id": "c87ce377-27f3-5bdb-957e-a1610bf0b2cf",
+            "status": "DANADO",
+            "note": "Quemadura circular de unos 8 cm junto a la placa."
+          },
+          "prev_hash": "7ed23e9a2fa610371277e31a1fe6befd88fef03cb886bf6cf1af05c411cba8e9",
+          "hash": "55fa57649b9564b83cb394aee2fdbaf4a63550cb90f59c78e5d636c5a6bc730a"
+        },
+        {
+          "seq": 6,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:05:00.000Z",
+          "data": {
+            "element_id": "3a6badd6-9398-5394-98db-21840087da94",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "55fa57649b9564b83cb394aee2fdbaf4a63550cb90f59c78e5d636c5a6bc730a",
+          "hash": "4390a2d670f760ecccb16cef6405ed745005217831e566cdd522199cd9d74fea"
+        },
+        {
+          "seq": 7,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:06:00.000Z",
+          "data": {
+            "element_id": "51c4e131-d893-5275-8d1e-74a664bd289c",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "4390a2d670f760ecccb16cef6405ed745005217831e566cdd522199cd9d74fea",
+          "hash": "8d6fb1711f0c642e5456d0843834cb1adb3ae38731ebb2830c7d8792ab03671a"
+        },
+        {
+          "seq": 8,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:07:00.000Z",
+          "data": {
+            "element_id": "eec16e86-7cc7-5e30-817d-30993c1329d4",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "8d6fb1711f0c642e5456d0843834cb1adb3ae38731ebb2830c7d8792ab03671a",
+          "hash": "0cc4e8ed10bd38fa9ce9edcc8f47423a665edb0d53afd1b6e89be0d52ffa9d1e"
+        },
+        {
+          "seq": 9,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:08:00.000Z",
+          "data": {
+            "element_id": "3ba8a9d8-1a10-5210-8702-943b16a2db27",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "0cc4e8ed10bd38fa9ce9edcc8f47423a665edb0d53afd1b6e89be0d52ffa9d1e",
+          "hash": "7bdd31c1a5bbb6ae3c7f2cbd082e8a35a5aeaac430b8217cd0940a0f13741764"
+        },
+        {
+          "seq": 10,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:09:00.000Z",
+          "data": {
+            "element_id": "ee72f881-e2f3-5a5f-a409-0e4bef62184a",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "7bdd31c1a5bbb6ae3c7f2cbd082e8a35a5aeaac430b8217cd0940a0f13741764",
+          "hash": "ba35ef60d08465abd45a268ac26e8bc5e83314bc5a177350dfb5daff9de3c40a"
+        },
+        {
+          "seq": 11,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:10:00.000Z",
+          "data": {
+            "element_id": "f427dd0e-41ae-5460-bae5-3acaba032d86",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "ba35ef60d08465abd45a268ac26e8bc5e83314bc5a177350dfb5daff9de3c40a",
+          "hash": "8fa1b20c567bd9cabc942818e22adcad1ba7fa18dfc098cfc8645a3d8a238202"
+        },
+        {
+          "seq": 12,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:11:00.000Z",
+          "data": {
+            "element_id": "fecab703-982a-55c5-a11b-a3c6d50e40dd",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "8fa1b20c567bd9cabc942818e22adcad1ba7fa18dfc098cfc8645a3d8a238202",
+          "hash": "20cb60a9741027c016f7c3621602ecbd0db347356c11841da98212bac7f10a25"
+        },
+        {
+          "seq": 13,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:12:00.000Z",
+          "data": {
+            "element_id": "05a7b2e0-427e-5c2d-80fd-a2382a64f6bc",
+            "status": "DESGASTE_NORMAL",
+            "note": "Cal en el grifo del lavabo."
+          },
+          "prev_hash": "20cb60a9741027c016f7c3621602ecbd0db347356c11841da98212bac7f10a25",
+          "hash": "5cf4233de6e48af8db0083740ca96f367e97ba6438a2949bb486063cc1cbd0a3"
+        },
+        {
+          "seq": 14,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:13:00.000Z",
+          "data": {
+            "element_id": "8fdb6721-664a-58d7-9a6e-9b96efc7c7de",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "5cf4233de6e48af8db0083740ca96f367e97ba6438a2949bb486063cc1cbd0a3",
+          "hash": "eb9eb1dbf368c7c2cd596c8897172f3a9f9697932693779761db7f77a1745233"
+        },
+        {
+          "seq": 15,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:14:00.000Z",
+          "data": {
+            "element_id": "2bebd98b-9511-5488-979d-13c2bb019fa4",
+            "status": "DANADO",
+            "note": "Cuatro agujeros de tacos y pintura desconchada."
+          },
+          "prev_hash": "eb9eb1dbf368c7c2cd596c8897172f3a9f9697932693779761db7f77a1745233",
+          "hash": "6d2e53b7b73ac228eb7ec1101d204e0b43015af3abe8b31227f542525dc858b4"
+        },
+        {
+          "seq": 16,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:15:00.000Z",
+          "data": {
+            "element_id": "8d01f6c0-f7f9-5e5d-9d41-e8df64104d5d",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "6d2e53b7b73ac228eb7ec1101d204e0b43015af3abe8b31227f542525dc858b4",
+          "hash": "5306a560c6bced3a4b84dd4b581b7c1090c8aff064c1abfbbceaeeeb97e5fca1"
+        },
+        {
+          "seq": 17,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:16:00.000Z",
+          "data": {
+            "element_id": "1e3c3da6-49ee-540b-a325-96da135f47ef",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "5306a560c6bced3a4b84dd4b581b7c1090c8aff064c1abfbbceaeeeb97e5fca1",
+          "hash": "db40e09257009752153dfdf58582f66bbdffbbd0d2bcd4992072020c14874122"
+        },
+        {
+          "seq": 18,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:17:00.000Z",
+          "data": {
+            "element_id": "04501f16-5ef5-56e8-adde-014ec826a9e8",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "db40e09257009752153dfdf58582f66bbdffbbd0d2bcd4992072020c14874122",
+          "hash": "6271c44ace6001aac7acd7ee98d0232de0fc3469bef6c879b6eef82840a821d0"
+        },
+        {
+          "seq": 19,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:18:00.000Z",
+          "data": {
+            "element_id": "ed5cb883-e99e-5078-981e-dcbba5a2cff0",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "6271c44ace6001aac7acd7ee98d0232de0fc3469bef6c879b6eef82840a821d0",
+          "hash": "52dea1247f5c7a1c2f281929828c634e06e2b0b465a464b5bfb20c1c8ec6eb2b"
+        },
+        {
+          "seq": 20,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:19:00.000Z",
+          "data": {
+            "element_id": "8e313f25-1ac8-50da-bf18-536769045d73",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "52dea1247f5c7a1c2f281929828c634e06e2b0b465a464b5bfb20c1c8ec6eb2b",
+          "hash": "5bf05614f5e7ce2aeab8bd910be0ef5c524d4a544c9f4ed3b76f3aa5eca96635"
+        },
+        {
+          "seq": 21,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:20:00.000Z",
+          "data": {
+            "element_id": "d49a9b33-9028-56d5-afe7-f5d48e68cdc1",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "5bf05614f5e7ce2aeab8bd910be0ef5c524d4a544c9f4ed3b76f3aa5eca96635",
+          "hash": "44ac55948b0ca7d6bd9f9bdfcee87f02fceb9b8d8a1fc96bec264f020a06530a"
+        },
+        {
+          "seq": 22,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:21:00.000Z",
+          "data": {
+            "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
+            "status": "DESGASTE_NORMAL",
+            "note": "Rozaduras de uso en la zona de paso."
+          },
+          "prev_hash": "44ac55948b0ca7d6bd9f9bdfcee87f02fceb9b8d8a1fc96bec264f020a06530a",
+          "hash": "a9af4ffd9373df0a75f70bada755382a442cc9af20edfa9af8f8db5b478042cb"
+        },
+        {
+          "seq": 23,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:22:00.000Z",
+          "data": {
+            "element_id": "dd796e44-2892-5efc-b838-e6a0c4e69cb2",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "a9af4ffd9373df0a75f70bada755382a442cc9af20edfa9af8f8db5b478042cb",
+          "hash": "467240abb8ffb77bdba6c0b94fa162677bb5640d38ee13ff1b8197fa99026598"
+        },
+        {
+          "seq": 24,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:23:00.000Z",
+          "data": {
+            "element_id": "08e274ce-8f7f-52f4-a847-66cb63dd929a",
+            "status": "DANADO",
+            "note": "Tapicería rasgada en el brazo izquierdo."
+          },
+          "prev_hash": "467240abb8ffb77bdba6c0b94fa162677bb5640d38ee13ff1b8197fa99026598",
+          "hash": "9abc51230a5ab7310a85de6740f7cf74a091b09cb00d53eb8eecc345481dcf23"
+        },
+        {
+          "seq": 25,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:24:00.000Z",
+          "data": {
+            "element_id": "f1b96ed6-0460-540a-bd5b-18bc733f0c2a",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "9abc51230a5ab7310a85de6740f7cf74a091b09cb00d53eb8eecc345481dcf23",
+          "hash": "23c474ec49ad98a5a8f58ead789aa0225e05395c1142e90eef0bddb79eb8b5a8"
+        },
+        {
+          "seq": 26,
+          "type": "ELEMENTO_ACTUALIZADO",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:25:00.000Z",
+          "data": {
+            "element_id": "2875577d-6a34-5046-a71c-cf5090a9db9c",
+            "status": "BUENO",
+            "note": ""
+          },
+          "prev_hash": "23c474ec49ad98a5a8f58ead789aa0225e05395c1142e90eef0bddb79eb8b5a8",
+          "hash": "30108bd74427ee1a369cf60acff32ad0fcb86be72650186908db5da82731b1e3"
+        },
+        {
+          "seq": 27,
+          "type": "FOTO_ANADIDA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:26:00.000Z",
+          "data": {
+            "photo_id": "cc649e1d-523b-5137-88b4-8739cbeb8a5b",
+            "element_id": "c87ce377-27f3-5bdb-957e-a1610bf0b2cf",
+            "sha256_original": "3fcca94821c6abfe6892298a0e13180ad18e525ec7a5509dcbab849ccbb1b0cb",
+            "sha256_stored": "3fcca94821c6abfe6892298a0e13180ad18e525ec7a5509dcbab849ccbb1b0cb",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2723,
+            "mime": "image/png"
+          },
+          "prev_hash": "30108bd74427ee1a369cf60acff32ad0fcb86be72650186908db5da82731b1e3",
+          "hash": "4b4b4289c54f9d31f4ce26f405b4c08d157a8fe5f533ed4e08483c1eb6445df3"
+        },
+        {
+          "seq": 28,
+          "type": "FOTO_ANADIDA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:27:00.000Z",
+          "data": {
+            "photo_id": "91fc80b5-19b1-5b46-856a-e71eaaac4bee",
+            "element_id": "2bebd98b-9511-5488-979d-13c2bb019fa4",
+            "sha256_original": "ce22f9541becd3bd7d8c3ed7e45d1f87934fc00a924869e2c5b3e08e7bddd14f",
+            "sha256_stored": "ce22f9541becd3bd7d8c3ed7e45d1f87934fc00a924869e2c5b3e08e7bddd14f",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2709,
+            "mime": "image/png"
+          },
+          "prev_hash": "4b4b4289c54f9d31f4ce26f405b4c08d157a8fe5f533ed4e08483c1eb6445df3",
+          "hash": "351f9aca7e5efeee785cd9031fefddcae056973a2d0420394785d74a22f10913"
+        },
+        {
+          "seq": 29,
+          "type": "FOTO_ANADIDA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:28:00.000Z",
+          "data": {
+            "photo_id": "9e541162-dffd-52e6-9113-87bcae54fa40",
+            "element_id": "08e274ce-8f7f-52f4-a847-66cb63dd929a",
+            "sha256_original": "e8354183aacf8c0c59867e50ee1a95e5fbffdb113ceb81b01c781501e705338e",
+            "sha256_stored": "e8354183aacf8c0c59867e50ee1a95e5fbffdb113ceb81b01c781501e705338e",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2711,
+            "mime": "image/png"
+          },
+          "prev_hash": "351f9aca7e5efeee785cd9031fefddcae056973a2d0420394785d74a22f10913",
+          "hash": "2f999a84d079176e682177f850ee2191f7cbc3c3c139b4ea7593e2a767f14fd9"
+        },
+        {
+          "seq": 30,
+          "type": "FOTO_ANADIDA",
+          "actor": "8fa6e441-5cc1-586d-b1eb-47fcaf9ae349",
+          "at": "2026-06-30T10:29:00.000Z",
+          "data": {
+            "photo_id": "3ffc2a57-d1dc-5307-bfb2-1e2953c2dd0b",
+            "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
+            "sha256_original": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
+            "sha256_stored": "5bc0224eb8e85e5d5e747460c0b0afa27014d87a1ffb4529a123a50f67f017cb",
+            "width": 480,
+            "height": 360,
+            "size_bytes": 2060,
+            "mime": "image/png"
+          },
+          "prev_hash": "2f999a84d079176e682177f850ee2191f7cbc3c3c139b4ea7593e2a767f14fd9",
+          "hash": "da395b84e241eaa087dbbe5fd944091d588a809af6d9ea2aec90daf782c7c1c7"
+        },
+        {
+          "seq": 31,
+          "type": "COMENTARIO_ANADIDO",
+          "actor": "36279747-a15b-5672-a90f-3016728039a1",
+          "at": "2026-06-30T11:00:00.000Z",
+          "data": {
+            "comment_id": "1d0e9a7b-3ec3-5923-8018-d13e7ac7b9f4",
+            "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
+            "text": "Estoy de acuerdo: el suelo solo tiene el desgaste normal de uso."
+          },
+          "prev_hash": "da395b84e241eaa087dbbe5fd944091d588a809af6d9ea2aec90daf782c7c1c7",
+          "hash": "ffa8aadb525bb7a49941e6de18a01659db43720d384c385f9291da893009a194"
+        }
+      ],
+      "expected_state": [
+        {
+          "room_id": "40b80946-0236-5fda-b153-823588a340bb",
+          "name": "Cocina",
+          "position": 1,
+          "elements": [
+            {
+              "element_id": "0c9bb021-3698-5e6a-b5b0-af2e8761761e",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "ea5dde75-cc91-511f-8bdd-545f524f97b2",
+              "name": "Suelo",
+              "position": 2,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "7dd1f156-98f8-5d62-83fe-7341abdd58d4",
+              "name": "Ventanas",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "c87ce377-27f3-5bdb-957e-a1610bf0b2cf",
+              "name": "Encimera",
+              "position": 4,
+              "status": "DANADO",
+              "note": "Quemadura circular de unos 8 cm junto a la placa.",
+              "photo_ids": [
+                "cc649e1d-523b-5137-88b4-8739cbeb8a5b"
+              ]
+            },
+            {
+              "element_id": "3a6badd6-9398-5394-98db-21840087da94",
+              "name": "Frigorífico",
+              "position": 5,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "51c4e131-d893-5275-8d1e-74a664bd289c",
+              "name": "Horno y placa",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "eec16e86-7cc7-5e30-817d-30993c1329d4",
+              "name": "Armarios",
+              "position": 7,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        },
+        {
+          "room_id": "5a26303b-a0f9-54ef-bd1d-6fa9a8163785",
+          "name": "Baño",
+          "position": 2,
+          "elements": [
+            {
+              "element_id": "3ba8a9d8-1a10-5210-8702-943b16a2db27",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "ee72f881-e2f3-5a5f-a409-0e4bef62184a",
+              "name": "Suelo",
+              "position": 2,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "f427dd0e-41ae-5460-bae5-3acaba032d86",
+              "name": "Sanitarios",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "fecab703-982a-55c5-a11b-a3c6d50e40dd",
+              "name": "Ducha o bañera",
+              "position": 4,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "05a7b2e0-427e-5c2d-80fd-a2382a64f6bc",
+              "name": "Grifos",
+              "position": 5,
+              "status": "DESGASTE_NORMAL",
+              "note": "Cal en el grifo del lavabo.",
+              "photo_ids": []
+            },
+            {
+              "element_id": "8fdb6721-664a-58d7-9a6e-9b96efc7c7de",
+              "name": "Espejo",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        },
+        {
+          "room_id": "d77d4029-a6ab-5806-8a74-85e207a69c1b",
+          "name": "Dormitorio 1",
+          "position": 3,
+          "elements": [
+            {
+              "element_id": "2bebd98b-9511-5488-979d-13c2bb019fa4",
+              "name": "Paredes",
+              "position": 1,
+              "status": "DANADO",
+              "note": "Cuatro agujeros de tacos y pintura desconchada.",
+              "photo_ids": [
+                "91fc80b5-19b1-5b46-856a-e71eaaac4bee"
+              ]
+            },
+            {
+              "element_id": "8d01f6c0-f7f9-5e5d-9d41-e8df64104d5d",
+              "name": "Suelo",
+              "position": 2,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "1e3c3da6-49ee-540b-a325-96da135f47ef",
+              "name": "Ventanas",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "04501f16-5ef5-56e8-adde-014ec826a9e8",
+              "name": "Puerta",
+              "position": 4,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "ed5cb883-e99e-5078-981e-dcbba5a2cff0",
+              "name": "Armario",
+              "position": 5,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "8e313f25-1ac8-50da-bf18-536769045d73",
+              "name": "Cama y colchón",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        },
+        {
+          "room_id": "beb2716a-7476-59cd-864c-171ca4588e67",
+          "name": "Salón",
+          "position": 4,
+          "elements": [
+            {
+              "element_id": "d49a9b33-9028-56d5-afe7-f5d48e68cdc1",
+              "name": "Paredes",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "a90f93c7-eee1-5899-bd4c-bc17a206b24b",
+              "name": "Suelo",
+              "position": 2,
+              "status": "DESGASTE_NORMAL",
+              "note": "Rozaduras de uso en la zona de paso.",
+              "photo_ids": [
+                "3ffc2a57-d1dc-5307-bfb2-1e2953c2dd0b"
+              ]
+            },
+            {
+              "element_id": "dd796e44-2892-5efc-b838-e6a0c4e69cb2",
+              "name": "Ventanas",
+              "position": 3,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "08e274ce-8f7f-52f4-a847-66cb63dd929a",
+              "name": "Sofá",
+              "position": 4,
+              "status": "DANADO",
+              "note": "Tapicería rasgada en el brazo izquierdo.",
+              "photo_ids": [
+                "9e541162-dffd-52e6-9113-87bcae54fa40"
+              ]
+            },
+            {
+              "element_id": "f1b96ed6-0460-540a-bd5b-18bc733f0c2a",
+              "name": "Mesa y sillas",
+              "position": 5,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            },
+            {
+              "element_id": "2875577d-6a34-5046-a71c-cf5090a9db9c",
+              "name": "Radiadores",
+              "position": 6,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": []
+            }
+          ]
+        }
+      ],
+      "seal": null
+    }
+  ]
+}
