@@ -33,7 +33,7 @@ Formato único para todos los errores (incluidos los 422 de validación):
 | `POST /auth/login` | no | `LoginIn` → `AuthOut` |
 | `GET /me` | sí | `UserOut` |
 | `DELETE /me` | sí | `{password}` → 204 (borra borradores, anonimiza lo sellado) |
-| `GET /templates` | no | `Template[]` (contenido de `shared/templates.json`) |
+| `GET /templates` | no | `TemplatesOut` (`shared/templates.json` completo) |
 | `GET /properties` | sí | `PropertySummary[]` |
 | `POST /properties` | sí | `PropertyIn` → 201 `PropertyDetail` |
 | `GET /properties/{id}` | sí | `PropertyDetail` |
@@ -82,6 +82,11 @@ interface LoginIn { email: string; password: string }
 interface UserOut { id: string; email: string; display_name: string }
 interface AuthOut { access_token: string; token_type: 'bearer'; expires_in: number; user: UserOut }
 
+interface LocalizedText { es: string; en: string }
+interface Template { key: string; name: LocalizedText; rooms: string[] /* claves de room_types, puede repetir */ }
+interface RoomType { name: LocalizedText; numbered?: boolean /* "Dormitorio 1", "Dormitorio 2"... */; elements: { key: string; name: LocalizedText }[] }
+interface TemplatesOut { version: number; templates: Template[]; room_types: Record<string, RoomType> }
+
 interface PropertyIn { address: string; reference: string; contract_start: string /* YYYY-MM-DD */; deposit_cents: number; role: Role }
 interface Member { user_id: string; display_name: string; role: Role }
 interface InspectionSummary { id: string; kind: InspectionKind; status: InspectionStatus; progress: Progress; created_at: string; closed_at: string | null }
@@ -129,7 +134,7 @@ interface Api {
   logout(): void;
   me(): Promise<UserOut>;
   deleteAccount(password: string): Promise<void>;
-  templates(): Promise<Template[]>;
+  templates(): Promise<TemplatesOut>;
   listProperties(): Promise<PropertySummary[]>;
   createProperty(i: PropertyIn): Promise<PropertyDetail>;
   getProperty(id: string): Promise<PropertyDetail>;

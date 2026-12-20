@@ -21,7 +21,7 @@ import type {
   RegisterIn,
   SealOut,
   SignIn,
-  Template,
+  TemplatesOut,
   UserOut,
   VerifyOut,
 } from './types.ts';
@@ -51,7 +51,7 @@ export interface Api {
   logout(): void;
   me(): Promise<UserOut>;
   deleteAccount(password: string): Promise<void>;
-  templates(): Promise<Template[]>;
+  templates(): Promise<TemplatesOut>;
   listProperties(): Promise<PropertySummary[]>;
   createProperty(i: PropertyIn): Promise<PropertyDetail>;
   getProperty(id: string): Promise<PropertyDetail>;

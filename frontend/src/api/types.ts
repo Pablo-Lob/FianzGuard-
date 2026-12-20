@@ -39,7 +39,6 @@ export interface AuthOut {
   user: UserOut;
 }
 
-/** Entrada de shared/templates.json → templates[]. */
 export interface LocalizedText {
   es: string;
   en: string;
@@ -47,7 +46,20 @@ export interface LocalizedText {
 export interface Template {
   key: string;
   name: LocalizedText;
+  /** Claves de room_types; puede repetir. */
   rooms: string[];
+}
+export interface RoomType {
+  name: LocalizedText;
+  /** Se numeran: "Dormitorio 1", "Dormitorio 2"... */
+  numbered?: boolean;
+  elements: { key: string; name: LocalizedText }[];
+}
+/** GET /templates: shared/templates.json completo. */
+export interface TemplatesOut {
+  version: number;
+  templates: Template[];
+  room_types: Record<string, RoomType>;
 }
 
 export interface PropertyIn {
