@@ -79,8 +79,9 @@ todos los datos en pantalla (ver [limitaciones](../../README.md#limitaciones)).
 
 - **Historial**: cada cambio, con su hash y el anterior.
 - **Borrar mi cuenta** (en Mis viviendas): borra los borradores que solo has tocado tú, conserva sin
-  firmas los compartidos y quita tus datos identificativos de lo sellado. Las notas, comentarios y
-  fotos selladas se conservan. No se puede deshacer.
+  firmas los compartidos y elimina tu correo, contraseña y nombre visible. De lo sellado quita tu
+  nombre de firmante, tu firma dibujada y el PDF guardado; las notas, comentarios y fotos selladas se
+  conservan. No se puede deshacer.
 
 ## 8. Simular una manipulación (solo en modo demo)
 
