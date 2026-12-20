@@ -42,7 +42,7 @@ markers = ["perf: mediciones de rendimiento (se excluyen con -m 'not perf')"]
 
 [tool.coverage.run]
 branch = true
-omit = ["app/seed.py"]
+omit = []
 
 [tool.ruff]
 line-length = 120
