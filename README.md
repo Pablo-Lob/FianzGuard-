@@ -123,7 +123,8 @@ npx playwright install chromium
 npm test
 ```
 
-Contra la pila de Docker ya levantada (comprueba además los triggers de PostgreSQL):
+`defensa.spec.ts` recorre el guion de la [defensa](docs/defensa.md) en modo demo. Contra la pila de Docker
+ya levantada (comprueba además los triggers de PostgreSQL):
 `$env:E2E_BASE_URL = "http://localhost:8088"; npm test`. Las capturas del manual se guardan en
 `docs/manual/capturas/`. Atajos: `make <objetivo>` o `./make.ps1 <objetivo>` (`install`, `lint`,
 `test`, `build`, `seed`, `dev`, `e2e`, `up`, `down`). `./make.ps1 install` crea `backend/.venv` si falta.
