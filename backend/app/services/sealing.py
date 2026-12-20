@@ -1,0 +1,107 @@
+"""Cierre, sello (hashing.md §4-§5) y generación del informe."""
+
+from __future__ import annotations
+
+from app.deps import Ctx
+from app.domain.canonical import sha256_hex
+from app.domain.chain import EventType
+from app.domain.seal import root_hash, root_mac, state_digest
+from app.models import Inspection, Property, Seal
+from app.services.events import append_event, load_events
+from app.services.inspections import RoomTree, comments_of, room_tree, signatures_of, verify_url
+from app.services.pdf import Report, ReportElement, ReportPhoto, render_report
+from app.storage import new_key
+
+
+def state_snapshot(tree: list[RoomTree]) -> list[dict]:
+    return [
+        {
+            "room_id": node.room.id,
+            "name": node.room.name,
+            "position": node.room.position,
+            "elements": [
+                {
+                    "element_id": e.id,
+                    "name": e.name,
+                    "position": e.position,
+                    "status": e.status,
+                    "note": e.note,
+                    "photo_ids": [p.id for p in node.photos.get(e.id, [])],
+                }
+                for e in node.elements
+            ],
+        }
+        for node in tree
+    ]
+
+
+def photo_pairs(tree: list[RoomTree]) -> list[tuple[str, str]]:
+    return [(p.id, p.sha256_stored) for node in tree for e in node.elements for p in node.photos.get(e.id, [])]
+
+
+def build_report(ctx: Ctx, inspection: Inspection, seal: tuple[str, str] | None = None) -> bytes:
+    """seal = (root_hash, sealed_at); sin él se marca como BORRADOR."""
+    prop = ctx.db.get(Property, inspection.property_id)
+    rooms = []
+    for node in room_tree(ctx.db, inspection.id):
+        elements = [
+            ReportElement(
+                e.name,
+                e.status,
+                e.note,
+                [
+                    ReportPhoto(p.sha256_original, p.sha256_stored, ctx.storage.get(p.thumb_key))
+                    for p in node.photos.get(e.id, [])
+                ],
+            )
+            for e in node.elements
+        ]
+        rooms.append((node.room.name, elements))
+    report = Report(
+        inspection_id=inspection.id,
+        kind=inspection.kind,
+        reference=prop.reference,
+        address=prop.address,
+        contract_start=prop.contract_start,
+        deposit_cents=prop.deposit_cents,
+        rooms=rooms,
+        signatures=[(s.role, name, s.signed_at) for s, name in signatures_of(ctx.db, inspection.id)],
+        comments=[(c.author_role, c.text, c.created_at) for c in comments_of(ctx.db, inspection)],
+    )
+    if seal:
+        report.root_hash, report.sealed_at = seal
+        report.verify_url = verify_url(ctx.settings.public_base_url, inspection.id, report.root_hash)
+    return render_report(report)
+
+
+def seal_inspection(ctx: Ctx, inspection: Inspection, actor_id: str, at: str | None = None) -> tuple[Seal, str]:
+    """Añade CERRADA, calcula la raíz y guarda el PDF. Devuelve el sello y la clave del PDF; no hace commit."""
+    db = ctx.db
+    db.flush()
+    tree = room_tree(db, inspection.id)
+    pairs = photo_pairs(tree)
+    digest = state_digest(inspection.id, state_snapshot(tree))
+    closing = append_event(
+        db, inspection.id, EventType.CERRADA, actor_id, {"state_digest": digest, "photo_count": len(pairs)}, at=at
+    )
+    count = len(load_events(db, inspection.id))
+    root = root_hash(inspection.id, count, closing.hash, pairs)
+    pdf = build_report(ctx, inspection, (root, closing.occurred_at))
+    key = new_key("reports", "pdf")
+    ctx.storage.put(key, pdf)
+    seal = Seal(
+        inspection_id=inspection.id,
+        root_hash=root,
+        root_mac=root_mac(ctx.settings.seal_key, root),
+        event_count=count,
+        photo_count=len(pairs),
+        state_digest=digest,
+        sealed_at=closing.occurred_at,
+        pdf_key=key,
+        pdf_sha256=sha256_hex(pdf),
+    )
+    db.add(seal)
+    inspection.status = "CERRADA"
+    inspection.closed_at = closing.occurred_at
+    db.flush()
+    return seal, key
