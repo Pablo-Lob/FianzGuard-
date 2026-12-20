@@ -12,8 +12,8 @@
 | Semana 4 — Calidad y entrega | Demostrable y desplegable | E2E con manipulación detectada, accesibilidad AA básica, Docker, CI, manual con capturas, revisión legal de textos | E2E estable, `docker compose up` funcional, documentación completa |
 
 ## Retrospectiva (se completa al cierre con datos reales)
-- Qué fue bien: los vectores de hash compartidos mantienen iguales Python y TypeScript; 268 tests de back,
-  173 de front y 3 E2E en verde.
+- Qué fue bien: los vectores de hash compartidos mantienen iguales Python y TypeScript; 269 tests de back,
+  175 de front y 3 E2E en verde.
 - Qué se recortó y por qué: almacenamiento S3, correo, sellado de tiempo y despliegue público, para
   centrarse en el flujo completo de entrada, firma, sello, verificación y salida.
 - Defectos encontrados y corregidos: los de la revisión de F5, en [`traspaso.md`](traspaso.md).

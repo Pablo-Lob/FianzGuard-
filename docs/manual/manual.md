@@ -25,6 +25,7 @@ En modo demo el enlace solo funciona en el mismo navegador.
 1. Elige plantilla y pulsa **Empezar la entrada**.
 2. En cada elemento, marca **Bueno**, **Desgaste normal**, **Dañado** o **Falta**.
 3. Añade fotos con **Hacer o elegir foto** (JPEG, PNG o WebP, 10 MB como máximo).
+   Debajo de cada una verás su huella SHA-256 y la hora a la que se registró.
 4. La nota es opcional: escríbela y pulsa **Guardar nota** (antes hay que marcar un estado).
 
 No escribas datos personales en notas ni comentarios: quedan en el informe sellado y no se pueden
@@ -34,7 +35,8 @@ borrar.
 
 ## 4. Revisar, firmar y sellar
 
-1. **Revisar y firmar** muestra las incidencias y permite añadir comentarios. Revisa el aviso de
+1. **Revisar y firmar** muestra las incidencias y permite añadir comentarios, sobre toda la
+   inspección o sobre un elemento concreto si no estás de acuerdo; también salen en el informe. Revisa el aviso de
    elementos pendientes: la aplicación no obliga a completarlos todos.
 2. Firma primero el inquilino (nombre, casilla de conformidad y, si quieres, firma dibujada) y después
    el casero.

@@ -26,8 +26,8 @@ Python 3.14, Node 24 y Docker 29:
 | Comprobación | Resultado |
 |---|---|
 | Ruff (reglas y formato) | Sin avisos |
-| pytest | 268 tests, cobertura 98,02 % |
-| Vitest, typecheck, `build`, `build:demo` | 173 tests; todo correcto |
+| pytest | 269 tests, cobertura 98,02 % |
+| Vitest, typecheck, `build`, `build:demo` | 175 tests; todo correcto |
 | E2E | 3 tests en verde en local (SQLite) y contra Docker (PostgreSQL) |
 | Guion de la defensa a 360 px | Ensayado en el navegador; los dos PDF, con el E2E |
 

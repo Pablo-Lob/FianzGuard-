@@ -96,7 +96,7 @@ la clave va en el código. El sistema real es el modo `http`.
 
 **11. ¿Cómo lo habéis probado?**
 Vectores compartidos, tests de propiedades (Hypothesis), tests de API con cobertura mínima del 80 % y
-Vitest en el front. El 20-12-2026: 268 tests de back (98 % de cobertura), 173 de front y 3 E2E con
+Vitest en el front. El 20-12-2026: 269 tests de back (98 % de cobertura), 175 de front y 3 E2E con
 Playwright, también contra PostgreSQL; uno recorre este guion. Puedo ejecutarlos: `python -m pytest -q` y
 `npm run test`.
 
