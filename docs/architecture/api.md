@@ -67,6 +67,10 @@ Los DTO de detalle devuelven ya la URL firmada.
 - Ambas partes editan en `BORRADOR`. Firma: primero `INQUILINO` (→ `FIRMADA_INQUILINO`), después
   `CASERO` (→ `FIRMADA_AMBOS`). Editar, añadir/retirar foto con alguna firma → evento
   `FIRMAS_REINICIADAS`, vuelve a `BORRADOR`. Los comentarios no reinician firmas.
+- `version` (bloqueo optimista) empieza en 1 y sube exactamente 1 con cada escritura aceptada que
+  cambia contenido o estado: `PATCH` de elemento (aunque no cambie el valor), añadir o retirar foto,
+  firmar y cerrar. El reinicio de firmas va incluido en la escritura que lo provoca (no suma aparte).
+  Los comentarios **no** suben `version`. Solo `ElementPatch` la envía.
 - Cerrar (cualquiera de las partes) solo en `FIRMADA_AMBOS`: evento `CERRADA`, sello y PDF guardado.
 - Fotos: máx. 10 MB, tipo por magic bytes, re-codificadas sin EXIF, miniatura de 800 px, nombre aleatorio.
 
@@ -121,6 +125,10 @@ interface VerifyOut { inspection_id: string; kind: InspectionKind; status: Inspe
 interface PhotoCheckOut { match: boolean; photo_id: string | null; matched_on: 'ORIGINAL' | 'STORED' | null }
 interface PdfCheckOut { match: boolean; method: 'BYTES' | 'ROOT' | null; root_in_pdf: string | null }
 ```
+`PdfCheckOut`: solo `method: 'BYTES'` demuestra que el fichero es el PDF sellado. `ROOT` indica que el
+fichero cita la raíz del sello, algo que cualquiera puede escribir en otro PDF; la interfaz lo muestra
+como «sin confirmar», nunca como documento auténtico.
+
 La verificación pública no devuelve dirección, nombres ni notas (minimización).
 
 ## Interfaz común del front (`frontend/src/api/Api.ts`)
