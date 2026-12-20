@@ -48,7 +48,7 @@ class Report:
     deposit_cents: int
     rooms: list[tuple[str, list[ReportElement]]]
     signatures: list[tuple[str, str, str]]  # rol, nombre, fecha
-    comments: list[tuple[str, str, str]]  # rol, texto, fecha
+    comments: list[tuple[str, str, str, str]]  # rol, texto, fecha, «elemento · estancia» o ''
     root_hash: str | None = None  # None = borrador
     sealed_at: str | None = None
     verify_url: str | None = None
@@ -140,7 +140,9 @@ def _body(report: Report, styles: dict) -> list:
             story.extend(_photo_row(photo, styles) for photo in element.photos)
     if report.comments:
         story.append(_text("Comentarios", styles["h2"]))
-        story.extend(_text(f"{role} ({at}): {text}", styles["base"]) for role, text, at in report.comments)
+        for role, text, at, target in report.comments:
+            about = f" sobre {target}" if target else ""
+            story.append(_text(f"{role} ({at}){about}: {text}", styles["base"]))
     story.append(_text("Firmas", styles["h2"]))
     story.extend(_text(f"{role}: {name} · firmado el {at}", styles["base"]) for role, name, at in report.signatures)
     if not report.signatures:

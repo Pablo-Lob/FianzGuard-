@@ -62,6 +62,7 @@ def build_report(ctx: Ctx, inspection: Inspection, seal: tuple[str, str] | None 
     """seal = (root_hash, sealed_at); sin él se marca como BORRADOR."""
     prop = ctx.db.get(Property, inspection.property_id)
     rooms = []
+    targets: dict[str | None, str] = {}
     for node in room_tree(ctx.db, inspection.id):
         elements = [
             ReportElement(
@@ -76,6 +77,7 @@ def build_report(ctx: Ctx, inspection: Inspection, seal: tuple[str, str] | None 
             for e in node.elements
         ]
         rooms.append((node.room.name, elements))
+        targets.update({e.id: f"{e.name} · {node.room.name}" for e in node.elements})
     report = Report(
         inspection_id=inspection.id,
         kind=inspection.kind,
@@ -85,7 +87,10 @@ def build_report(ctx: Ctx, inspection: Inspection, seal: tuple[str, str] | None 
         deposit_cents=prop.deposit_cents,
         rooms=rooms,
         signatures=[(s.role, name, s.signed_at) for s, name in signatures_of(ctx.db, inspection.id)],
-        comments=[(c.author_role, c.text, c.created_at) for c in comments_of(ctx.db, inspection)],
+        comments=[
+            (c.author_role, c.text, c.created_at, targets.get(c.element_id, ""))
+            for c in comments_of(ctx.db, inspection)
+        ],
     )
     if seal:
         report.root_hash, report.sealed_at = seal

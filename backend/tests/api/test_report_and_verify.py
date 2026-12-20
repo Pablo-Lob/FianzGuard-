@@ -84,6 +84,18 @@ def test_public_verification_of_intact_inspection(flat, client):
     assert _check(client, detail["id"], "pdf", b"%PDF-1.4 otro")["match"] is False
 
 
+def test_report_says_which_element_each_comment_is_about(flat, client):
+    inspection = flat.inspection()
+    room = inspection["rooms"][0]
+    element = room["elements"][0]
+    base = f"/api/inspections/{inspection['id']}/comments"
+    assert flat.landlord.post(base, json={"element_id": element["id"], "text": "No estoy conforme"}).status_code == 201
+    assert flat.tenant.post(base, json={"element_id": None, "text": "Visto"}).status_code == 201
+    text = " ".join(_text(client.get(inspection["report_url"]).content).split())
+    assert f"sobre {element['name']} · {room['name']}: No estoy conforme" in text
+    assert "): Visto" in text
+
+
 def test_unsealed_and_unknown(flat, client):
     inspection = flat.inspection()
     result = _verify(client, inspection["id"])
