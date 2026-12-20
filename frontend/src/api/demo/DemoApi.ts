@@ -402,7 +402,6 @@ export class DemoApi implements Api {
     const prev = last?.hash ?? (await genesisHash(insp.id));
     const body = eventBody(insp.id, insp.events.length + 1, type, actor, at, data);
     insp.events.push({ ...body, prev_hash: prev, hash: await eventHash(prev, body) });
-    insp.version += 1;
     return at;
   }
 
@@ -450,7 +449,7 @@ export class DemoApi implements Api {
         based_on: basedOn,
         created_at: '',
         closed_at: null,
-        version: 0,
+        version: 1,
         events: [],
         rooms: [],
         photos: [],
@@ -543,12 +542,11 @@ export class DemoApi implements Api {
       }
       const element = findElement(insp, elementId);
       const note = text('note', p.note, 1000);
-      if (element.status !== p.status || element.note !== note) {
-        await this.beforeEdit(insp, user.id);
-        await this.append(insp, 'ELEMENTO_ACTUALIZADO', user.id, { element_id: elementId, status: p.status, note });
-        element.status = p.status;
-        element.note = note;
-      }
+      await this.beforeEdit(insp, user.id);
+      await this.append(insp, 'ELEMENTO_ACTUALIZADO', user.id, { element_id: elementId, status: p.status, note });
+      element.status = p.status;
+      element.note = note;
+      insp.version += 1;
       return this.elementOut(insp, elementId);
     }, true);
   }
@@ -586,6 +584,7 @@ export class DemoApi implements Api {
       const photo: DPhoto = { id, ...meta, created_at };
       insp.photos.push(photo);
       element.photo_ids.push(id);
+      insp.version += 1;
       return this.photoOut(photo);
     }, true);
   }
@@ -601,6 +600,7 @@ export class DemoApi implements Api {
       insp.photos = insp.photos.filter((p) => p !== photo);
       const element = findElement(insp, photo.element_id);
       element.photo_ids = element.photo_ids.filter((x) => x !== photoId);
+      insp.version += 1;
       await this.store.deleteBlob(photoId);
     }, true);
   }
@@ -641,6 +641,7 @@ export class DemoApi implements Api {
         drawn_sha256: drawn,
       });
       insp.signatures.push({ role, user_id: user.id, full_name: fullName, nonce, signed_at });
+      insp.version += 1;
       insp.status = role === 'INQUILINO' ? 'FIRMADA_INQUILINO' : 'FIRMADA_AMBOS';
       return this.detail(state, insp.id);
     }, true);
@@ -658,6 +659,7 @@ export class DemoApi implements Api {
       const root = await rootHash(insp.id, insp.events.length, insp.events.at(-1)!.hash, livePhotos(insp.events));
       insp.status = 'CERRADA';
       insp.closed_at = sealedAt;
+      insp.version += 1;
       insp.seal = {
         root_hash: root,
         root_mac: await rootMac(SEAL_KEY, root),

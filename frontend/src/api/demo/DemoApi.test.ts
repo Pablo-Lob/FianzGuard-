@@ -110,6 +110,17 @@ describe('flujo completo', () => {
     expect((await api.events(inspection.id)).map((e) => e.type)).toContain('FIRMAS_REINICIADAS');
   });
 
+  it('sube version con cada escritura de contenido, pero no con los comentarios', async () => {
+    const { inspection } = await newInspection();
+    const element = firstElement(inspection);
+    expect(inspection.version).toBe(1);
+    await api.addComment(inspection.id, { element_id: null, text: 'Revisado' });
+    expect((await api.getInspection(inspection.id)).version).toBe(1);
+    await api.updateElement(inspection.id, element, { status: 'BUENO', note: '', version: 1 });
+    await api.uploadPhoto(inspection.id, element, jpeg(1));
+    expect((await api.getInspection(inspection.id)).version).toBe(3);
+  });
+
   it('rechaza versiones antiguas, ficheros que no son fotos e invitaciones usadas', async () => {
     const { inspection, invitation } = await newInspection();
     const element = firstElement(inspection);
