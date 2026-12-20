@@ -145,6 +145,8 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
         [`DELETE FROM audit_events WHERE ${where}`, /append-only/],
         [`UPDATE inspections SET version = version WHERE id = '${inspectionId}'`, /registro inmutable/],
         [`DELETE FROM inspections WHERE id = '${inspectionId}'`, /registro inmutable/],
+        [`UPDATE seals SET pdf_sha256 = repeat('0', 64) WHERE ${where}`, /registro inmutable/],
+        [`DELETE FROM seals WHERE ${where}`, /registro inmutable/],
       ];
       for (const [sql, message] of forbidden) expect(() => psql(sql), sql).toThrow(message);
     });
