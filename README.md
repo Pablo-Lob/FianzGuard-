@@ -72,6 +72,7 @@ docker compose up --build
 ```
 
 La web queda en <http://localhost:8088> (solo local; de cara a internet necesita un proxy con HTTPS).
+Para pararlo, `docker compose down` (los datos quedan en sus volúmenes).
 
 ### Configuración
 
@@ -114,19 +115,27 @@ npm run build
 npm run build:demo
 ```
 
+Extremo a extremo (Playwright), desde `e2e/`, con el puerto 8000 libre:
+
+```powershell
+npm ci
+npx playwright install chromium
+npm test
+```
+
+Contra la pila de Docker ya levantada (comprueba además los triggers de PostgreSQL):
+`$env:E2E_BASE_URL = "http://localhost:8088"; npm test`. Las capturas del manual se guardan en
+`docs/manual/capturas/`. Atajos: `make <objetivo>` o `./make.ps1 <objetivo>` (`install`, `lint`,
+`test`, `build`, `seed`, `dev`, `e2e`, `up`, `down`).
+
 ## Limitaciones
 
-La verificación **no** cubre todo lo que se muestra en pantalla. Quien pueda escribir en la base de
-datos del servidor puede cambiar, sin que el resultado deje de ser «Íntegra»:
+La verificación contrasta con la cadena o con el HMAC del sello los datos sellados
+([ADR-0010](docs/adr/0010-hmac-cubre-lo-no-encadenado.md)). Aun así:
 
-- dirección, referencia, fecha de contrato e importe de la fianza;
-- el nombre y la fecha de firma mostrados, y la tabla de comentarios (la cadena conserva el original,
-  pero no se contrasta);
-- `sha256_original` de una foto, con lo que otra imagen pasaría como original;
-- `pdf_sha256` del sello, con lo que un PDF falso se daría por auténtico.
-
-La referencia frente a esto es el PDF que cada parte descargó al sellar. Además:
-
+- Quien tenga la base de datos **y** `FG_SEAL_KEY` puede rehacer el sello; la referencia frente a eso
+  es el PDF que cada parte descargó al sellar.
+- No se sellan el nombre visible ni el correo de las cuentas, las miniaturas ni el trazo de la firma.
 - No se detecta nada anterior al sellado: fotos preparadas, editadas o antiguas, o daños sin fotografiar.
 - Las fechas son las del reloj del servidor, sin tercero de confianza.
 - No se verifica la identidad de quien firma ni su correo.

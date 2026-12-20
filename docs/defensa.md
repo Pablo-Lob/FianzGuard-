@@ -30,7 +30,7 @@ Add-Content entrada-alterada.pdf "x"
 | 3:45 | **Verificar** | «Íntegra»: se recalcula cadena, estado, fotos y sello. La raíz del enlace coincide. No se ven nombres ni dirección. |
 | 4:30 | **Simular manipulación** | Cambia un solo byte de una foto: «Manipulada», `PHOTO_HASH`, e indica cuál. |
 | 5:00 | **Restaurar la demo**; **Mis viviendas** → la vivienda → Entrada → **Verificar** → **Comprobar un PDF**: `entrada.pdf` y luego `entrada-alterada.pdf` | El original es «auténtico»; la copia queda «Sin confirmar» aunque cite la raíz. |
-| 6:00 | Cierre | Qué no detecta (pregunta 4) y trabajo futuro: sellado de tiempo RFC 3161 o firma publicable, y sellar también los datos de la vivienda. |
+| 6:00 | Cierre | Qué no detecta (pregunta 4) y trabajo futuro: sellado de tiempo RFC 3161 o firma publicable, para no depender solo de la clave del servidor. |
 
 **Restaurar la demo** borra la salida recién sellada; es lo esperado. Si algo falla, **Reiniciar demo**
 y entra de nuevo.
@@ -52,18 +52,17 @@ texto en NFC. Ambas implementaciones pasan los mismos vectores (`shared/hash-vec
 
 **4. ¿Qué ataques NO detecta el sistema?**
 - Engaños antes de sellar: foto preparada, editada, antigua o de otro sitio; daño sin fotografiar.
-- Cambios en la base de datos fuera de lo sellado: dirección, referencia, fecha de contrato, importe de
-  la fianza, nombre y fecha de firma mostrados, tabla de comentarios, `sha256_original` y `pdf_sha256`.
-  La verificación sigue diciendo «Íntegra»; con `pdf_sha256` un PDF falso pasaría por auténtico.
 - Servidor con la clave que rehace todo: solo se ve comparando con la raíz de un PDF guardado.
+- Cambios en lo que no se sella: nombre visible y correo de las cuentas, miniaturas y trazo de firma.
 - Operador que modifica el código de verificación o el reloj del servidor.
 - Suplantación: no se comprueba identidad ni correo, y el login no limita intentos.
 - Manipulación de borradores.
 
-**5. ¿Cómo arreglarías el hueco de los datos fuera del sello?**
-Incluyendo en el evento `CERRADA` un resumen de los datos de la vivienda y de las firmas, contrastando
-las tablas con los eventos y metiendo `pdf_sha256` en el HMAC. Cambiar el formato exige un ADR nuevo,
-regenerar los vectores y versionar (`v` = 2).
+**5. ¿Qué pasa si alguien toca la base de datos fuera de las fotos y las notas?**
+Se detecta. El HMAC del sello cubre la raíz, el SHA-256 del PDF, la fecha del sello, la dirección, la
+referencia, la fecha de contrato y la fianza; comentarios, firmas y `sha256_original` se contrastan
+con los eventos encadenados (ADR-0010). Cambiar `pdf_sha256` para colar un PDF falso da «Manipulada»
+y el PDF no se reconoce. Lo encontramos revisando nuestro propio diseño y hay un test por caso.
 
 **6. ¿Tiene validez legal?**
 No lo afirmamos. Es un registro ordenado y verificable; la firma no es electrónica cualificada. Su
