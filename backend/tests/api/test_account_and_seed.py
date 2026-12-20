@@ -77,3 +77,12 @@ def test_seed_refuses_production(settings):
     prod = settings.model_copy(update={"env": "prod", "jwt_secret": secret})
     with pytest.raises(SystemExit):
         seed.main([], settings=prod)
+
+
+def test_delete_account_of_the_last_member_removes_untouched_drafts(flat, app):
+    flat.inspection()
+    assert flat.tenant.delete("/api/me", json={"password": PASSWORD}).status_code == 204
+    assert flat.landlord.delete("/api/me", json={"password": PASSWORD}).status_code == 204
+    with app.state.sessions() as session:
+        for table in ("properties", "inspections", "audit_events", "rooms", "elements"):
+            assert session.connection().exec_driver_sql(f"SELECT count(*) FROM {table}").scalar_one() == 0  # noqa: S608
