@@ -8,7 +8,8 @@ Sin cookies, analítica ni píxeles: `localStorage` (`fg-lang`; `fg-demo-user` e
 `sessionStorage` (`fg-token`) e IndexedDB (solo demo). No requiere banner de consentimiento.
 
 ## Pendiente antes de usarlo con datos reales
-- Completar los marcadores: responsable, NIF y dirección, correo, alojamiento y transferencias.
+- Si se publica o se usa con datos de terceros: identificar en la página al responsable, un contacto, el
+  proveedor de alojamiento y las transferencias. Hoy dice que no hay servicio público.
 - Revisión por un abogado.
 - Contrato de encargado del tratamiento con el proveedor de alojamiento.
 - Fijar un plazo de conservación (hoy no hay borrado automático) y la rotación de registros.

@@ -1,6 +1,9 @@
 # Defensa
 
-Demo de 5 a 7 minutos en modo demo (no necesita back ni red una vez instaladas las dependencias).
+La presentación dura 10 minutos en total. Esta demo ocupa de 5 a 7 si se hace entera: recórtala para que
+quepan planificación, arquitectura, uso de IA, lecciones y futuro.
+
+Demo en modo demo (no necesita back ni red una vez instaladas las dependencias).
 Cronométrala al ensayar.
 
 ## Antes de entrar
@@ -99,5 +102,9 @@ Playwright, también contra PostgreSQL; uno recorre este guion. Puedo ejecutarlo
 
 **12. ¿Cuánto se tardó y usasteis IA?**
 La planificación en cuatro iteraciones es simulada; el desarrollo real se hizo en un plazo menor y las
-fechas de los commits son las reales. Sí se usó asistencia de IA.
-**[PENDIENTE DEL AUTOR: completa con tu uso concreto según la normativa de la asignatura.]**
+fechas de los commits son las reales. Sí, con uso intensivo: Claude Code, con agentes por papel, en código,
+tests, documentación y revisiones. Todos los commits lo indican (`Co-Authored-By: Claude`) y el README lo
+declara.
+La guía de la asignatura pide usar agentes. Nosotros elegimos la idea, el alcance y las prioridades:
+Jiachen en producto, requisitos y arquitectura lógica; Pablo en la parte técnica, los tests y la demo. Cada
+uno explica un ejemplo concreto de algo que decidió o corrigió.

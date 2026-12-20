@@ -20,7 +20,7 @@ Los resultados son los que informaron los agentes que hicieron cada parte.
 
 ## Estado
 
-F0 a F6 terminadas, salvo los datos que debe aportar el autor. Comprobado el 20-12-2026 en Windows 11 con
+F0 a F6 terminadas, con los puntos de «Qué falta» pendientes. Comprobado el 20-12-2026 en Windows 11 con
 Python 3.14, Node 24 y Docker 29:
 
 | Comprobación | Resultado |
@@ -58,9 +58,8 @@ conectada como dueña de las tablas.
 
 ## Qué falta
 
-1. Rellenar «Uso de IA» en `README.md` y la pregunta 12 de `docs/defensa.md`.
-2. Rellenar los datos entre corchetes de la página de privacidad (ES y EN).
-3. Cronometrar la exposición en voz alta y probar con fotos de un móvil real.
+1. Ajustar el paquete de documentación en Word a lo que hace el código.
+2. Cronometrar la exposición en voz alta y probar con fotos de un móvil real.
 
 Sin comprobar: CI en GitHub (no hay remoto), `Makefile` ejecutado de verdad, HTTPS y el bloqueo de la baja
 de cuenta con peticiones simultáneas en PostgreSQL.

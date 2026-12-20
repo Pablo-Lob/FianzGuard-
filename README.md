@@ -2,7 +2,7 @@
 
 Web app móvil primero para que inquilino y casero documenten con fotos el estado de una vivienda a la
 entrada y a la salida, y generen un informe en el que las manipulaciones posteriores se detectan.
-Proyecto Capstone de Ingeniería Informática (UAX).
+Proyecto Capstone de Ingeniería Informática (UAX), curso 2026/27, de Jiachen Ye y Pablo Lobato.
 
 ## El problema
 
@@ -152,8 +152,19 @@ iteraciones. El desarrollo real se hizo en un plazo menor; las fechas de los com
 
 ## Uso de IA
 
-Este proyecto se ha desarrollado con asistencia de IA (Claude Code, de Anthropic) en código, tests y
-documentación.
+Este proyecto se ha desarrollado con asistencia intensiva de IA:
 
-> **[PENDIENTE DEL AUTOR]** Ajusta este apartado a la normativa de la asignatura: herramientas usadas,
-> en qué partes, qué has revisado o decidido tú y cómo lo declaras.
+- **Herramienta**: Claude Code, de Anthropic, con los modelos Opus y Sonnet, trabajando por fases y con
+  agentes por papel (backend, interfaz, seguridad, legal y calidad).
+- **En qué partes**: código, tests, documentación, textos legales, revisión de seguridad y consulta del BOE.
+- **Trazabilidad**: los commits hechos con IA llevan la línea `Co-Authored-By: Claude`; son todos los del
+  historial. Las instrucciones dadas a los agentes están en [`CLAUDE.md`](CLAUDE.md).
+- **Comprobación**: los resultados se contrastan con tests automáticos y las decisiones constan en
+  [`docs/adr/`](docs/adr/). No ha habido revisión profesional de seguridad ni jurídica.
+
+- **Papel de los autores**: Jiachen Ye lleva producto, requisitos, arquitectura lógica y documentación;
+  Pablo Lobato, la parte técnica, la arquitectura física, los tests y la demo. Ellos eligieron la idea, el
+  alcance y las prioridades, y responden del resultado.
+
+La guía de la asignatura pide usar agentes de IA y valorar su aportación. Esa valoración está en el paquete
+de documentación que se entrega aparte (apartado 8).
