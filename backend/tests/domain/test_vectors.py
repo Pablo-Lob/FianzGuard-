@@ -8,8 +8,9 @@ import json
 import pytest
 
 from app.domain.canonical import CanonicalError, canonical, canonical_bytes, normalize_text, sha256_hex
-from app.domain.chain import build_chain, genesis_hash, verify_chain
+from app.domain.chain import build_chain, event_body, event_hash, genesis_hash, verify_chain
 from app.domain.seal import name_commit, root_hash, root_mac, state_digest, verify_root_mac
+from app.domain.verify import verify_inspection
 from tests.domain.shared_data import DEMO, VECTORS
 
 
@@ -99,3 +100,28 @@ def test_demo_roots(case: dict) -> None:
         if e["type"] == "FOTO_ANADIDA" and e["data"]["photo_id"] not in removed
     ]
     assert root_hash(case["inspection_id"], len(events), events[-1]["hash"], photos) == case["root_hash"]
+
+
+@pytest.mark.parametrize("value", VECTORS["invalid_timestamp"], ids=repr)
+def test_invalid_timestamp(value: str) -> None:
+    with pytest.raises(CanonicalError):
+        event_body("i", 1, "CERRADA", "a", value, {})
+
+
+@pytest.mark.parametrize("value", VECTORS["invalid_prev_hash"], ids=repr)
+def test_invalid_prev_hash(value: str) -> None:
+    with pytest.raises(CanonicalError):
+        event_hash(value, {})
+
+
+@pytest.mark.parametrize("value", VECTORS["invalid_nonce"], ids=repr)
+def test_invalid_nonce(value: str) -> None:
+    with pytest.raises(CanonicalError):
+        name_commit(value, "x")
+
+
+@pytest.mark.parametrize("case", VECTORS["verify"]["cases"], ids=_ids(VECTORS["verify"]["cases"]))
+def test_verify_codes(case: dict) -> None:
+    args = {**VECTORS["verify"]["base"], **case["override"]}
+    args["photos"] = [tuple(p) for p in args["photos"]]
+    assert [[p.code, p.seq] for p in verify_inspection(**args)] == case["expected"]

@@ -152,8 +152,494 @@
     {
       "name": "cadena_nfd_sin_normalizar",
       "input_json": "{\"a\":\"Ban\\u0303o\"}"
+    },
+    {
+      "name": "clave_con_salto_final",
+      "input_json": "{\"a\\n\":1}"
     }
   ],
+  "invalid_timestamp": [
+    "2026-12-20T09:00:00.000Z\n",
+    "\n2026-12-20T09:00:00.000Z",
+    "2026-12-20T09:00:00Z",
+    "٢٠٢٦-12-20T09:00:00.000Z"
+  ],
+  "invalid_prev_hash": [
+    "0000000000000000000000000000000000000000000000000000000000000000\n",
+    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "000000000000000000000000000000000000000000000000000000000000000"
+  ],
+  "invalid_nonce": [
+    "00000000000000000000000000000000\n",
+    "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ",
+    "000000000000000000000000000000",
+    "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"
+  ],
+  "verify": {
+    "base": {
+      "inspection_id": "a60ba3d6-292d-580c-9bde-0229f6906312",
+      "chain": [
+        {
+          "seq": 1,
+          "type": "INSPECCION_CREADA",
+          "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+          "at": "2026-12-20T09:00:00.000Z",
+          "data": {
+            "kind": "ENTRADA"
+          },
+          "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
+          "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+        },
+        {
+          "seq": 2,
+          "type": "FOTO_ANADIDA",
+          "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+          "at": "2026-12-20T09:01:00.000Z",
+          "data": {
+            "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+            "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+            "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+          },
+          "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
+          "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+        },
+        {
+          "seq": 3,
+          "type": "CERRADA",
+          "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+          "at": "2026-12-20T09:02:00.000Z",
+          "data": {
+            "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
+            "photo_count": 1
+          },
+          "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
+          "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+        }
+      ],
+      "rooms": [
+        {
+          "room_id": "c6a755ed-5491-5dbb-9149-dfc4b1501df9",
+          "name": "Baño",
+          "position": 1,
+          "elements": [
+            {
+              "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+              "name": "Grifos",
+              "position": 1,
+              "status": "BUENO",
+              "note": "",
+              "photo_ids": [
+                "c9ac97ab-55c0-5c7d-850c-74415cc36a75"
+              ]
+            }
+          ]
+        }
+      ],
+      "photos": [
+        [
+          "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+          "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+        ]
+      ],
+      "disk_sha": {
+        "c9ac97ab-55c0-5c7d-850c-74415cc36a75": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+      },
+      "seal_root": "2df5db8765d321499505e60521fb2abac472503df1b3a94e358fbeea8a63788a",
+      "seal_mac": "4dfdcc73d119af641d05ce9d331591f209508b79a75f60f602c73de4b97d52e2",
+      "seal_key": "clave-de-prueba",
+      "qr_root": "2df5db8765d321499505e60521fb2abac472503df1b3a94e358fbeea8a63788a"
+    },
+    "cases": [
+      {
+        "name": "integra",
+        "override": {},
+        "expected": []
+      },
+      {
+        "name": "dato_editado",
+        "override": {
+          "chain": [
+            {
+              "seq": 1,
+              "type": "INSPECCION_CREADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:00:00.000Z",
+              "data": {
+                "kind": "ENTRADA"
+              },
+              "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
+              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+            },
+            {
+              "seq": 2,
+              "type": "FOTO_ANADIDA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:00.000Z",
+              "data": {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "element_id": "x",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+              },
+              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
+              "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+            },
+            {
+              "seq": 3,
+              "type": "CERRADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:02:00.000Z",
+              "data": {
+                "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
+                "photo_count": 1
+              },
+              "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
+              "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+            }
+          ]
+        },
+        "expected": [
+          [
+            "EVENT_HASH",
+            2
+          ]
+        ]
+      },
+      {
+        "name": "marca_con_salto_final",
+        "override": {
+          "chain": [
+            {
+              "seq": 1,
+              "type": "INSPECCION_CREADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:00:00.000Z",
+              "data": {
+                "kind": "ENTRADA"
+              },
+              "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
+              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+            },
+            {
+              "seq": 2,
+              "type": "FOTO_ANADIDA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:00.000Z\n",
+              "data": {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+              },
+              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
+              "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+            },
+            {
+              "seq": 3,
+              "type": "CERRADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:02:00.000Z",
+              "data": {
+                "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
+                "photo_count": 1
+              },
+              "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
+              "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+            }
+          ]
+        },
+        "expected": [
+          [
+            "EVENT_HASH",
+            2
+          ]
+        ]
+      },
+      {
+        "name": "hueco_en_seq",
+        "override": {
+          "chain": [
+            {
+              "seq": 1,
+              "type": "INSPECCION_CREADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:00:00.000Z",
+              "data": {
+                "kind": "ENTRADA"
+              },
+              "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
+              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+            },
+            {
+              "seq": 3,
+              "type": "CERRADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:02:00.000Z",
+              "data": {
+                "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
+                "photo_count": 1
+              },
+              "prev_hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36",
+              "hash": "f8d6ab9f903087681755487d18b2d9f3ba55aaacf7b6adde2d13be2e8e9d6165"
+            }
+          ]
+        },
+        "expected": [
+          [
+            "SEQ_GAP",
+            2
+          ],
+          [
+            "CHAIN_BROKEN",
+            2
+          ],
+          [
+            "EVENT_HASH",
+            2
+          ],
+          [
+            "ROOT_MISMATCH",
+            null
+          ],
+          [
+            "QR_ROOT_MISMATCH",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "orden_temporal",
+        "override": {
+          "chain": [
+            {
+              "seq": 1,
+              "type": "INSPECCION_CREADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:00:00.000Z",
+              "data": {
+                "kind": "ENTRADA"
+              },
+              "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
+              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+            },
+            {
+              "seq": 2,
+              "type": "FOTO_ANADIDA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T08:00:00.000Z",
+              "data": {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+              },
+              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
+              "hash": "6a5e05e5c7cff4c1a4a72120df4dc4a15e43e519967db87d1591d7842ff020c7"
+            },
+            {
+              "seq": 3,
+              "type": "CERRADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:02:00.000Z",
+              "data": {
+                "state_digest": "317a4c4b4ef7de1faf04baeb1140b6412e19aeee13c230831c3bb5584b3fa8fc",
+                "photo_count": 1
+              },
+              "prev_hash": "6a5e05e5c7cff4c1a4a72120df4dc4a15e43e519967db87d1591d7842ff020c7",
+              "hash": "a9e322f108a420425bdaaa64b63e4e0500e93d90c6577eea0b578af2153ddace"
+            }
+          ]
+        },
+        "expected": [
+          [
+            "TIME_ORDER",
+            2
+          ],
+          [
+            "ROOT_MISMATCH",
+            null
+          ],
+          [
+            "QR_ROOT_MISMATCH",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "sin_cerrada",
+        "override": {
+          "chain": [
+            {
+              "seq": 1,
+              "type": "INSPECCION_CREADA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:00:00.000Z",
+              "data": {
+                "kind": "ENTRADA"
+              },
+              "prev_hash": "3b8963b7c2e9c34dda6d44932c9f30acca1f7a4870afa6aafdbd3b572ccf80dc",
+              "hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7"
+            },
+            {
+              "seq": 2,
+              "type": "FOTO_ANADIDA",
+              "actor": "a04a09fc-584d-5dd0-8eea-eac71f574afc",
+              "at": "2026-12-20T09:01:00.000Z",
+              "data": {
+                "photo_id": "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+                "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+                "sha256_stored": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+              },
+              "prev_hash": "b58331fc7b152353a2974ed66ad803920f0d63af59bd41550d691fc715938ec7",
+              "hash": "a8192f2b60fca06f0ba2f7b1f680f20416a4a15013a509b43fc5837b7a515c36"
+            }
+          ]
+        },
+        "expected": [
+          [
+            "CHAIN_BROKEN",
+            null
+          ],
+          [
+            "ROOT_MISMATCH",
+            null
+          ],
+          [
+            "QR_ROOT_MISMATCH",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "estado_editado",
+        "override": {
+          "rooms": [
+            {
+              "room_id": "c6a755ed-5491-5dbb-9149-dfc4b1501df9",
+              "name": "Aseo",
+              "position": 1,
+              "elements": [
+                {
+                  "element_id": "26ed55f9-8668-542a-bdba-f16aab463ee6",
+                  "name": "Grifos",
+                  "position": 1,
+                  "status": "BUENO",
+                  "note": "",
+                  "photo_ids": [
+                    "c9ac97ab-55c0-5c7d-850c-74415cc36a75"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "expected": [
+          [
+            "STATE_DIGEST",
+            3
+          ]
+        ]
+      },
+      {
+        "name": "foto_alterada",
+        "override": {
+          "disk_sha": {
+            "c9ac97ab-55c0-5c7d-850c-74415cc36a75": "a138a1bc2fcb7314e0bb69dff5ff32c32851554476e3f65742649f2b7ae8beff"
+          }
+        },
+        "expected": [
+          [
+            "PHOTO_HASH",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "foto_ausente",
+        "override": {
+          "disk_sha": {
+            "c9ac97ab-55c0-5c7d-850c-74415cc36a75": null
+          }
+        },
+        "expected": [
+          [
+            "PHOTO_MISSING",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "foto_de_mas",
+        "override": {
+          "photos": [
+            [
+              "c9ac97ab-55c0-5c7d-850c-74415cc36a75",
+              "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab"
+            ],
+            [
+              "z",
+              "a138a1bc2fcb7314e0bb69dff5ff32c32851554476e3f65742649f2b7ae8beff"
+            ]
+          ],
+          "disk_sha": {
+            "c9ac97ab-55c0-5c7d-850c-74415cc36a75": "6187eb884a2243dbed3a648d69e5a1a538be022abc7d72d596fc0b1024fa3dab",
+            "z": "a138a1bc2fcb7314e0bb69dff5ff32c32851554476e3f65742649f2b7ae8beff"
+          }
+        },
+        "expected": [
+          [
+            "PHOTO_COUNT",
+            3
+          ],
+          [
+            "ROOT_MISMATCH",
+            null
+          ],
+          [
+            "QR_ROOT_MISMATCH",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "clave_erronea",
+        "override": {
+          "seal_key": "otra"
+        },
+        "expected": [
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "raiz_del_sello_invalida",
+        "override": {
+          "seal_root": "no-hex"
+        },
+        "expected": [
+          [
+            "ROOT_MISMATCH",
+            null
+          ],
+          [
+            "MAC_INVALID",
+            null
+          ]
+        ]
+      },
+      {
+        "name": "qr_distinto",
+        "override": {
+          "qr_root": "a138a1bc2fcb7314e0bb69dff5ff32c32851554476e3f65742649f2b7ae8beff"
+        },
+        "expected": [
+          [
+            "QR_ROOT_MISMATCH",
+            null
+          ]
+        ]
+      }
+    ]
+  },
   "genesis": [
     {
       "inspection_id": "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88",

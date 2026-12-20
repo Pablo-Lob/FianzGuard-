@@ -16,9 +16,11 @@ from typing import Any
 
 FORMAT_VERSION = 1
 MAX_SAFE_INT = 2**53 - 1
-KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
-TIMESTAMP_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+# Siempre con fullmatch: con match y "$" se colaba un salto de línea final. [0-9] y no \d, que admite otros dígitos.
+KEY_RE = re.compile(r"[a-z][a-z0-9_]*")
+HEX64_RE = re.compile(r"[0-9a-f]{64}")
+NONCE_RE = re.compile(r"[0-9a-fA-F]{32}")
+TIMESTAMP_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z")
 
 GENESIS_PREFIX = "fianzaguard:genesis:v1:"
 EVENT_PREFIX = b"fianzaguard:event:v1\n"
@@ -60,7 +62,7 @@ def _check(value: Any) -> None:
         return
     if isinstance(value, dict):
         for key, item in value.items():
-            if not isinstance(key, str) or not KEY_RE.match(key):
+            if not isinstance(key, str) or not KEY_RE.fullmatch(key):
                 raise CanonicalError(f"clave no permitida: {key!r}")
             _check(item)
         return
@@ -85,7 +87,7 @@ def genesis_hash(inspection_id: str) -> str:
 
 
 def event_body(inspection_id: str, seq: int, type_: str, actor: str, at: str, data: dict) -> dict:
-    if not TIMESTAMP_RE.match(at):
+    if not TIMESTAMP_RE.fullmatch(at):
         raise CanonicalError("timestamp con formato incorrecto")
     return {
         "v": FORMAT_VERSION,
@@ -99,7 +101,7 @@ def event_body(inspection_id: str, seq: int, type_: str, actor: str, at: str, da
 
 
 def event_hash(prev_hash: str, body: dict) -> str:
-    if not HEX64_RE.match(prev_hash):
+    if not HEX64_RE.fullmatch(prev_hash):
         raise CanonicalError("prev_hash inválido")
     return sha256_hex(EVENT_PREFIX + prev_hash.encode("ascii") + b"\n" + canonical_bytes(body))
 
@@ -174,4 +176,6 @@ def root_mac(seal_key: str, root: str) -> str:
 
 
 def name_commit(nonce_hex: str, full_name: str) -> str:
+    if not NONCE_RE.fullmatch(nonce_hex):
+        raise CanonicalError("nonce inválido")
     return sha256_hex(bytes.fromhex(nonce_hex) + normalize_text(full_name).encode("utf-8"))

@@ -287,6 +287,69 @@ def build_demo() -> dict:
     }
 
 
+# ---------------------------------------------------------------- casos de verificación
+
+
+def build_verify_vectors() -> dict:
+    """Manipulaciones de una inspección sellada y los códigos VerifyProblem que deben dar back y front.
+
+    Los códigos esperados van escritos a mano; cada implementación los comprueba en sus tests.
+    """
+    insp, actor, key = did("verify:inspection"), did("verify:actor"), "clave-de-prueba"
+    photo, element = did("verify:photo"), did("verify:element")
+    sha = fg.sha256_hex(b"foto")
+    rooms = [{"room_id": did("verify:room"), "name": "Baño", "position": 1,
+              "elements": [{"element_id": element, "name": "Grifos", "position": 1, "status": "BUENO",
+                            "note": "", "photo_ids": [photo]}]}]
+    inputs = [
+        {"type": "INSPECCION_CREADA", "actor": actor, "at": "2026-12-20T09:00:00.000Z", "data": {"kind": "ENTRADA"}},
+        {"type": "FOTO_ANADIDA", "actor": actor, "at": "2026-12-20T09:01:00.000Z",
+         "data": {"photo_id": photo, "element_id": element, "sha256_stored": sha}},
+        {"type": "CERRADA", "actor": actor, "at": "2026-12-20T09:02:00.000Z",
+         "data": {"state_digest": fg.state_digest(insp, rooms), "photo_count": 1}},
+    ]
+
+    def strip(chain: list[dict]) -> list[dict]:
+        return [{k: ev[k] for k in ("seq", "type", "actor", "at", "data", "prev_hash", "hash")} for ev in chain]
+
+    chain = strip(fg.build_chain(insp, inputs))
+    root = fg.root_hash(insp, len(chain), chain[-1]["hash"], [(photo, sha)])
+    base = {"inspection_id": insp, "chain": chain, "rooms": rooms, "photos": [[photo, sha]],
+            "disk_sha": {photo: sha}, "seal_root": root, "seal_mac": fg.root_mac(key, root),
+            "seal_key": key, "qr_root": root}
+
+    def with_event(index: int, **changes: object) -> list[dict]:
+        return [{**ev, **changes} if i == index else ev for i, ev in enumerate(chain)]
+
+    edited_rooms = [{**rooms[0], "name": "Aseo"}]
+    backwards = [inputs[0], {**inputs[1], "at": "2026-12-20T08:00:00.000Z"}, inputs[2]]
+    other = fg.sha256_hex(b"otra")
+
+    def case(name: str, expected: list[list], **override: object) -> dict:
+        return {"name": name, "override": override, "expected": expected}
+
+    cases = [
+        case("integra", []),
+        case("dato_editado", [["EVENT_HASH", 2]], chain=with_event(1, data={**chain[1]["data"], "element_id": "x"})),
+        case("marca_con_salto_final", [["EVENT_HASH", 2]], chain=with_event(1, at=chain[1]["at"] + "\n")),
+        case("hueco_en_seq", [["SEQ_GAP", 2], ["CHAIN_BROKEN", 2], ["EVENT_HASH", 2], ["ROOT_MISMATCH", None],
+                              ["QR_ROOT_MISMATCH", None]], chain=[chain[0], chain[2]]),
+        case("orden_temporal", [["TIME_ORDER", 2], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
+             chain=strip(fg.build_chain(insp, backwards))),
+        case("sin_cerrada", [["CHAIN_BROKEN", None], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
+             chain=chain[:-1]),
+        case("estado_editado", [["STATE_DIGEST", 3]], rooms=edited_rooms),
+        case("foto_alterada", [["PHOTO_HASH", None]], disk_sha={photo: other}),
+        case("foto_ausente", [["PHOTO_MISSING", None]], disk_sha={photo: None}),
+        case("foto_de_mas", [["PHOTO_COUNT", 3], ["ROOT_MISMATCH", None], ["QR_ROOT_MISMATCH", None]],
+             photos=[[photo, sha], ["z", other]], disk_sha={photo: sha, "z": other}),
+        case("clave_erronea", [["MAC_INVALID", None]], seal_key="otra"),
+        case("raiz_del_sello_invalida", [["ROOT_MISMATCH", None], ["MAC_INVALID", None]], seal_root="no-hex"),
+        case("qr_distinto", [["QR_ROOT_MISMATCH", None]], qr_root=other),
+    ]
+    return {"base": base, "cases": cases}
+
+
 # ---------------------------------------------------------------- vectores
 
 
@@ -324,6 +387,7 @@ def build_vectors(demo: dict) -> dict:
         {"name": "del_u007f", "input_json": '{"a":"x\\u007fy"}'},
         {"name": "surrogate_suelto", "input_json": '{"a":"x\\ud800y"}'},
         {"name": "cadena_nfd_sin_normalizar", "input_json": '{"a":"Ban\\u0303o"}'},
+        {"name": "clave_con_salto_final", "input_json": '{"a\\n":1}'},
     ]
     for case in invalid:
         try:
@@ -331,6 +395,25 @@ def build_vectors(demo: dict) -> dict:
         except fg.CanonicalError:
             continue
         raise SystemExit(f"el caso inválido {case['name']} no se rechaza")
+
+    invalid_timestamp = [
+        "2026-12-20T09:00:00.000Z\n",
+        "\n2026-12-20T09:00:00.000Z",
+        "2026-12-20T09:00:00Z",
+        "\u0662\u0660\u0662\u0666-12-20T09:00:00.000Z",
+    ]
+    invalid_prev_hash = ["0" * 64 + "\n", "A" * 64, "0" * 63]
+    invalid_nonce = ["00" * 16 + "\n", "00 " * 16, "00" * 15, "zz" * 16]
+    checks = [(invalid_timestamp, lambda v: fg.event_body("i", 1, "CERRADA", "a", v, {})),
+              (invalid_prev_hash, lambda v: fg.event_hash(v, {})),
+              (invalid_nonce, lambda v: fg.name_commit(v, "x"))]
+    for values, check in checks:
+        for value in values:
+            try:
+                check(value)
+            except fg.CanonicalError:
+                continue
+            raise SystemExit(f"el valor inválido {value!r} no se rechaza")
 
     insp = "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88"
     actor = "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
@@ -375,6 +458,10 @@ def build_vectors(demo: dict) -> dict:
         "canonical": canonical_out,
         "normalize": normalize_out,
         "invalid": invalid,
+        "invalid_timestamp": invalid_timestamp,
+        "invalid_prev_hash": invalid_prev_hash,
+        "invalid_nonce": invalid_nonce,
+        "verify": build_verify_vectors(),
         "genesis": [{"inspection_id": i, "hash": fg.genesis_hash(i)} for i in (insp, demo["inspections"][0]["id"])],
         "chain": {
             "inspection_id": insp,

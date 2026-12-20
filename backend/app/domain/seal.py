@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
@@ -12,6 +13,7 @@ from app.domain.canonical import FORMAT_VERSION, CanonicalError, canonical_bytes
 STATE_PREFIX = b"fianzaguard:state:v1\n"
 ROOT_PREFIX = b"fianzaguard:root:v1\n"
 NAME_NONCE_BYTES = 16
+NONCE_RE = re.compile(rf"[0-9a-fA-F]{{{NAME_NONCE_BYTES * 2}}}")
 
 
 def state_digest(inspection_id: str, rooms: Iterable[Mapping[str, Any]]) -> str:
@@ -83,10 +85,7 @@ def verify_root_mac(seal_key: str, root: str, mac: str) -> bool:
 
 def name_commit(nonce_hex: str, full_name: str) -> str:
     """SHA256(nonce de 16 bytes || utf8(NFC(nombre)))."""
-    try:
-        nonce = bytes.fromhex(nonce_hex)
-    except ValueError as exc:
-        raise CanonicalError("el nonce debe ser hexadecimal") from exc
-    if len(nonce) != NAME_NONCE_BYTES:
-        raise CanonicalError(f"el nonce debe tener {NAME_NONCE_BYTES} bytes")
+    if NONCE_RE.fullmatch(nonce_hex) is None:
+        raise CanonicalError(f"el nonce debe ser hexadecimal de {NAME_NONCE_BYTES} bytes")
+    nonce = bytes.fromhex(nonce_hex)
     return sha256_hex(nonce + normalize_text(full_name).encode("utf-8"))

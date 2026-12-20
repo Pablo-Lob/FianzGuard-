@@ -43,11 +43,9 @@ json_values = st.recursive(
     max_leaves=12,
 )
 json_objects = st.dictionaries(keys, json_values, max_size=4)
-# La referencia usa re.match con "$", que admite "\n" final en claves; ver test de divergencias.
-ref_keys = st.text(max_size=4).filter(lambda k: not k.endswith("\n"))
 any_values = st.recursive(
     st.none() | st.booleans() | st.integers() | st.floats(allow_nan=False) | st.text(max_size=6),
-    lambda children: st.lists(children, max_size=3) | st.dictionaries(ref_keys, children, max_size=3),
+    lambda children: st.lists(children, max_size=3) | st.dictionaries(st.text(max_size=4), children, max_size=3),
     max_leaves=10,
 )
 uuids = st.uuids().map(str)
@@ -348,23 +346,15 @@ def test_rewritten_seal_without_key_fails_mac(insp: dict, data: st.DataObject) -
     assert {ProblemCode.ROOT_MISMATCH, ProblemCode.MAC_INVALID} <= codes
 
 
-# --- Divergencias conocidas con la referencia (más estricta aquí) -----------------------------
+# --- Saltos de línea finales: rechazados igual que en la referencia ------------------------------
 
 
-def test_trailing_newline_timestamp_rejected_here_but_accepted_by_reference() -> None:
-    """`re.match` con `$` admite un salto de línea final; aquí se usa fullmatch."""
-    at = "2026-12-20T09:00:00.000Z\n"
-    assert ref.event_body("i", 1, "CERRADA", "a", at, {})["at"] == at
-    assert _outcome(event_body, "i", 1, "CERRADA", "a", at, {}) == ("rechazo", True)
-
-
-def test_trailing_newline_prev_hash_rejected_here_but_accepted_by_reference() -> None:
-    prev = "0" * 64 + "\n"
-    assert len(ref.event_hash(prev, {})) == 64
-    assert _outcome(event_hash, prev, {}) == ("rechazo", True)
-
-
-def test_trailing_newline_key_rejected_here_but_accepted_by_reference() -> None:
-    value = {"a\n": 1}
-    assert ref.canonical(value) == '{"a\\n":1}'
-    assert _outcome(canonical, value) == ("rechazo", True)
+@given(st.sampled_from(["at", "prev_hash", "key"]))
+def test_trailing_newline_rejected_like_reference(field: str) -> None:
+    calls = {
+        "at": (event_body, ref.event_body, ("i", 1, "CERRADA", "a", "2026-12-20T09:00:00.000Z\n", {})),
+        "prev_hash": (event_hash, ref.event_hash, ("0" * 64 + "\n", {})),
+        "key": (canonical, ref.canonical, ({"a\n": 1},)),
+    }
+    ours, reference, args = calls[field]
+    assert _outcome(ours, *args) == _outcome(reference, *args) == ("rechazo", True)
