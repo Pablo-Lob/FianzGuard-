@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react()],
+  base: './',
   server: {
     port: 5173,
     fs: { allow: ['..'] },
