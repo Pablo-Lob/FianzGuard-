@@ -9,6 +9,8 @@ español e inglés (botón **EN** / **ES**) y está pensada para el móvil.
 - **Modo demo**: pulsa **Ver demo** en la portada. En la barra superior, **Ver como** cambia entre
   Lucía (inquilina) y Andrés (casero), y **Reiniciar demo** recupera los datos iniciales.
 
+<img src="capturas/01-portada.png" alt="Portada con los botones Ver demo y Crear cuenta" width="240">
+
 ## 2. Crear la vivienda e invitar
 
 1. En **Mis viviendas**, abre **Añadir vivienda**: nombre corto, dirección, inicio del contrato, fianza
@@ -28,6 +30,8 @@ En modo demo el enlace solo funciona en el mismo navegador.
 No escribas datos personales en notas ni comentarios: quedan en el informe sellado y no se pueden
 borrar.
 
+<img src="capturas/02-recorrido.png" alt="Recorrido de entrada: estado, nota y foto de un elemento" width="240">
+
 ## 4. Revisar, firmar y sellar
 
 1. **Revisar y firmar** muestra las incidencias y permite añadir comentarios. Revisa el aviso de
@@ -36,6 +40,9 @@ borrar.
    el casero.
 3. Si alguien cambia un estado, una nota o una foto, las firmas se anulan y hay que firmar otra vez.
 4. Cualquiera de las partes pulsa **Cerrar y sellar**. Desde entonces no se puede modificar nada.
+
+<img src="capturas/03-firma.png" alt="Revisión y firma del inquilino" width="240">
+<img src="capturas/04-sellada.png" alt="Inspección sellada con las dos firmas" width="240">
 
 ## 5. Informe y verificación
 
@@ -55,6 +62,10 @@ Al comprobar un PDF, solo «Documento auténtico» indica que es el fichero sell
 significa que cita la raíz del sello, algo que cualquiera puede copiar en otro PDF. «Íntegra» no cubre
 todos los datos en pantalla (ver [limitaciones](../../README.md#limitaciones)).
 
+<img src="capturas/05-informe.png" alt="Informe con el botón Descargar PDF sellado" width="240">
+<img src="capturas/06-verificacion.png" alt="Verificación íntegra y PDF auténtico" width="240">
+<img src="capturas/08-manipulada.png" alt="Verificación que detecta una foto alterada" width="240">
+
 ## 6. Salida y comparativa
 
 1. Con la entrada sellada, pulsa **Empezar la salida**: copia estancias y elementos.
@@ -62,9 +73,18 @@ todos los datos en pantalla (ver [limitaciones](../../README.md#limitaciones)).
 3. **Comparar entrada y salida** muestra lo que empeora, lado a lado. En la calculadora orientativa
    escribes tú los costes; el desgaste normal no suma.
 
+<img src="capturas/07-comparativa.png" alt="Comparativa de entrada y salida con la calculadora orientativa" width="240">
+
 ## 7. Historial y baja
 
 - **Historial**: cada cambio, con su hash y el anterior.
 - **Borrar mi cuenta** (en Mis viviendas): borra los borradores que solo has tocado tú, conserva sin
   firmas los compartidos y quita tus datos identificativos de lo sellado. Las notas, comentarios y
   fotos selladas se conservan. No se puede deshacer.
+
+## 8. Simular una manipulación (solo en modo demo)
+
+En la verificación de una inspección sellada, **Simular manipulación** cambia un byte de una foto y el
+resultado pasa a «Manipulada». **Restaurar la demo** recupera los datos iniciales.
+
+<img src="capturas/09-demo-manipulada.png" alt="Demo: manipulación simulada y detectada" width="240">
