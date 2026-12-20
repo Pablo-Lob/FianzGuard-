@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import seed from '../../../../shared/demo-data.json';
 import { createTestApi, jpeg, LANDLORD, TENANT } from '../../test/demo.ts';
 import type { DemoApi } from './DemoApi.ts';
+import type { DState } from './model.ts';
+import type { DemoStore } from './store.ts';
 
 const entry = seed.inspections[0]!;
 const exit = seed.inspections[1]!;
@@ -179,5 +181,97 @@ describe('flujo completo', () => {
     await api.register({ email: 'otra@example.test', password: 'clave-de-prueba-1', display_name: 'Otra' });
     await expect(api.getInspection(inspection.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await expect(api.getProperty(property.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  describe('R8: close comprueba antes de sellar', () => {
+    /** Inspección con una foto y las dos firmas, lista para cerrar. */
+    async function readyToClose() {
+      const { inspection } = await newInspection();
+      const photo = await api.uploadPhoto(inspection.id, firstElement(inspection), jpeg(1));
+      await api.sign(inspection.id, { full_name: 'Lucía', accept: true, version: await current(inspection.id) });
+      await api.login(LANDLORD);
+      await api.sign(inspection.id, { full_name: 'Andrés', accept: true, version: await current(inspection.id) });
+      return { id: inspection.id, photoId: photo.id };
+    }
+    const store = () => (api as unknown as { store: DemoStore }).store;
+    const dirty = (id: string) => api.events(id).then((e) => e.length);
+
+    it('no sella una cadena alterada y no cambia nada', async () => {
+      const { id } = await readyToClose();
+      const state = (await store().readState<DState>())!;
+      state.inspections.find((i) => i.id === id)!.events[1]!.data = { photo_id: 'x' };
+      await store().writeState(state);
+      const before = await dirty(id);
+      await expect(api.close(id)).rejects.toMatchObject({ status: 409, code: 'INVALID_STATE' });
+      expect(await dirty(id)).toBe(before);
+      expect((await api.getInspection(id)).status).toBe('FIRMADA_AMBOS');
+    });
+
+    it('no sella si la cadena ya contiene CERRADA', async () => {
+      const { id } = await readyToClose();
+      const state = (await store().readState<DState>())!;
+      const insp = state.inspections.find((i) => i.id === id)!;
+      // Se reconstruye una cadena válida con un CERRADA previo: el estado dice que aún no está cerrada.
+      const { buildChain } = await import('../../domain/chain.ts');
+      const chain = await buildChain(
+        id,
+        insp.events.map(({ type, actor, at, data }) => ({ type, actor, at, data })),
+      );
+      const last = chain.at(-1)!;
+      const extra = await buildChain(id, [
+        ...chain,
+        { type: 'CERRADA', actor: last.actor, at: last.at, data: { state_digest: 'x', photo_count: 0 } },
+      ]);
+      insp.events = extra.map(({ canonical: _c, ...e }) => e);
+      await store().writeState(state);
+      await expect(api.close(id)).rejects.toMatchObject({ status: 409, code: 'INVALID_STATE' });
+      expect((await api.getInspection(id)).status).toBe('FIRMADA_AMBOS');
+    });
+
+    it('no sella si los bytes de una foto vigente no dan su sha256_stored', async () => {
+      const { id, photoId } = await readyToClose();
+      await api.demoTamperPhoto(photoId);
+      const before = await dirty(id);
+      await expect(api.close(id)).rejects.toMatchObject({ status: 409, code: 'INVALID_STATE' });
+      expect(await dirty(id)).toBe(before);
+    });
+
+    it('no sella si falta el fichero de una foto vigente', async () => {
+      const { id, photoId } = await readyToClose();
+      await store().deleteBlob(photoId);
+      await expect(api.close(id)).rejects.toMatchObject({ status: 409, code: 'INVALID_STATE' });
+    });
+  });
+
+  describe('R9: baja de cuenta', () => {
+    it('borra las invitaciones sin usar del usuario y usa el nombre del back', async () => {
+      await api.login(TENANT);
+      const property = await api.createProperty({
+        address: 'Calle Falsa 2',
+        reference: 'Baja',
+        contract_start: '2026-01-01',
+        deposit_cents: 1000,
+        role: 'INQUILINO',
+      });
+      const pending = await api.createInvitation(property.id);
+      const store = (api as unknown as { store: DemoStore }).store;
+      expect((await store.readState<DState>())!.invitations.some((i) => !i.used)).toBe(true);
+
+      await api.deleteAccount(TENANT.password);
+
+      const state = (await store.readState<DState>())!;
+      expect(state.invitations.filter((i) => !i.used)).toEqual([]);
+      await expect(api.previewInvitation(pending.token)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    });
+
+    it('anonimiza el nombre como "Usuario eliminado"', async () => {
+      const { property } = await newInspection();
+      await api.deleteAccount(TENANT.password);
+      await api.login(LANDLORD);
+      const members = (await api.getProperty(property.id)).members;
+      expect(members.map((m) => m.display_name)).not.toContain('Cuenta eliminada');
+      const state = (await (api as unknown as { store: DemoStore }).store.readState<DState>())!;
+      expect(state.users.find((u) => u.email === '')?.display_name).toBe('Usuario eliminado');
+    });
   });
 });

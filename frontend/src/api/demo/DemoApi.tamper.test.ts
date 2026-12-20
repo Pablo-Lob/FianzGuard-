@@ -49,10 +49,45 @@ describe('datos fuera del state_digest', () => {
       'STATE_DIGEST',
     ],
     ['sha256_original', (s) => (inspection(s).photos[0]!.sha256_original = FAKE_SHA), 'STATE_DIGEST'],
+    ['fecha de la foto', (s) => (inspection(s).photos[0]!.created_at = '2020-01-01T00:00:00.000Z'), 'STATE_DIGEST'],
   ])('detecta un cambio en %s', async (_name, change, code) => {
     const out = await tamper(change);
     expect(out.result).toBe('MANIPULADO');
     expect(out.problems.map((p) => p.code)).toContain(code);
+  });
+
+  it('R4: detecta una foto añadida a las tablas que no está en la cadena', async () => {
+    const out = await tamper((s) => {
+      const photos = inspection(s).photos;
+      photos.push({ ...photos[0]!, id: 'foto-inventada' });
+    });
+    expect(out.result).toBe('MANIPULADO');
+    expect(out.problems).toContainEqual({
+      code: 'STATE_DIGEST',
+      detail: 'la foto no está en la cadena',
+      photo_id: 'foto-inventada',
+    });
+  });
+
+  it('R2: sello borrado en una inspección con CERRADA es MANIPULADO', async () => {
+    const out = await tamper((s) => (inspection(s).seal = null));
+    expect(out).toMatchObject({
+      result: 'MANIPULADO',
+      root_hash: null,
+      sealed_at: null,
+      qr_root_matches: null,
+      photos: [],
+      problems: [{ code: 'CHAIN_BROKEN', detail: 'falta el sello' }],
+    });
+  });
+
+  it('R2: sello borrado con la cadena cerrada pero el estado vuelto a borrador es MANIPULADO', async () => {
+    const out = await tamper((s) => {
+      inspection(s).seal = null;
+      inspection(s).status = 'BORRADOR';
+    });
+    expect(out.result).toBe('MANIPULADO');
+    expect(out.problems.map((p) => p.code)).toEqual(['CHAIN_BROKEN']);
   });
 
   it('no confirma un PDF sobre un sello alterado', async () => {

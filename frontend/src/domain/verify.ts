@@ -21,6 +21,9 @@ export interface Records {
     height: number;
     size_bytes: number;
     mime: string;
+    /** Opcionales: si vienen, deben coincidir con el `at` y el actor del evento FOTO_ANADIDA. */
+    created_at?: string;
+    uploaded_by?: string;
   }[];
   comments: { comment_id: string; element_id: string | null; user_id: string; text: string; created_at: string }[];
   signatures: {
@@ -55,8 +58,13 @@ export interface VerifyInput {
 export function livePhotos(chain: readonly StoredEvent[]): [string, string][] {
   const added = new Map<string, string>();
   for (const ev of chain) {
-    if (ev.type === 'FOTO_ANADIDA') added.set(String(ev.data.photo_id), String(ev.data.sha256_stored));
-    else if (ev.type === 'FOTO_RETIRADA') added.delete(String(ev.data.photo_id));
+    // Un evento corrupto no debe romper la verificación: lo detectan la cadena y checkRecords.
+    const data: unknown = ev.data;
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) continue;
+    const { photo_id, sha256_stored } = data as Record<string, unknown>;
+    if (typeof photo_id !== 'string') continue;
+    if (ev.type === 'FOTO_ANADIDA') added.set(photo_id, String(sha256_stored));
+    else if (ev.type === 'FOTO_RETIRADA') added.delete(photo_id);
   }
   return [...added];
 }
@@ -64,6 +72,9 @@ export function livePhotos(chain: readonly StoredEvent[]): [string, string][] {
 async function checkClosing(input: VerifyInput): Promise<VerifyProblem[]> {
   const { inspectionId, chain, rooms, photos } = input;
   const closing = chain[chain.length - 1];
+  if (chain.filter((e) => e.type === 'CERRADA').length > 1) {
+    return [{ code: 'CHAIN_BROKEN', detail: 'hay más de un evento CERRADA' }];
+  }
   const data: unknown = closing?.data;
   if (closing?.type !== 'CERRADA' || typeof data !== 'object' || data === null || Array.isArray(data)) {
     return [{ code: 'CHAIN_BROKEN', detail: 'la cadena no termina en un evento CERRADA' }];
@@ -138,12 +149,25 @@ async function checkRecords(chain: readonly StoredEvent[], records: Records): Pr
     }
   }
 
-  const added = new Map(of('FOTO_ANADIDA').map((e) => [data(e).photo_id, data(e)]));
+  // Identificadores que no son cadena: el evento está corrupto aunque su hash cuadre.
+  const malformed = (type: string, key: string) => of(type).some((e) => typeof data(e)[key] !== 'string');
+  if (malformed('FOTO_ANADIDA', 'photo_id') || malformed('FOTO_RETIRADA', 'photo_id')) {
+    mismatch('evento de foto mal formado');
+  }
+  if (malformed('COMENTARIO_ANADIDO', 'comment_id')) mismatch('evento de comentario mal formado');
+
+  const added = new Map(of('FOTO_ANADIDA').map((e) => [data(e).photo_id, e]));
+  const live = new Set(livePhotos(chain).map(([id]) => id));
   for (const row of records.photos) {
-    const sealed = added.get(row.photo_id) ?? {};
-    if (PHOTO_FIELDS.some((f) => f in sealed && !same(sealed[f], row[f]))) {
-      mismatch('los datos de la foto no coinciden con la cadena', row.photo_id);
-    }
+    const event = added.get(row.photo_id);
+    const sealed = event ? data(event) : {};
+    const differs =
+      PHOTO_FIELDS.some((f) => f in sealed && !same(sealed[f], row[f])) ||
+      (event !== undefined &&
+        ((row.created_at !== undefined && row.created_at !== event.at) ||
+          (row.uploaded_by !== undefined && row.uploaded_by !== event.actor)));
+    if (differs) mismatch('los datos de la foto no coinciden con la cadena', row.photo_id);
+    else if (!live.has(row.photo_id)) mismatch('la foto no está en la cadena', row.photo_id);
   }
 
   const comments = new Map(

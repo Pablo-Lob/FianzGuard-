@@ -265,7 +265,11 @@ export class DemoApi implements Api {
         }
         state.inspections = state.inspections.filter((i) => !dropped.has(i));
       }
-      Object.assign(user, { email: '', display_name: 'Cuenta eliminada', password_hash: '' });
+      // Como el back: se borran las invitaciones pendientes que creó (y las de viviendas que ya no existen).
+      state.invitations = state.invitations.filter(
+        (inv) => inv.used || (inv.inviter_id !== user.id && state.properties.some((p) => p.id === inv.property_id)),
+      );
+      Object.assign(user, { email: '', display_name: 'Usuario eliminado', password_hash: '' });
       this.logout();
     }, true);
   }
@@ -674,6 +678,7 @@ export class DemoApi implements Api {
       const { insp, user } = this.inspection(state, inspectionId);
       assertOpen(insp);
       if (insp.status !== 'FIRMADA_AMBOS') throw invalidState('Hacen falta las dos firmas para cerrar.');
+      await this.assertSealable(insp);
       const sealedAt = await this.append(insp, 'CERRADA', user.id, {
         state_digest: await stateDigest(insp.id, insp.rooms),
         photo_count: insp.photos.length,
@@ -693,6 +698,22 @@ export class DemoApi implements Api {
       insp.seal.root_mac = await sealMac(SEAL_KEY, root, sealedData(state, insp));
       return { ...insp.seal, verify_url: verifyUrl(insp.id, root) };
     }, true);
+  }
+
+  /** Antes de sellar: cadena íntegra, sin CERRADA previa y fotos vigentes con los bytes guardados. */
+  private async assertSealable(insp: DInspection): Promise<void> {
+    if ((await verifyChain(insp.id, insp.events)).length > 0) {
+      throw invalidState('La cadena de auditoría no es íntegra: no se puede sellar.');
+    }
+    if (insp.events.some((e) => e.type === 'CERRADA')) {
+      throw invalidState('La cadena ya contiene un evento CERRADA: no se puede sellar de nuevo.');
+    }
+    for (const [photoId, expected] of livePhotos(insp.events)) {
+      const blob = await this.store.readBlob(photoId);
+      if (!blob || (await sha256Hex(blob.bytes)) !== expected) {
+        throw invalidState('Los ficheros de las fotos no coinciden con la cadena: no se puede sellar.');
+      }
+    }
   }
 
   events(inspectionId: string): Promise<EventOut[]> {
@@ -739,13 +760,15 @@ export class DemoApi implements Api {
         photo_count: insp.photos.length,
       };
       if (!insp.seal) {
+        // Cadena con CERRADA y sin sello: alguien ha borrado el sello (hashing.md §6).
+        const sealMissing = insp.status === 'CERRADA' || insp.events.some((e) => e.type === 'CERRADA');
         return {
           ...base,
-          result: 'NO_SELLADA' as const,
+          result: sealMissing ? ('MANIPULADO' as const) : ('NO_SELLADA' as const),
           root_hash: null,
           sealed_at: null,
           qr_root_matches: null,
-          problems: [],
+          problems: sealMissing ? [{ code: 'CHAIN_BROKEN' as const, detail: 'falta el sello' }] : [],
           photos: [],
         };
       }
@@ -866,6 +889,7 @@ function recordsOf(state: DState, insp: DInspection): Records {
       height: p.height,
       size_bytes: p.size_bytes,
       mime: p.mime,
+      created_at: p.created_at,
     })),
     comments: insp.comments.map((c) => ({
       comment_id: c.id,
