@@ -73,22 +73,23 @@ def _leave_property(ctx: Ctx, member: PropertyMember, user_id: str) -> list[str]
     inspections = db.scalars(select(Inspection).where(Inspection.property_id == property_id)).all()
     has_sealed = any(i.status == "CERRADA" for i in inspections)
     files: list[str] = []
-    kept = 0
+    drafts_kept: list[Inspection] = []
     # "SALIDA" > "ENTRADA": la salida referencia a la entrada y se borra primero
     for inspection in sorted(inspections, key=lambda i: i.kind, reverse=True):
         if inspection.status == "CERRADA":
             files += _anonymize_sealed(ctx, inspection, user_id)
-            kept += 1
         elif _participated(ctx, inspection, user_id):
             files += _delete_draft(ctx, inspection)
         else:
-            kept += 1
+            drafts_kept.append(inspection)
     if has_sealed:
         return files  # la otra parte conserva el acceso a lo sellado
     db.delete(member)
     db.flush()
     others = db.scalars(select(PropertyMember).where(PropertyMember.property_id == property_id)).first()
-    if others is None and kept == 0:
+    if others is None:  # nadie podría volver a verla: se borra entera
+        for inspection in drafts_kept:
+            files += _delete_draft(ctx, inspection)
         db.execute(delete(Invitation).where(Invitation.property_id == property_id))
         db.delete(db.get(Property, property_id))
         db.flush()
