@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "templates": [
+    {
+      "key": "piso_estandar",
+      "name": { "es": "Piso estándar", "en": "Standard flat" },
+      "rooms": ["cocina", "bano", "dormitorio", "salon"]
+    },
+    {
+      "key": "piso_compartido_3",
+      "name": { "es": "Piso compartido (3 dormitorios)", "en": "Shared flat (3 bedrooms)" },
+      "rooms": ["cocina", "bano", "dormitorio", "dormitorio", "dormitorio", "salon", "pasillo"]
+    },
+    {
+      "key": "estudio",
+      "name": { "es": "Estudio", "en": "Studio" },
+      "rooms": ["cocina", "bano", "salon"]
+    }
+  ],
+  "room_types": {
+    "cocina": {
+      "name": { "es": "Cocina", "en": "Kitchen" },
+      "elements": [
+        { "key": "paredes", "name": { "es": "Paredes", "en": "Walls" } },
+        { "key": "suelo", "name": { "es": "Suelo", "en": "Floor" } },
+        { "key": "ventanas", "name": { "es": "Ventanas", "en": "Windows" } },
+        { "key": "encimera", "name": { "es": "Encimera", "en": "Worktop" } },
+        { "key": "frigorifico", "name": { "es": "Frigorífico", "en": "Fridge" } },
+        { "key": "horno_placa", "name": { "es": "Horno y placa", "en": "Oven and hob" } },
+        { "key": "armarios", "name": { "es": "Armarios", "en": "Cupboards" } }
+      ]
+    },
+    "bano": {
+      "name": { "es": "Baño", "en": "Bathroom" },
+      "elements": [
+        { "key": "paredes", "name": { "es": "Paredes", "en": "Walls" } },
+        { "key": "suelo", "name": { "es": "Suelo", "en": "Floor" } },
+        { "key": "sanitarios", "name": { "es": "Sanitarios", "en": "Sanitary ware" } },
+        { "key": "ducha_banera", "name": { "es": "Ducha o bañera", "en": "Shower or bath" } },
+        { "key": "grifos", "name": { "es": "Grifos", "en": "Taps" } },
+        { "key": "espejo", "name": { "es": "Espejo", "en": "Mirror" } }
+      ]
+    },
+    "dormitorio": {
+      "name": { "es": "Dormitorio", "en": "Bedroom" },
+      "numbered": true,
+      "elements": [
+        { "key": "paredes", "name": { "es": "Paredes", "en": "Walls" } },
+        { "key": "suelo", "name": { "es": "Suelo", "en": "Floor" } },
+        { "key": "ventanas", "name": { "es": "Ventanas", "en": "Windows" } },
+        { "key": "puerta", "name": { "es": "Puerta", "en": "Door" } },
+        { "key": "armario", "name": { "es": "Armario", "en": "Wardrobe" } },
+        { "key": "cama_colchon", "name": { "es": "Cama y colchón", "en": "Bed and mattress" } }
+      ]
+    },
+    "salon": {
+      "name": { "es": "Salón", "en": "Living room" },
+      "elements": [
+        { "key": "paredes", "name": { "es": "Paredes", "en": "Walls" } },
+        { "key": "suelo", "name": { "es": "Suelo", "en": "Floor" } },
+        { "key": "ventanas", "name": { "es": "Ventanas", "en": "Windows" } },
+        { "key": "sofa", "name": { "es": "Sofá", "en": "Sofa" } },
+        { "key": "mesa_sillas", "name": { "es": "Mesa y sillas", "en": "Table and chairs" } },
+        { "key": "radiadores", "name": { "es": "Radiadores", "en": "Radiators" } }
+      ]
+    },
+    "pasillo": {
+      "name": { "es": "Pasillo", "en": "Hallway" },
+      "elements": [
+        { "key": "paredes", "name": { "es": "Paredes", "en": "Walls" } },
+        { "key": "suelo", "name": { "es": "Suelo", "en": "Floor" } },
+        { "key": "puerta_entrada", "name": { "es": "Puerta de entrada", "en": "Front door" } }
+      ]
+    }
+  }
+}
