@@ -1,0 +1,178 @@
+"""Casos límite y rutas de rechazo del dominio."""
+
+from __future__ import annotations
+
+import hashlib
+
+import pytest
+
+from app.domain.canonical import CanonicalError, canonical, normalize_text
+from app.domain.chain import ProblemCode, build_chain, genesis_hash, verify_chain
+from app.domain.seal import name_commit, root_hash, root_mac, state_digest, verify_root_mac
+from app.domain.verify import live_photos, verify_inspection
+
+INSPECTION_ID = "6f9a3c2e-8d41-4b7a-9e15-2c7d0b4a1f88"
+ACTOR = "1d2c3b4a-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+KEY = "clave"
+SHA_A = hashlib.sha256(b"a").hexdigest()
+SHA_B = hashlib.sha256(b"b").hexdigest()
+
+
+def _event(type_: str, at: str, data: dict) -> dict:
+    return {"type": type_, "actor": ACTOR, "at": at, "data": data}
+
+
+def _sealed(rooms: list | None = None) -> dict:
+    rooms = rooms or []
+    events = [
+        _event("INSPECCION_CREADA", "2026-12-20T09:00:00.000Z", {}),
+        _event("FOTO_ANADIDA", "2026-12-20T09:01:00.000Z", {"photo_id": "p1", "sha256_stored": SHA_A}),
+        _event("FOTO_ANADIDA", "2026-12-20T09:02:00.000Z", {"photo_id": "p2", "sha256_stored": SHA_B}),
+        _event("FOTO_RETIRADA", "2026-12-20T09:03:00.000Z", {"photo_id": "p2"}),
+        _event(
+            "CERRADA",
+            "2026-12-20T09:04:00.000Z",
+            {"state_digest": state_digest(INSPECTION_ID, rooms), "photo_count": 1},
+        ),
+    ]
+    chain = build_chain(INSPECTION_ID, events)
+    photos = live_photos(chain)
+    root = root_hash(INSPECTION_ID, len(chain), chain[-1]["hash"], photos)
+    return {
+        "inspection_id": INSPECTION_ID,
+        "chain": chain,
+        "rooms": rooms,
+        "photos": photos,
+        "disk_sha": {"p1": SHA_A},
+        "seal_root": root,
+        "seal_mac": root_mac(KEY, root),
+        "seal_key": KEY,
+    }
+
+
+def _codes(**overrides: object) -> list[ProblemCode]:
+    args = {**_sealed(), **overrides}
+    return [p.code for p in verify_inspection(**args)]
+
+
+def test_normalize_text_rejects_non_strings() -> None:
+    with pytest.raises(CanonicalError):
+        normalize_text(b"bytes")  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("value", [(1, 2), {1, 2}, b"x", {"a": object()}, float("nan")])
+def test_canonical_rejects_unsupported_types(value: object) -> None:
+    with pytest.raises(CanonicalError):
+        canonical(value)
+
+
+def test_live_photos_excludes_removed() -> None:
+    assert live_photos(_sealed()["chain"]) == [("p1", SHA_A)]
+
+
+def test_intact_fixture_verifies_with_qr() -> None:
+    sealed = _sealed()
+    assert verify_inspection(**sealed, qr_root=sealed["seal_root"]) == []
+
+
+def test_qr_root_mismatch() -> None:
+    assert _codes(qr_root=SHA_B) == [ProblemCode.QR_ROOT_MISMATCH]
+
+
+def test_missing_photo_file() -> None:
+    assert _codes(disk_sha={}) == [ProblemCode.PHOTO_MISSING]
+
+
+def test_photo_count_mismatch() -> None:
+    sealed = _sealed()
+    codes = _codes(photos=[*sealed["photos"], ("p3", SHA_B)], disk_sha={"p1": SHA_A, "p3": SHA_B})
+    assert ProblemCode.PHOTO_COUNT in codes
+    assert ProblemCode.ROOT_MISMATCH in codes
+
+
+def test_non_canonical_state_is_reported() -> None:
+    rooms = [{"room_id": "r", "name": "Bano", "position": 1, "elements": []}]
+    sealed = _sealed(rooms)
+    broken = [{**rooms[0], "name": "Ban\u0303o"}]
+    codes = [p.code for p in verify_inspection(**{**sealed, "rooms": broken})]
+    assert codes == [ProblemCode.STATE_DIGEST]
+
+
+def test_chain_not_ending_in_closing_event() -> None:
+    chain = _sealed()["chain"][:-1]
+    assert ProblemCode.CHAIN_BROKEN in _codes(chain=chain)
+
+
+def test_empty_chain() -> None:
+    assert verify_chain(INSPECTION_ID, []) == []
+    codes = _codes(chain=[])
+    assert ProblemCode.CHAIN_BROKEN in codes
+    assert ProblemCode.ROOT_MISMATCH in codes
+
+
+def test_invalid_seal_root_is_mac_invalid() -> None:
+    codes = _codes(seal_root="no-hex", qr_root=None)
+    assert codes == [ProblemCode.ROOT_MISMATCH, ProblemCode.MAC_INVALID]
+
+
+def test_wrong_key_is_mac_invalid() -> None:
+    assert _codes(seal_key="otra") == [ProblemCode.MAC_INVALID]
+
+
+def test_verify_chain_data_not_object_and_invalid_stored_hash() -> None:
+    chain = build_chain(INSPECTION_ID, [_event("INSPECCION_CREADA", "2026-12-20T09:00:00.000Z", {})] * 2)
+    chain[0] = {**chain[0], "data": [], "hash": "roto"}
+    problems = verify_chain(INSPECTION_ID, chain)
+    assert [(p.code, p.seq) for p in problems] == [
+        (ProblemCode.EVENT_HASH, 1),
+        (ProblemCode.CHAIN_BROKEN, 2),
+        (ProblemCode.EVENT_HASH, 2),
+    ]
+
+
+def test_verify_chain_invalid_stored_hash_falls_back_to_recomputed() -> None:
+    chain = build_chain(INSPECTION_ID, [_event("INSPECCION_CREADA", "2026-12-20T09:00:00.000Z", {})] * 2)
+    chain[0] = {**chain[0], "hash": None}
+    problems = verify_chain(INSPECTION_ID, chain)
+    assert [(p.code, p.seq) for p in problems] == [(ProblemCode.EVENT_HASH, 1)]
+
+
+def test_time_order_and_bool_seq() -> None:
+    chain = build_chain(
+        INSPECTION_ID,
+        [_event("A", "2026-12-20T09:00:00.000Z", {}), _event("B", "2026-12-20T08:00:00.000Z", {})],
+    )
+    assert [p.code for p in verify_chain(INSPECTION_ID, chain)] == [ProblemCode.TIME_ORDER]
+    chain[0] = {**chain[0], "seq": True}
+    assert ProblemCode.SEQ_GAP in {p.code for p in verify_chain(INSPECTION_ID, chain)}
+
+
+def test_genesis_depends_on_inspection() -> None:
+    assert genesis_hash("a") != genesis_hash("b")
+
+
+@pytest.mark.parametrize(
+    ("last", "photos"),
+    [("x" * 64, []), (SHA_A.upper(), []), (SHA_A, [("p", "no-hex")])],
+)
+def test_root_hash_rejects_bad_hashes(last: str, photos: list) -> None:
+    with pytest.raises(CanonicalError):
+        root_hash(INSPECTION_ID, 1, last, photos)
+
+
+def test_root_mac_rejects_empty_key_and_bad_root() -> None:
+    with pytest.raises(ValueError, match="vacía"):
+        root_mac("", SHA_A)
+    with pytest.raises(CanonicalError):
+        root_mac(KEY, "abc")
+
+
+@pytest.mark.parametrize("mac", [None, "ñ", "0" * 64])
+def test_verify_root_mac_rejects(mac: object) -> None:
+    assert verify_root_mac(KEY, SHA_A, mac) is False  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("nonce", ["zz" * 16, "00" * 15, "00" * 17])
+def test_name_commit_rejects_bad_nonce(nonce: str) -> None:
+    with pytest.raises(CanonicalError):
+        name_commit(nonce, "Lucía")
