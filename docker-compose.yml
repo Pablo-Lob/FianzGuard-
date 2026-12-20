@@ -1,0 +1,53 @@
+# Producción local: PostgreSQL + API + web (nginx). Los valores van en .env (ver .env.example).
+name: fianzaguard
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fianzaguard
+      POSTGRES_DB: fianzaguard
+      POSTGRES_PASSWORD: ${FG_POSTGRES_PASSWORD:?define FG_POSTGRES_PASSWORD en .env (ver .env.example)}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fianzaguard", "-d", "fianzaguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      target: api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      FG_ENV: prod
+      FG_DATABASE_URL: postgresql+psycopg://fianzaguard:${FG_POSTGRES_PASSWORD:?define FG_POSTGRES_PASSWORD en .env}@db:5432/fianzaguard
+      FG_JWT_SECRET: ${FG_JWT_SECRET:?define FG_JWT_SECRET en .env}
+      FG_SEAL_KEY: ${FG_SEAL_KEY:?define FG_SEAL_KEY en .env}
+      FG_URL_SIGNING_KEY: ${FG_URL_SIGNING_KEY:?define FG_URL_SIGNING_KEY en .env}
+      FG_PUBLIC_BASE_URL: ${FG_PUBLIC_BASE_URL:?define FG_PUBLIC_BASE_URL en .env}
+      FG_CORS_ORIGINS: ${FG_CORS_ORIGINS:?define FG_CORS_ORIGINS en .env}
+    volumes:
+      - uploads:/data/uploads
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Solo en local. De cara a internet va detrás de un proxy con HTTPS.
+      - "127.0.0.1:${FG_WEB_PORT:-8088}:80"
+
+volumes:
+  db-data:
+  uploads:
