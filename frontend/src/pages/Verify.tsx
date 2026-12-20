@@ -43,7 +43,7 @@ function Result({ id, root }: { id: string; root?: string }) {
   const { t, lang } = useI18n();
   const api = useApi();
   const result = useLoad(() => api.verify(id, root), `${id}|${root ?? ''}`);
-  const [check, setCheck] = useState<{ ok: boolean; text: string } | null>(null);
+  const [check, setCheck] = useState<{ tone: 'ok' | 'warn' | 'bad'; text: string } | null>(null);
   const [error, setError] = useState<unknown>(null);
   const v = t.verify;
   const data = result.data;
@@ -58,8 +58,15 @@ function Result({ id, root }: { id: string; root?: string }) {
     setCheck(null);
     const request =
       kind === 'photo'
-        ? api.verifyPhoto(id, file).then((r) => ({ ok: r.match, text: r.match ? v.photoOk : v.photoKo }))
-        : api.verifyPdf(id, file).then((r) => ({ ok: r.match, text: r.match ? v.pdfOk : v.pdfKo }));
+        ? api.verifyPhoto(id, file).then((r) =>
+            r.match ? ({ tone: 'ok', text: v.photoOk } as const) : ({ tone: 'bad', text: v.photoKo } as const),
+          )
+        : api.verifyPdf(id, file).then((r) => {
+            // Solo BYTES demuestra que es el documento sellado; ROOT es una mera declaración del fichero.
+            if (r.method === 'BYTES') return { tone: 'ok', text: v.pdfOk } as const;
+            if (r.method === 'ROOT') return { tone: 'warn', text: v.pdfRoot } as const;
+            return { tone: 'bad', text: v.pdfKo } as const;
+          });
     request.then(setCheck, setError);
   };
 
@@ -114,7 +121,7 @@ function Result({ id, root }: { id: string; root?: string }) {
             </label>
           </div>
           {check && (
-            <p className={`alert ${check.ok ? 'alert-ok' : 'alert-bad'}`} role="status">
+            <p className={`alert alert-${check.tone}`} role="status">
               {check.text}
             </p>
           )}

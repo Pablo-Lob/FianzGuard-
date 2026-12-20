@@ -194,7 +194,9 @@ export const es = {
     checkPdf: 'Comprobar un PDF',
     photoOk: 'La foto pertenece a esta inspección.',
     photoKo: 'La foto no coincide con ninguna de la inspección.',
-    pdfOk: 'El PDF corresponde a este sello.',
+    pdfOk: 'Documento auténtico: es exactamente el PDF sellado, byte a byte.',
+    pdfRoot:
+      'Sin confirmar: el PDF cita la raíz de este sello, pero no es el fichero sellado byte a byte. Su contenido puede haberse cambiado.',
     pdfKo: 'El PDF no corresponde a este sello.',
     tamper: 'Simular manipulación',
     tamperHint: 'Cambia un solo byte de una foto guardada en este navegador.',

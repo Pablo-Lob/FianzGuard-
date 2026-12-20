@@ -195,7 +195,9 @@ export const en: Dictionary = {
     checkPdf: 'Check a PDF',
     photoOk: 'The photo belongs to this inspection.',
     photoKo: 'The photo matches none of this inspection.',
-    pdfOk: 'The PDF matches this seal.',
+    pdfOk: 'Authentic document: it is exactly the sealed PDF, byte for byte.',
+    pdfRoot:
+      'Not confirmed: the PDF quotes this seal root, but it is not the sealed file byte for byte. Its content may have been changed.',
     pdfKo: 'The PDF does not match this seal.',
     tamper: 'Simulate tampering',
     tamperHint: 'Changes a single byte of a photo stored in this browser.',
