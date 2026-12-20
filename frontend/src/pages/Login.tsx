@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useDemoAccounts, useSession } from '../app/context.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { ErrorNote, Field } from '../ui/components.tsx';
@@ -63,6 +63,11 @@ export function Login() {
             autoComplete={isNew ? 'new-password' : 'current-password'}
           />
         </Field>
+        {isNew && (
+          <p className="hint">
+            <Link to="/privacidad">{t.legal.link}</Link>
+          </p>
+        )}
         <ErrorNote error={error} />
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {isNew ? t.auth.register : t.auth.login}

@@ -6,6 +6,7 @@ import { Comparison } from '../pages/Comparison.tsx';
 import { History } from '../pages/History.tsx';
 import { Invitation } from '../pages/Invitation.tsx';
 import { Landing } from '../pages/Landing.tsx';
+import { Legal } from '../pages/Legal.tsx';
 import { Login } from '../pages/Login.tsx';
 import { Properties } from '../pages/Properties.tsx';
 import { Property } from '../pages/Property.tsx';
@@ -117,7 +118,9 @@ function Layout() {
       <main id="contenido" tabIndex={-1}>
         <Outlet key={epoch} />
       </main>
-      <footer className="foot">{t.common.notLegal}</footer>
+      <footer className="foot">
+        {t.common.notLegal} <Link to="/privacidad">{t.legal.link}</Link>
+      </footer>
     </>
   );
 }
@@ -136,6 +139,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<Landing />} />
         <Route path="entrar" element={<Login />} />
+        <Route path="privacidad" element={<Legal />} />
         <Route path="verify/:id?" element={<Verify />} />
         <Route path="invitacion/:token" element={<Invitation />} />
         <Route path="invite/:token" element={<Invitation />} />

@@ -58,6 +58,9 @@ function ComparisonView({ data }: { data: ComparisonOut }) {
         <p className="alert alert-warn">
           {c.disclaimer} {c.wearRule}
         </p>
+        <p className="hint">
+          {t.legal.calcScope} {t.legal.deposit}
+        </p>
         {imputable.length === 0 && <p>{c.nothing}</p>}
         {imputable.map(({ item, i }) => (
           <label key={i} className="field cost">

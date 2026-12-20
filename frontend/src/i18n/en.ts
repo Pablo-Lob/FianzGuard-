@@ -1,6 +1,8 @@
+import { legalEn } from './legal.en.ts';
 import type { Dictionary } from './es.ts';
 
 export const en: Dictionary = {
+  legal: legalEn,
   common: {
     loading: 'Loading…',
     retry: 'Retry',
@@ -78,7 +80,7 @@ export const en: Dictionary = {
     youAre: 'You are',
     badDeposit: 'Enter the deposit as an amount, for example 850 or 850.50.',
     deleteAccount: 'Delete my account',
-    deleteHint: 'Deletes drafts and anonymises sealed records. Cannot be undone.',
+    deleteHint: 'Deletes drafts and removes your identifying details from sealed records; sealed notes, comments and photos are kept. Cannot be undone.',
     deleteConfirm: 'Delete permanently',
   },
   property: {

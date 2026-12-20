@@ -1,4 +1,7 @@
+import { legalEs } from './legal.es.ts';
+
 export const es = {
+  legal: legalEs,
   common: {
     loading: 'Cargando…',
     retry: 'Reintentar',
@@ -76,7 +79,7 @@ export const es = {
     youAre: 'Eres',
     badDeposit: 'Escribe la fianza como un importe, por ejemplo 850 o 850,50.',
     deleteAccount: 'Borrar mi cuenta',
-    deleteHint: 'Borra los borradores y anonimiza lo ya sellado. No se puede deshacer.',
+    deleteHint: 'Borra los borradores y quita tus datos identificativos de lo sellado; las notas, comentarios y fotos selladas se conservan. No se puede deshacer.',
     deleteConfirm: 'Borrar definitivamente',
   },
   property: {

@@ -77,6 +77,12 @@ describe('interfaz', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  it('enlaza el aviso legal desde el pie', async () => {
+    open('#/');
+    await userEvent.click(await screen.findByRole('link', { name: 'Aviso legal y privacidad' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('política de privacidad');
+  });
+
   it('pide sesión en las zonas privadas', async () => {
     open('#/viviendas');
     expect(await screen.findByRole('heading', { name: 'Entrar' })).toBeInTheDocument();
