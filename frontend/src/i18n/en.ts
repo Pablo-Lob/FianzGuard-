@@ -129,7 +129,7 @@ export const en: Dictionary = {
   },
   sign: {
     title: 'Review and sign',
-    pending: '{n} items still to review.',
+    pending: '{n} {n|item|items} still to review.',
     incidents: 'Items with issues',
     noIncidents: 'No items with issues.',
     comments: 'Comments',
@@ -189,7 +189,7 @@ export const en: Dictionary = {
     NO_SELLADA_text: 'A draft is not evidence yet.',
     qrOk: 'The root in the link matches.',
     qrKo: 'The root in the link does NOT match.',
-    counts: '{events} events · {photos} photos',
+    counts: '{events} {events|event|events} · {photos} {photos|photo|photos}',
     problems: 'Problems found',
     checkPhoto: 'Check a photo',
     checkPdf: 'Check a PDF',

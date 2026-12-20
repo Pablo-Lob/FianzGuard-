@@ -128,7 +128,7 @@ export const es = {
   },
   sign: {
     title: 'Revisión y firma',
-    pending: 'Quedan {n} elementos sin revisar.',
+    pending: '{n|Queda|Quedan} {n} {n|elemento|elementos} sin revisar.',
     incidents: 'Elementos con incidencias',
     noIncidents: 'Ningún elemento con incidencias.',
     comments: 'Comentarios',
@@ -172,7 +172,7 @@ export const es = {
     deducted: 'A descontar',
     returned: 'A devolver',
     excess: 'Supera la fianza en',
-    summary: '{worsened} empeoran · {imputable} imputables · {wear} por desgaste',
+    summary: '{worsened} {worsened|empeora|empeoran} · {imputable} {imputable|imputable|imputables} · {wear} por desgaste',
     nothing: 'No hay daños imputables.',
   },
   verify: {
@@ -188,7 +188,7 @@ export const es = {
     NO_SELLADA_text: 'Un borrador todavía no es una prueba.',
     qrOk: 'La raíz del enlace coincide.',
     qrKo: 'La raíz del enlace NO coincide.',
-    counts: '{events} eventos · {photos} fotos',
+    counts: '{events} {events|evento|eventos} · {photos} {photos|foto|fotos}',
     problems: 'Problemas detectados',
     checkPhoto: 'Comprobar una foto',
     checkPdf: 'Comprobar un PDF',

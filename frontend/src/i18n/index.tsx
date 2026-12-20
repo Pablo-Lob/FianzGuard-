@@ -25,8 +25,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
 export const useI18n = () => useContext(Context);
 
+/** `{n}` escribe el valor; `{n|uno|varios}` elige la forma según sea 1 o no. */
 export function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (all, key: string) => String(values[key] ?? all));
+  return template.replace(/\{(\w+)(?:\|([^|}]*)\|([^|}]*))?\}/g, (all, key: string, one?: string, many?: string) => {
+    const value = values[key];
+    if (value === undefined) return all;
+    return String(one === undefined || many === undefined ? value : value === 1 ? one : many);
+  });
 }
 
 export function errorText(t: Dictionary, error: unknown): string {
