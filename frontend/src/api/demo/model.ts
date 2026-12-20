@@ -15,6 +15,8 @@ export interface DProperty {
   contract_start: string;
   deposit_cents: number;
   members: { user_id: string; role: Role }[];
+  /** Quienes se dieron de baja: su papel se sigue mostrando en lo que aportaron. */
+  former?: { user_id: string; role: Role }[];
 }
 export interface DPhoto {
   id: string;
