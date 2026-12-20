@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import hashlib
+import io
+import sqlite3
+
+import pytest
+from pypdf import PdfReader
+
+from .conftest import image_bytes
+
+
+def _text(data: bytes) -> str:
+    return "\n".join(page.extract_text() for page in PdfReader(io.BytesIO(data)).pages)
+
+
+def _verify(client, inspection_id: str, **params) -> dict:
+    return client.get(f"/api/public/verify/{inspection_id}", params=params).json()
+
+
+def _check(client, inspection_id: str, kind: str, data: bytes) -> dict:
+    url = f"/api/public/verify/{inspection_id}/{kind}"
+    return client.post(url, files={"file": ("f", data, "application/octet-stream")}).json()
+
+
+def _database(settings) -> sqlite3.Connection:
+    return sqlite3.connect(settings.database_url.removeprefix("sqlite:///"), isolation_level=None)
+
+
+def test_sealed_pdf_contains_hashes_signatures_and_root(flat, client):
+    detail, seal, _ = flat.sealed_entry()
+    response = client.get(detail["report_url"])
+    assert response.headers["content-type"] == "application/pdf"
+    assert hashlib.sha256(response.content).hexdigest() == seal["pdf_sha256"]
+    text = _text(response.content)
+    photo = detail["rooms"][0]["elements"][0]["photos"][0]
+    for expected in (photo["sha256_stored"], photo["sha256_original"], seal["root_hash"], "Lucía Martín"):
+        assert expected in text
+    assert "BORRADOR" not in text
+
+
+def test_draft_pdf_is_watermarked_and_escapes_markup(flat, client):
+    inspection = flat.inspection()
+    element = inspection["rooms"][0]["elements"][0]["id"]
+    assert flat.set_element(inspection["id"], element, "DANADO", '<b>roto</b> & "más" 😀').status_code == 200
+    text = _text(client.get(flat.reload(inspection["id"])["report_url"]).content)
+    assert "BORRADOR" in text
+    assert '<b>roto</b> & "más" ?' in text
+
+
+def test_public_verification_of_intact_inspection(flat, client):
+    detail, seal, original = flat.sealed_entry()
+    result = _verify(client, detail["id"], r=seal["root_hash"])
+    assert (result["result"], result["problems"], result["qr_root_matches"]) == ("INTEGRO", [], True)
+    assert result["photos"][0]["ok"] is True
+    assert "Lucía" not in str(result) and "Calle Falsa" not in str(result)
+
+    wrong = _verify(client, detail["id"], r="0" * 64)
+    assert (wrong["result"], wrong["qr_root_matches"]) == ("MANIPULADO", False)
+    assert wrong["problems"][0]["code"] == "QR_ROOT_MISMATCH"
+
+    photo = detail["rooms"][0]["elements"][0]["photos"][0]
+    assert _check(client, detail["id"], "photo", original)["matched_on"] == "ORIGINAL"
+    stored = client.get(photo["url"]).content
+    assert _check(client, detail["id"], "photo", stored) == {
+        "match": True,
+        "photo_id": photo["id"],
+        "matched_on": "STORED",
+    }
+    assert _check(client, detail["id"], "photo", image_bytes(color=(1, 2, 3)))["match"] is False
+
+    pdf = client.get(detail["report_url"]).content
+    assert _check(client, detail["id"], "pdf", pdf) == {
+        "match": True,
+        "method": "BYTES",
+        "root_in_pdf": seal["root_hash"],
+    }
+    assert _check(client, detail["id"], "pdf", pdf + b"\n%extra")["method"] == "ROOT"
+    assert _check(client, detail["id"], "pdf", b"%PDF-1.4 otro")["match"] is False
+
+
+def test_unsealed_and_unknown(flat, client):
+    inspection = flat.inspection()
+    result = _verify(client, inspection["id"])
+    assert (result["result"], result["root_hash"], result["photos"]) == ("NO_SELLADA", None, [])
+    assert _check(client, inspection["id"], "photo", image_bytes())["match"] is False
+    assert _check(client, inspection["id"], "pdf", b"x")["match"] is False
+    assert client.get("/api/public/verify/no-existe").status_code == 404
+
+
+def test_triggers_block_writes_on_sealed_data(flat, settings):
+    detail, _, _ = flat.sealed_entry()
+    database = _database(settings)
+    for statement in (
+        "UPDATE audit_events SET payload = '{}'",
+        "DELETE FROM audit_events",
+        "UPDATE inspections SET status = 'BORRADOR'",
+        "DELETE FROM inspections",
+    ):
+        with pytest.raises(sqlite3.IntegrityError):
+            database.execute(statement)
+    database.close()
+    assert detail["status"] == "CERRADA"
+
+
+@pytest.mark.parametrize(
+    ("statement", "code"),
+    [
+        ("UPDATE elements SET note = 'cambiada' WHERE status IS NOT NULL", "STATE_DIGEST"),
+        ("UPDATE seals SET root_mac = replace(root_mac, substr(root_mac, 1, 8), '00000000')", "MAC_INVALID"),
+        ("DELETE FROM seals", "CHAIN_BROKEN"),
+    ],
+)
+def test_tampering_the_database_is_detected(flat, client, settings, statement, code):
+    detail, _, _ = flat.sealed_entry()
+    database = _database(settings)
+    database.execute(statement)
+    database.close()
+    result = _verify(client, detail["id"])
+    assert result["result"] == "MANIPULADO"
+    assert code in {p["code"] for p in result["problems"]}
+
+
+def test_tampering_an_event_even_without_triggers(flat, client, settings):
+    detail, _, _ = flat.sealed_entry()
+    database = _database(settings)
+    database.execute("DROP TRIGGER audit_events_no_update")
+    database.execute("UPDATE audit_events SET payload = 'basura' WHERE seq = 2")
+    database.close()
+    result = _verify(client, detail["id"])
+    assert {"seq": 2, "code": "EVENT_HASH"}.items() <= result["problems"][0].items()
+
+
+@pytest.mark.parametrize(("content", "code"), [(b"otra cosa", "PHOTO_HASH"), (None, "PHOTO_MISSING")])
+def test_tampering_a_photo_file_is_detected(flat, client, app, content, code):
+    detail, _, _ = flat.sealed_entry()
+    stored = next((app.state.storage.root / "photos").iterdir())
+    if content is None:
+        stored.unlink()
+    else:
+        stored.write_bytes(content)
+    result = _verify(client, detail["id"])
+    assert (result["result"], result["problems"][0]["code"], result["photos"][0]["ok"]) == ("MANIPULADO", code, False)
