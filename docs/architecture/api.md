@@ -23,6 +23,7 @@ Formato único para todos los errores (incluidos los 422 de validación):
 | 409 | `VERSION_CONFLICT` | `version` enviada no coincide (bloqueo optimista) |
 | 410 | `INVITATION_EXPIRED` | Invitación caducada |
 | 413 | `FILE_TOO_LARGE` | Más de `FG_MAX_UPLOAD_MB` |
+| 429 | `RATE_LIMITED` | Demasiados fallos de inicio de sesión, registros o consultas de verificación pública; cabecera `Retry-After` en segundos |
 | 422 | `VALIDATION_ERROR` | Pydantic |
 
 ## Endpoints
