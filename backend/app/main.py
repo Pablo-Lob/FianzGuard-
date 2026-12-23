@@ -56,11 +56,18 @@ async def _unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     return _error(500, "INTERNAL_ERROR", "Error interno.")
 
 
-async def _security_headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
-    response = await call_next(request)
-    response.headers["X-Content-Type-Options"] = "nosniff"
-    response.headers["Referrer-Policy"] = "no-referrer"
-    return response
+def _security_headers(settings: Settings):
+    async def middleware(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        if settings.env == "prod":
+            # solo en producción: el navegador la ignora por HTTP y en local fijaría HTTPS para localhost
+            response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+        return response
+
+    return middleware
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -81,6 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     lockout = settings.login_lockout_seconds
     app.state.login_email_limiter = SlidingWindowLimiter(settings.login_max_failures, lockout)
     app.state.login_ip_limiter = SlidingWindowLimiter(settings.login_ip_max_failures, lockout)
+    app.state.register_limiter = SlidingWindowLimiter(settings.register_max_per_hour, 3600)
     app.state.verify_limiter = SlidingWindowLimiter(settings.verify_max_per_minute, 60)
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_upload_bytes + MULTIPART_MARGIN)
     app.add_middleware(
@@ -89,7 +97,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
-    app.middleware("http")(_security_headers)
+    app.middleware("http")(_security_headers(settings))
     app.add_exception_handler(ApiError, _api_error)
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(HTTPException, _http_error)

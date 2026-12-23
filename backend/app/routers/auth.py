@@ -33,7 +33,13 @@ def _bad_credentials() -> ApiError:
 
 
 @router.post("/auth/register", status_code=201)
-def register(body: schemas.RegisterIn, ctx: Context) -> schemas.AuthOut:
+def register(body: schemas.RegisterIn, ctx: Context, request: Request) -> schemas.AuthOut:
+    """EMAIL_TAKEN sigue revelando qué correos existen (contrato); el límite por IP encarece el sondeo masivo."""
+    limiter, ip = request.app.state.register_limiter, client_ip(request)
+    wait = limiter.retry_after(ip)
+    if wait:
+        raise too_many_requests(wait)
+    limiter.record(ip)
     user = User(
         email=body.email,
         password_hash=hash_password(body.password),

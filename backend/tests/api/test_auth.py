@@ -146,3 +146,14 @@ def test_ip_limit_applies_across_different_emails(client):
     responses = [_fail(client, f"u{i}@test.example")[0] for i in range(31)]
     assert [r.status_code for r in responses[:30]] == [401] * 30
     assert responses[30].status_code == 429
+
+
+def test_register_is_limited_per_ip(app, client):
+    app.state.register_limiter.limit = 3
+    codes = [
+        client.post(
+            "/api/auth/register", json={"email": f"u{i}@test.example", "password": PASSWORD, "display_name": "U"}
+        ).status_code
+        for i in range(5)
+    ]
+    assert codes == [201, 201, 201, 429, 429]

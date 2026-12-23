@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     login_max_failures: int = Field(default=5, ge=1)
     login_ip_max_failures: int = Field(default=30, ge=1)
     login_lockout_seconds: int = Field(default=900, ge=1)
+    register_max_per_hour: int = Field(default=20, ge=1)
     verify_max_per_minute: int = Field(default=60, ge=1)
 
     @model_validator(mode="after")

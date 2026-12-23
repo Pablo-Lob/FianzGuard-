@@ -433,3 +433,30 @@ def test_api_image_defaults_to_prod_and_compose_drops_capabilities():
     assert "no-new-privileges:true" in by_name["api"] and "cap_drop:\n      - ALL" in by_name["api"]
     for name in ("web", "db"):
         assert "cap_drop" not in by_name[name] and "no-new-privileges" not in by_name[name]
+
+
+def test_security_headers_without_hsts_outside_prod(client):
+    response = client.get("/api/health")
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert "Strict-Transport-Security" not in response.headers
+
+
+def test_hsts_only_in_prod(tmp_path):
+    from fastapi.testclient import TestClient
+
+    from app.config import Settings
+    from app.main import create_app
+
+    strong = "x" * 40
+    prod = Settings(
+        env="prod",
+        database_url=f"sqlite:///{(tmp_path / 'p.db').as_posix()}",
+        storage_dir=tmp_path / "u",
+        jwt_secret=strong,
+        seal_key=strong + "1",
+        url_signing_key=strong + "2",
+    )
+    with TestClient(create_app(prod)) as prod_client:
+        header = prod_client.get("/api/health").headers["Strict-Transport-Security"]
+    assert "max-age=" in header
