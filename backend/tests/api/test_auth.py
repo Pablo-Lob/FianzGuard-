@@ -86,6 +86,19 @@ def test_cors_is_restricted(client):
     assert "access-control-allow-origin" not in denied.headers
 
 
+def test_cors_exposes_retry_after_so_a_browser_can_read_it(client):
+    headers = {"Origin": "http://localhost:5173"}
+    for _ in range(5):
+        client.post(
+            "/api/auth/login", json={"email": "nadie@example.com", "password": "incorrecta123"}, headers=headers
+        )
+    blocked = client.post(
+        "/api/auth/login", json={"email": "nadie@example.com", "password": "incorrecta123"}, headers=headers
+    )
+    assert blocked.status_code == 429
+    assert "retry-after" in blocked.headers["access-control-expose-headers"].lower()
+
+
 def test_prod_rejects_development_secrets():
     secret, dev = "x" * 40, "dev-only-" + "x" * 40
     for name in ("jwt_secret", "seal_key", "url_signing_key"):
