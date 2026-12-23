@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Response
+from fastapi import APIRouter, Request, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from app import schemas
 from app.clock import now_ts
 from app.db import begin_write
-from app.deps import Context, Ctx, CurrentUser
+from app.deps import Context, Ctx, CurrentUser, client_ip
 from app.errors import ApiError
 from app.models import User
+from app.ratelimit import too_many_requests
 from app.security import TOKEN_SECONDS, create_token, hash_password, verify_password
 from app.services.account import delete_account
 
@@ -50,10 +51,19 @@ def register(body: schemas.RegisterIn, ctx: Context) -> schemas.AuthOut:
 
 
 @router.post("/auth/login")
-def login(body: schemas.LoginIn, ctx: Context) -> schemas.AuthOut:
+def login(body: schemas.LoginIn, ctx: Context, request: Request) -> schemas.AuthOut:
+    """Bloqueo temporal por correo y por IP tras varios fallos, exista o no la cuenta (no revela cuál)."""
+    state = request.app.state
+    email_key, ip_key = body.email, client_ip(request)
+    wait = max(state.login_email_limiter.retry_after(email_key), state.login_ip_limiter.retry_after(ip_key))
+    if wait:
+        raise too_many_requests(wait)
     user = ctx.db.scalars(select(User).where(User.email == body.email)).first()
     if not verify_password(body.password, user.password_hash if user else None):
+        state.login_email_limiter.record(email_key)
+        state.login_ip_limiter.record(ip_key)
         raise _bad_credentials()
+    state.login_email_limiter.reset(email_key)
     return _auth_out(ctx, user)
 
 

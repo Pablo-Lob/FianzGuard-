@@ -103,3 +103,46 @@ def test_prod_requires_secrets_and_no_wildcard_cors(monkeypatch):
         Settings(env="test", cors_origins="*")
     secret = "x" * 40
     assert Settings(env="prod", jwt_secret=secret, seal_key=secret, url_signing_key=secret).env == "prod"
+
+
+def _fail(client, email: str, count: int = 1):
+    return [client.post("/api/auth/login", json={"email": email, "password": "incorrecta-123"}) for _ in range(count)]
+
+
+def test_login_locks_after_repeated_failures_and_does_not_reveal_existence(client):
+    Actor(client, "ana@test.example", "Ana")
+    for email in ("ana@test.example", "nadie@test.example"):
+        responses = _fail(client, email, 6)
+        assert [r.status_code for r in responses[:5]] == [401] * 5
+        blocked = responses[5]
+        assert blocked.status_code == 429
+        assert blocked.json()["code"] == "RATE_LIMITED"
+        assert int(blocked.headers["Retry-After"]) > 0
+
+
+def test_locked_account_rejects_even_the_right_password(client):
+    Actor(client, "ana@test.example", "Ana")
+    _fail(client, "ana@test.example", 5)
+    response = client.post("/api/auth/login", json={"email": "ana@test.example", "password": PASSWORD})
+    assert response.status_code == 429
+
+
+def test_successful_login_resets_the_failure_counter(client):
+    Actor(client, "ana@test.example", "Ana")
+    _fail(client, "ana@test.example", 4)
+    assert client.post("/api/auth/login", json={"email": "ana@test.example", "password": PASSWORD}).status_code == 200
+    assert [r.status_code for r in _fail(client, "ana@test.example", 4)] == [401] * 4
+
+
+def test_lockout_expires(app, client):
+    Actor(client, "ana@test.example", "Ana")
+    _fail(client, "ana@test.example", 5)
+    limiter = app.state.login_email_limiter
+    limiter._clock = lambda: time.monotonic() + 10_000
+    assert client.post("/api/auth/login", json={"email": "ana@test.example", "password": PASSWORD}).status_code == 200
+
+
+def test_ip_limit_applies_across_different_emails(client):
+    responses = [_fail(client, f"u{i}@test.example")[0] for i in range(31)]
+    assert [r.status_code for r in responses[:30]] == [401] * 30
+    assert responses[30].status_code == 429

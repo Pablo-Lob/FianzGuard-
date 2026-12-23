@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     public_base_url: str = "http://localhost:5173"
     max_upload_mb: int = Field(default=10, ge=1, le=50)
     shared_dir: Path = REPO_ROOT / "shared"
+    login_max_failures: int = Field(default=5, ge=1)
+    login_ip_max_failures: int = Field(default=30, ge=1)
+    login_lockout_seconds: int = Field(default=900, ge=1)
+    verify_max_per_minute: int = Field(default=60, ge=1)
 
     @model_validator(mode="after")
     def _check_secrets(self) -> Settings:

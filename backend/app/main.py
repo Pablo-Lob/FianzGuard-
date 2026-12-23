@@ -18,6 +18,7 @@ from app.config import Settings
 from app.db import init_db, make_engine, make_session_factory
 from app.errors import ApiError
 from app.middleware import BodyLimitMiddleware
+from app.ratelimit import SlidingWindowLimiter
 from app.routers import auth, files, inspections, properties, public
 from app.storage import LocalStorage
 
@@ -27,12 +28,14 @@ MULTIPART_MARGIN = 1024 * 1024
 HTTP_CODES = {404: "NOT_FOUND", 405: "METHOD_NOT_ALLOWED", 413: "FILE_TOO_LARGE"}
 
 
-def _error(status: int, code: str, message: str, fields: list[dict] | None = None) -> JSONResponse:
-    return JSONResponse({"code": code, "message": message, "fields": fields}, status_code=status)
+def _error(
+    status: int, code: str, message: str, fields: list[dict] | None = None, headers: dict[str, str] | None = None
+) -> JSONResponse:
+    return JSONResponse({"code": code, "message": message, "fields": fields}, status_code=status, headers=headers)
 
 
 async def _api_error(_request: Request, exc: ApiError) -> JSONResponse:
-    return _error(exc.status, exc.code, exc.message, exc.fields)
+    return _error(exc.status, exc.code, exc.message, exc.fields, exc.headers)
 
 
 async def _validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
@@ -75,6 +78,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="FianzaGuard", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
+    lockout = settings.login_lockout_seconds
+    app.state.login_email_limiter = SlidingWindowLimiter(settings.login_max_failures, lockout)
+    app.state.login_ip_limiter = SlidingWindowLimiter(settings.login_ip_max_failures, lockout)
+    app.state.verify_limiter = SlidingWindowLimiter(settings.verify_max_per_minute, 60)
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_upload_bytes + MULTIPART_MARGIN)
     app.add_middleware(
         CORSMiddleware,

@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.config import Settings
 from app.errors import ApiError
 from app.models import User
+from app.ratelimit import too_many_requests
 from app.security import read_token
 from app.storage import Storage
 
@@ -58,3 +59,17 @@ def read_upload(ctx: Context, file: Annotated[UploadFile, File()]) -> bytes:
 
 
 Upload = Annotated[bytes, Depends(read_upload)]
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else "desconocida"
+
+
+def limit_public_verification(request: Request) -> None:
+    """Límite por IP en la verificación pública: cada petición relee ficheros y recalcula hashes."""
+    limiter = request.app.state.verify_limiter
+    key = client_ip(request)
+    wait = limiter.retry_after(key)
+    if wait:
+        raise too_many_requests(wait)
+    limiter.record(key)
