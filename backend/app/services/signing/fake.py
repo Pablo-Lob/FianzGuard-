@@ -13,6 +13,7 @@ class FakeSigningProvider:
         self.fail_next: list[SigningError] = []
         self.calls: list[str] = []
         self.lose_next_create_response = False
+        self.signed_override: bytes | None = None
 
     def _maybe_fail(self, call: str) -> None:
         self.calls.append(call)
@@ -49,6 +50,8 @@ class FakeSigningProvider:
 
     def download_signed(self, token: str) -> bytes:
         self._maybe_fail("download")
+        if self.signed_override is not None:
+            return self.signed_override
         return self.requests[token]["pdf"] + SIGNATURE_MARK
 
     def set_state(self, token: str, state: RemoteState) -> None:

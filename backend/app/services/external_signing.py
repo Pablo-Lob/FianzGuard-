@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 
@@ -12,7 +13,9 @@ from app.deps import Ctx
 from app.domain.canonical import sha256_hex
 from app.domain.seal import signed_mac
 from app.errors import ApiError, invalid_state
-from app.models import Inspection, PropertyMember, Seal, SignatureRequest, User, new_id
+from app.models import Inspection, PropertyMember, Seal, SignatureConsent, SignatureRequest, User, new_id
+from app.ratelimit import SlidingWindowLimiter, too_many_requests
+from app.services.pdf import ROOT_MARKER
 from app.services.signing import Signer, SigningError, SigningProvider
 from app.storage import new_key
 
@@ -22,10 +25,15 @@ ROLE_ORDER = ("INQUILINO", "CASERO")
 RESENDABLE = ("ENVIANDO", "FALLIDA", "RECHAZADA", "EXPIRADA")
 FINAL_REMOTE = {"REJECTED": "RECHAZADA", "EXPIRED": "EXPIRADA"}
 MAX_ERROR_CHARS = 300
+TS_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 
 
-def reference_of(request: SignatureRequest) -> str:
-    return f"FG-{request.id}-{request.round}"
+def _age_seconds(timestamp: str) -> float:
+    return (datetime.now(UTC) - datetime.strptime(timestamp, TS_FORMAT).replace(tzinfo=UTC)).total_seconds()
+
+
+def reference_of(request_id: str, round_: int) -> str:
+    return f"FG-{request_id}-{round_}"
 
 
 def unavailable() -> ApiError:
@@ -54,43 +62,48 @@ def _sealed_pdf(ctx: Ctx, seal: Seal) -> bytes:
     return data
 
 
-def _fail(ctx: Ctx, request: SignatureRequest, error: SigningError) -> ApiError:
+def _locked(ctx: Ctx, request_id: str) -> SignatureRequest:
+    begin_write(ctx.db)
+    return ctx.db.get(SignatureRequest, request_id, with_for_update=True)
+
+
+def _fail(ctx: Ctx, request_id: str, error: SigningError) -> ApiError:
+    request = _locked(ctx, request_id)
     request.status = "FALLIDA"
     request.last_error = str(error)[:MAX_ERROR_CHARS]
     request.updated_at = now_ts()
+    reference = reference_of(request.id, request.round)
     ctx.db.commit()
-    logger.warning(
-        "Fallo del motor de firma en %s (reintentable=%s): %s", reference_of(request), error.retryable, error
-    )
+    logger.warning("Fallo del motor de firma en %s (reintentable=%s): %s", reference, error.retryable, error)
     return unavailable()
 
 
-def request_signature(
-    ctx: Ctx, provider: SigningProvider, inspection: Inspection, user: User, consent_version: str, others_informed: bool
-) -> SignatureRequest:
+def _prepare_send(
+    ctx: Ctx, inspection_id: str, user_id: str, consent_version: str
+) -> tuple[SignatureRequest, bytes, list[Signer]]:
+    """Valida y deja la solicitud en ENVIANDO (con su consentimiento) bajo bloqueo; después se suelta el ORM."""
     settings = ctx.settings
-    if consent_version != settings.swh_consent_version or others_informed is not True:
-        raise ApiError(
-            422,
-            "CONSENT_REQUIRED",
-            "Hace falta aceptar la versión vigente del consentimiento y avisar a los demás firmantes.",
-        )
     begin_write(ctx.db)
-    inspection = ctx.db.get(Inspection, inspection.id, with_for_update=True)
-    seal = ctx.db.get(Seal, inspection.id)
+    inspection = ctx.db.get(Inspection, inspection_id, with_for_update=True)
+    seal = ctx.db.get(Seal, inspection_id)
     if inspection.status != "CERRADA" or seal is None:
         raise invalid_state("Solo se puede enviar a firma un informe sellado.")
     pdf = _sealed_pdf(ctx, seal)
     signers = signers_of(ctx, inspection)
-    request = ctx.db.scalars(select(SignatureRequest).where(SignatureRequest.inspection_id == inspection.id)).first()
-    if request is not None and request.status not in RESENDABLE:
-        raise invalid_state("Este informe ya está enviado a firma.")
+    request = ctx.db.scalars(select(SignatureRequest).where(SignatureRequest.inspection_id == inspection_id)).first()
     moment = now_ts()
-    if request is None:
+    if request is not None:
+        if request.status not in RESENDABLE:
+            raise invalid_state("Este informe ya está enviado a firma.")
+        if request.status == "ENVIANDO" and _age_seconds(request.updated_at) < settings.swh_sending_stale_minutes * 60:
+            raise invalid_state("Ya hay un envío en curso para este informe. Espera unos minutos.")
+        if request.attempts >= settings.swh_max_attempts:
+            raise invalid_state("Se ha alcanzado el máximo de envíos a firma de este informe.")
+    else:
         request = SignatureRequest(
             id=new_id(),
-            inspection_id=inspection.id,
-            requested_by=user.id,
+            inspection_id=inspection_id,
+            requested_by=user_id,
             status="ENVIANDO",
             pdf_sha256_sent=sha256_hex(pdf),
             consent_version=consent_version,
@@ -103,7 +116,7 @@ def request_signature(
         ctx.db.add(request)
     if request.status in ("RECHAZADA", "EXPIRADA"):
         request.round += 1  # la solicitud anterior sigue cerrada en el motor: esta es otra
-    request.requested_by = user.id
+    request.requested_by = user_id
     request.status = "ENVIANDO"
     request.external_token = None
     request.pdf_sha256_sent = sha256_hex(pdf)
@@ -113,30 +126,79 @@ def request_signature(
     request.attempts = (request.attempts or 0) + 1
     request.last_error = None
     request.updated_at = moment
-    ctx.db.commit()  # ENVIANDO queda guardado antes de llamar fuera: si se pierde la respuesta, se reconcilia
-    try:
-        remote = provider.find(reference_of(request)) or provider.create(
-            reference_of(request), f"Informe FianzaGuard {inspection.id}", pdf, signers
+    ctx.db.flush()
+    ctx.db.add(
+        SignatureConsent(
+            signature_request_id=request.id,
+            user_id=user_id,
+            version=consent_version,
+            others_informed=True,
+            accepted_at=moment,
         )
+    )
+    ctx.db.commit()  # ENVIANDO queda guardado antes de llamar fuera: si se pierde la respuesta, se reconcilia
+    return request, pdf, signers
+
+
+def request_signature(
+    ctx: Ctx,
+    provider: SigningProvider,
+    limiter: SlidingWindowLimiter,
+    inspection_id: str,
+    user_id: str,
+    consent_version: str,
+    others_informed: bool,
+) -> SignatureRequest:
+    if consent_version != ctx.settings.swh_consent_version or others_informed is not True:
+        raise ApiError(
+            422,
+            "CONSENT_REQUIRED",
+            "Hace falta aceptar la versión vigente del consentimiento y avisar a los demás firmantes.",
+        )
+    wait = limiter.retry_after(user_id)
+    if wait:
+        raise too_many_requests(wait)
+    request, pdf, signers = _prepare_send(ctx, inspection_id, user_id, consent_version)
+    limiter.record(user_id)
+    # desde aquí solo valores simples: la sesión no se usa mientras dura la llamada de red
+    request_id, reference = request.id, reference_of(request.id, request.round)
+    title = f"Informe FianzaGuard {inspection_id}"
+    logger.info(
+        "Envío a firma externa: inspección=%s usuario=%s solicitud=%s consentimiento=v%s firmantes=%d",
+        inspection_id,
+        user_id,
+        request_id,
+        consent_version,
+        len(signers),
+    )
+    try:
+        remote = provider.find(reference) or provider.create(reference, title, pdf, signers)
     except SigningError as error:
-        raise _fail(ctx, request, error) from error
-    request.status = "PENDIENTE_FIRMA"
-    request.external_token = remote.token
-    request.updated_at = now_ts()
+        raise _fail(ctx, request_id, error) from error
+    request = _locked(ctx, request_id)
+    if request.status == "ENVIANDO" and reference_of(request.id, request.round) == reference:
+        request.status = "PENDIENTE_FIRMA"
+        request.external_token = remote.token
+        request.updated_at = now_ts()
     ctx.db.commit()
     return request
 
 
-def refresh(ctx: Ctx, provider: SigningProvider, request_id: str) -> SignatureRequest:
+def refresh(ctx: Ctx, provider: SigningProvider, request_id: str, *, force: bool = False) -> SignatureRequest:
     """Consulta al motor y, si todos han firmado, guarda el PDF firmado. Idempotente (sondeo y webhook).
 
     La consulta al motor se hace sin transacción abierta; el resultado se aplica después bajo bloqueo.
+    Sin `force` no se consulta si la última consulta tiene menos de `FG_SWH_MIN_POLL_SECONDS`.
     """
     request = ctx.db.get(SignatureRequest, request_id)
     if request is None or request.status != "PENDIENTE_FIRMA" or not request.external_token:
         return request
+    if not force and request.polled_at and _age_seconds(request.polled_at) < ctx.settings.swh_min_poll_seconds:
+        return request
     token = request.external_token
-    ctx.db.commit()  # cierra la lectura: no se mantiene ninguna transacción durante las llamadas de red
+    request = _locked(ctx, request_id)
+    request.polled_at = now_ts()
+    ctx.db.commit()  # cierra la transacción: no se mantiene ninguna durante las llamadas de red
     remote_state, signed, error = "PENDING", None, None
     try:
         remote_state = provider.get(token).state
@@ -144,17 +206,16 @@ def refresh(ctx: Ctx, provider: SigningProvider, request_id: str) -> SignatureRe
             signed = provider.download_signed(token)
     except SigningError as exc:
         error = exc
-    begin_write(ctx.db)
-    request = ctx.db.get(SignatureRequest, request_id, with_for_update=True)
+    request = _locked(ctx, request_id)
     if request.status != "PENDIENTE_FIRMA" or request.external_token != token:
-        ctx.db.commit()  # otra petición ya lo resolvió
+        ctx.db.commit()  # otra petición ya lo resolvió o se canceló
         return request
     if error is not None:
         if error.retryable:
+            logger.warning("No se pudo consultar %s: %s", reference_of(request.id, request.round), error)
             ctx.db.commit()
-            logger.warning("No se pudo consultar %s: %s", reference_of(request), error)
             raise unavailable()
-        raise _fail(ctx, request, error)
+        raise _fail(ctx, request_id, error)
     if signed is not None:
         return _store_signed(ctx, request, signed)
     if remote_state in FINAL_REMOTE:
@@ -166,6 +227,16 @@ def refresh(ctx: Ctx, provider: SigningProvider, request_id: str) -> SignatureRe
 
 def _store_signed(ctx: Ctx, request: SignatureRequest, signed: bytes) -> SignatureRequest:
     seal = ctx.db.get(Seal, request.inspection_id)
+    requester = ctx.db.get(User, request.requested_by)
+    request_id = request.id
+    if requester.anonymized_at is not None or seal.pdf_key is None:
+        # alguien se dio de baja: el PDF firmado contiene sus nombres y no se guarda
+        request.status, request.external_token, request.updated_at = "CANCELADA", None, now_ts()
+        ctx.db.commit()
+        return request
+    if (ROOT_MARKER + seal.root_hash).encode("ascii") not in signed:
+        ctx.db.rollback()
+        raise _fail(ctx, request_id, SigningError("el PDF firmado no corresponde al informe sellado", retryable=False))
     key = new_key("signed", "pdf")
     try:
         ctx.storage.put(key, signed)

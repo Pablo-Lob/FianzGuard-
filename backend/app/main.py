@@ -96,6 +96,7 @@ def create_app(settings: Settings | None = None, signing_provider: SigningProvid
     app.state.login_email_limiter = SlidingWindowLimiter(settings.login_max_failures, lockout)
     app.state.login_ip_limiter = SlidingWindowLimiter(settings.login_ip_max_failures, lockout)
     app.state.register_limiter = SlidingWindowLimiter(settings.register_max_per_hour, 3600)
+    app.state.signing_limiter = SlidingWindowLimiter(settings.swh_user_max_per_hour, 3600)
     app.state.verify_limiter = SlidingWindowLimiter(settings.verify_max_per_minute, 60)
     app.add_middleware(BodyLimitMiddleware, max_bytes=settings.max_upload_bytes + MULTIPART_MARGIN)
     app.add_middleware(

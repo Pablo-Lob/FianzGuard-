@@ -43,6 +43,10 @@ SQLITE_TRIGGERS = (
        BEGIN SELECT RAISE(ABORT, 'seals es inmutable'); END""",
     """CREATE TRIGGER IF NOT EXISTS seals_no_delete BEFORE DELETE ON seals
        BEGIN SELECT RAISE(ABORT, 'seals es inmutable'); END""",
+    """CREATE TRIGGER IF NOT EXISTS signature_consents_no_update BEFORE UPDATE ON signature_consents
+       BEGIN SELECT RAISE(ABORT, 'signature_consents es de solo inserción'); END""",
+    """CREATE TRIGGER IF NOT EXISTS signature_consents_no_delete BEFORE DELETE ON signature_consents
+       BEGIN SELECT RAISE(ABORT, 'signature_consents es de solo inserción'); END""",
 )
 
 POSTGRES_TRIGGERS = (
@@ -65,6 +69,8 @@ POSTGRES_TRIGGERS = (
        FOR EACH ROW WHEN ({" OR ".join(f"OLD.{c} IS DISTINCT FROM NEW.{c}" for c in SEAL_FROZEN_COLUMNS)})
        EXECUTE FUNCTION fg_forbid()""",
     """CREATE OR REPLACE TRIGGER seals_no_delete BEFORE DELETE ON seals
+       FOR EACH ROW EXECUTE FUNCTION fg_forbid()""",
+    """CREATE OR REPLACE TRIGGER signature_consents_no_change BEFORE UPDATE OR DELETE ON signature_consents
        FOR EACH ROW EXECUTE FUNCTION fg_forbid()""",
 )
 

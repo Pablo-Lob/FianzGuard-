@@ -191,9 +191,22 @@ class SignatureRequest(Base):
     attempts: Mapped[int] = mapped_column(default=0)
     round: Mapped[int] = mapped_column(default=1)  # solicitud nueva en el motor tras un rechazo o una caducidad
     last_error: Mapped[str | None] = mapped_column(String(300))
+    polled_at: Mapped[str | None] = mapped_column(String(24))
     signed_pdf_key: Mapped[str | None] = mapped_column(String(80))
     signed_pdf_sha256: Mapped[str | None] = mapped_column(String(64))
     signed_mac: Mapped[str | None] = mapped_column(String(64))
     signed_at: Mapped[str | None] = mapped_column(String(24))
     created_at: Mapped[str] = mapped_column(String(24))
     updated_at: Mapped[str] = mapped_column(String(24))
+
+
+class SignatureConsent(Base):
+    """Historial de consentimientos para enviar un informe a firma externa. Solo se inserta (triggers)."""
+
+    __tablename__ = "signature_consents"
+    id: Mapped[str] = _pk()
+    signature_request_id: Mapped[str] = _fk("signature_requests.id")
+    user_id: Mapped[str] = _fk("users.id")
+    version: Mapped[str] = mapped_column(String(20))
+    others_informed: Mapped[bool]
+    accepted_at: Mapped[str] = mapped_column(String(24))

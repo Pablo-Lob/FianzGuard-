@@ -9,6 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.clock import now_ts
 from app.config import Settings
 from app.domain.seal import signed_mac
 from app.main import create_app
@@ -41,6 +42,7 @@ def signing_client(tmp_path, fake):
         env="test",
         database_url=f"sqlite:///{(tmp_path / 'sig.db').as_posix()}",
         storage_dir=tmp_path / "uploads",
+        swh_min_poll_seconds=0,
         **SIGNING,
     )
     app = create_app(settings, signing_provider=fake)
@@ -453,3 +455,151 @@ def test_find_fails_closed_when_the_list_is_paginated():
     assert not caught.value.retryable
     body["contracts"].append({"token": "tok-002", "title": "Informe [FG-9-1]"})
     assert provider.find("FG-9-1").token == "tok-002"
+
+
+def _set(client, **changes):
+    for name, value in changes.items():
+        setattr(client.app.state.settings, name, value)
+
+
+def test_status_does_not_query_the_engine_more_than_once_per_interval(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    _set(signing_client, swh_min_poll_seconds=60)
+    url = f"/api/inspections/{inspection_id}/external-signature"
+    for _ in range(3):
+        assert flat.tenant.get(url).json()["status"] == "PENDIENTE_FIRMA"
+    assert fake.calls.count("get") == 1
+    fake.set_state("fake-1", "SIGNED")
+    assert webhook(signing_client, "fake-1").status_code == 204  # el aviso firmado sí consulta
+    assert flat.tenant.get(url).json()["status"] == "FIRMADA"
+
+
+def test_sending_is_limited_per_user_and_per_report(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    signing_client.app.state.signing_limiter.limit = 1
+    assert send(flat, inspection_id).status_code == 202
+    blocked = send(flat, inspection_id)
+    assert blocked.status_code == 429 and int(blocked.headers["Retry-After"]) > 0
+
+
+def test_attempts_per_report_are_capped(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    _set(signing_client, swh_max_attempts=1)
+    fake.fail_next.append(SigningError("caído", retryable=True))
+    assert send(flat, inspection_id).status_code == 502
+    again = send(flat, inspection_id)
+    assert again.status_code == 409 and "máximo" in again.json()["message"]
+
+
+def _with_request(client, **changes):
+    with client.app.state.sessions() as db:
+        row = db.query(SignatureRequest).one()
+        for name, value in changes.items():
+            setattr(row, name, value)
+        db.commit()
+
+
+def test_a_fresh_sending_state_blocks_a_second_send_until_it_goes_stale(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    fake.fail_next.append(SigningError("caído", retryable=True))
+    assert send(flat, inspection_id).status_code == 502
+    _with_request(signing_client, status="ENVIANDO", updated_at=now_ts())
+    assert send(flat, inspection_id).status_code == 409
+    _with_request(signing_client, updated_at="2020-01-01T00:00:00.000Z")
+    assert send(flat, inspection_id).status_code == 202
+
+
+def test_simultaneous_sends_create_one_request(sealed, fake):
+    from concurrent.futures import ThreadPoolExecutor
+
+    flat, inspection_id, _ = sealed
+    with ThreadPoolExecutor(2) as pool:
+        codes = sorted(r.status_code for r in pool.map(lambda _: send(flat, inspection_id), range(2)))
+    assert codes == [202, 409]
+    assert len(fake.requests) == 1
+
+
+def test_account_deletion_cancels_pending_requests(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    assert flat.landlord.delete("/api/me", json={"password": "Contrasena-Segura-1"}).status_code == 204
+    with signing_client.app.state.sessions() as db:
+        row = db.query(SignatureRequest).one()
+        assert (row.status, row.external_token) == ("CANCELADA", None)
+    fake.set_state("fake-1", "SIGNED")
+    assert webhook(signing_client, "fake-1").status_code == 204  # ya no hay solicitud que seguir
+    assert fake.calls.count("download") == 0
+    assert send(flat, inspection_id).status_code == 409
+
+
+def test_signed_pdf_is_not_stored_if_a_party_left_meanwhile(sealed, fake, signing_client):
+    from app.models import User
+
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    with signing_client.app.state.sessions() as db:
+        db.get(User, flat.tenant.user_id).anonymized_at = now_ts()
+        db.commit()
+    fake.set_state("fake-1", "SIGNED")
+    assert webhook(signing_client, "fake-1").status_code == 204
+    with signing_client.app.state.sessions() as db:
+        row = db.query(SignatureRequest).one()
+        assert (row.status, row.signed_pdf_key, row.external_token) == ("CANCELADA", None, None)
+
+
+def test_signed_pdf_must_carry_the_sealed_root(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    fake.set_state("fake-1", "SIGNED")
+    fake.signed_override = b"%PDF-1.7 otro documento"
+    state = flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature").json()
+    assert state["status"] == "FALLIDA" and state["signed_pdf_url"] is None
+    with signing_client.app.state.sessions() as db:
+        assert db.query(SignatureRequest).one().signed_pdf_key is None
+
+
+def test_consent_history_is_append_only(sealed, fake, signing_client):
+    from sqlalchemy.exc import DBAPIError
+
+    from app.models import SignatureConsent
+
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    fake.set_state("fake-1", "REJECTED")
+    flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature")
+    send(flat, inspection_id)
+    with signing_client.app.state.sessions() as db:
+        rows = db.query(SignatureConsent).all()
+        assert len(rows) == 2 and {row.version for row in rows} == {"1"}
+        rows[0].version = "9"
+        with pytest.raises(DBAPIError):
+            db.commit()
+        db.rollback()
+        db.delete(db.query(SignatureConsent).first())
+        with pytest.raises(DBAPIError):
+            db.commit()
+
+
+def test_webhook_rejects_oversized_bodies_and_logs_why(sealed, signing_client, caplog):
+    flat, inspection_id, _ = sealed
+    big = b"x" * (70 * 1024)
+    caplog.set_level("WARNING")
+    declared = signing_client.post("/api/webhooks/signing", content=big, headers={"X-Signature": "00"})
+    assert declared.status_code == 413
+    streamed = signing_client.post(
+        "/api/webhooks/signing", content=(big[i : i + 4096] for i in range(0, len(big), 4096))
+    )
+    assert streamed.status_code == 413
+    assert signing_client.post("/api/webhooks/signing", content=b"{}").status_code == 401
+    messages = " ".join(record.getMessage() for record in caplog.records)
+    assert "demasiado grande" in messages and "falta la firma" in messages and "testclient" in messages
+
+
+def test_send_log_has_ids_but_no_personal_data(sealed, fake, caplog):
+    flat, inspection_id, _ = sealed
+    caplog.set_level("INFO")
+    send(flat, inspection_id)
+    text = " ".join(record.getMessage() for record in caplog.records)
+    assert inspection_id in text and flat.tenant.user_id in text
+    assert "@" not in text and "Lucía" not in text

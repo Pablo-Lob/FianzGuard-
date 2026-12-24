@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     swh_total_timeout_seconds: float = Field(default=30, gt=0)
     swh_max_pdf_mb: int = Field(default=10, ge=1)
     swh_max_signed_pdf_mb: int = Field(default=25, ge=1)
+    swh_min_poll_seconds: int = Field(default=15, ge=0)
+    swh_sending_stale_minutes: int = Field(default=5, ge=1)
+    swh_max_attempts: int = Field(default=5, ge=1)
+    swh_user_max_per_hour: int = Field(default=10, ge=1)
     swh_consent_version: str = "1"
     swh_auth_header: str = "Authorization"
     swh_auth_scheme: str = "Bearer"

@@ -59,6 +59,11 @@ def _anonymize_sealed(ctx: Ctx, inspection: Inspection, user_id: str) -> list[st
     if external and external.signed_pdf_key:  # el PDF firmado contiene los nombres
         keys.append(external.signed_pdf_key)
         external.signed_pdf_key = None
+    if external and external.status not in ("FIRMADA", "CANCELADA"):
+        # no hay revocación en el motor: aquí se corta el seguimiento y nunca se guardará un PDF firmado
+        external.status = "CANCELADA"
+        external.external_token = None
+        external.last_error = None
     seal = db.get(Seal, inspection.id)
     if seal and seal.pdf_key:
         keys.append(seal.pdf_key)

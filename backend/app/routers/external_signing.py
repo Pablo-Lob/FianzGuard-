@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 
 from app import schemas
-from app.deps import Context, Ctx, CurrentUser
+from app.deps import Context, Ctx, CurrentUser, client_ip
 from app.errors import ApiError, not_found
 from app.models import SignatureRequest
 from app.security import check_url, sign_url
@@ -55,8 +55,11 @@ def send_to_signature(
     inspection_id: str, body: schemas.SignatureRequestIn, ctx: Context, user: CurrentUser, request: Request
 ) -> schemas.SignatureRequestOut:
     provider = _provider(request)
-    inspection, _ = inspections_service.access(ctx.db, inspection_id, user.id)
-    result = service.request_signature(ctx, provider, inspection, user, body.consent_version, body.others_informed)
+    inspections_service.access(ctx.db, inspection_id, user.id)
+    limiter = request.app.state.signing_limiter
+    result = service.request_signature(
+        ctx, provider, limiter, inspection_id, user.id, body.consent_version, body.others_informed
+    )
     return _out(ctx, result)
 
 
@@ -85,22 +88,45 @@ def _valid_signature(secret: str, body: bytes, header: str) -> bool:
     return received.isascii() and hmac.compare_digest(expected, received)
 
 
+def _reject_webhook(request: Request, reason: str, error: ApiError) -> ApiError:
+    logger.warning("Aviso del motor de firma rechazado desde %s: %s", client_ip(request), reason)
+    return error
+
+
+async def _read_limited(request: Request) -> bytes | None:
+    """Cuerpo del aviso o None si supera el tope: se corta el flujo sin leerlo entero."""
+    declared = request.headers.get("content-length", "")
+    if declared.isdigit() and int(declared) > WEBHOOK_MAX_BYTES:
+        return None
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > WEBHOOK_MAX_BYTES:
+            return None
+    return bytes(body)
+
+
 @router.post("/webhooks/signing")
 async def signing_webhook(request: Request, ctx: Context) -> Response:
     provider = _provider(request)
     settings = ctx.settings
-    body = await request.body()
+    body = await _read_limited(request)
+    if body is None:
+        raise _reject_webhook(
+            request, "cuerpo demasiado grande", ApiError(413, "FILE_TOO_LARGE", "Petición demasiado grande.")
+        )
     header = request.headers.get(settings.swh_webhook_signature_header, "")
     secret = settings.swh_webhook_secret.get_secret_value()
-    if len(body) > WEBHOOK_MAX_BYTES or not header or not _valid_signature(secret, body, header):
-        logger.warning("Aviso del motor de firma rechazado: firma ausente o no válida")
-        raise ApiError(401, "UNAUTHORIZED", "Firma no válida.")
+    if not header:
+        raise _reject_webhook(request, "falta la firma", ApiError(401, "UNAUTHORIZED", "Firma no válida."))
+    if not _valid_signature(secret, body, header):
+        raise _reject_webhook(request, "firma no válida", ApiError(401, "UNAUTHORIZED", "Firma no válida."))
     try:
         token = json.loads(body).get("token")
     except (ValueError, AttributeError):
         token = None
     if not isinstance(token, str) or not token:
-        raise ApiError(400, "BAD_REQUEST", "Petición no válida.")
+        raise _reject_webhook(request, "cuerpo sin identificador", ApiError(400, "BAD_REQUEST", "Petición no válida."))
     found = await run_in_threadpool(
         lambda: ctx.db.scalars(select(SignatureRequest).where(SignatureRequest.external_token == token)).first()
     )
@@ -108,7 +134,7 @@ async def signing_webhook(request: Request, ctx: Context) -> Response:
         logger.info("Aviso del motor de firma para una solicitud desconocida")
         return Response(status_code=204)
     # el aviso solo dispara la consulta: el estado se toma del motor, así un aviso repetido no cambia nada
-    await run_in_threadpool(service.refresh, ctx, provider, found.id)  # bloquea (BD y red): fuera del bucle
+    await run_in_threadpool(lambda: service.refresh(ctx, provider, found.id, force=True))  # bloquea: fuera del bucle
     return Response(status_code=204)
 
 
