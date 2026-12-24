@@ -189,6 +189,7 @@ class SignatureRequest(Base):
     consent_at: Mapped[str] = mapped_column(String(24))
     others_informed: Mapped[bool]
     attempts: Mapped[int] = mapped_column(default=0)
+    round: Mapped[int] = mapped_column(default=1)  # solicitud nueva en el motor tras un rechazo o una caducidad
     last_error: Mapped[str | None] = mapped_column(String(300))
     signed_pdf_key: Mapped[str | None] = mapped_column(String(80))
     signed_pdf_sha256: Mapped[str | None] = mapped_column(String(64))

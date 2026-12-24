@@ -8,13 +8,14 @@ import json
 import logging
 
 from fastapi import APIRouter, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import select
 
 from app import schemas
 from app.deps import Context, Ctx, CurrentUser
 from app.errors import ApiError, not_found
 from app.models import SignatureRequest
-from app.security import sign_url
+from app.security import check_url, sign_url
 from app.services import external_signing as service
 from app.services import inspections as inspections_service
 from app.services.signing import SigningProvider
@@ -100,19 +101,19 @@ async def signing_webhook(request: Request, ctx: Context) -> Response:
         token = None
     if not isinstance(token, str) or not token:
         raise ApiError(400, "BAD_REQUEST", "Petición no válida.")
-    found = ctx.db.scalars(select(SignatureRequest).where(SignatureRequest.external_token == token)).first()
+    found = await run_in_threadpool(
+        lambda: ctx.db.scalars(select(SignatureRequest).where(SignatureRequest.external_token == token)).first()
+    )
     if found is None:
         logger.info("Aviso del motor de firma para una solicitud desconocida")
         return Response(status_code=204)
     # el aviso solo dispara la consulta: el estado se toma del motor, así un aviso repetido no cambia nada
-    service.refresh(ctx, provider, found.id)
+    await run_in_threadpool(service.refresh, ctx, provider, found.id)  # bloquea (BD y red): fuera del bucle
     return Response(status_code=204)
 
 
 @router.get("/files/signed-reports/{inspection_id}.pdf", response_class=Response)
 def signed_report_file(inspection_id: str, ctx: Context, exp: str = "", sig: str = "") -> Response:
-    from app.security import check_url
-
     check_url(ctx.settings.url_signing_key, f"/api/files/signed-reports/{inspection_id}.pdf", exp, sig)
     found = ctx.db.scalars(select(SignatureRequest).where(SignatureRequest.inspection_id == inspection_id)).first()
     data = ctx.storage.get(found.signed_pdf_key) if found and found.signed_pdf_key else None

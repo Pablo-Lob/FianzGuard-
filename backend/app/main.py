@@ -84,6 +84,9 @@ def create_app(settings: Settings | None = None, signing_provider: SigningProvid
             app.state.signing_provider = HttpSigningProvider(settings)
         app.state.templates = json.loads((settings.shared_dir / "templates.json").read_text(encoding="utf-8"))
         yield
+        provider = getattr(app.state, "signing_provider", None)
+        if isinstance(provider, HttpSigningProvider):
+            provider.close()
         engine.dispose()
 
     app = FastAPI(title="FianzaGuard", version="0.1.0", lifespan=lifespan)

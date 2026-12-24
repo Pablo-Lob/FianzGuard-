@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from string import Formatter
 from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
@@ -73,8 +74,10 @@ class Settings(BaseSettings):
         missing = [name for name, value in required.items() if not value]
         if missing:
             raise ValueError(f"con FG_SWH_ENABLED=true faltan: {', '.join(missing)}")
-        if "{token}" not in self.swh_status_path or "{token}" not in self.swh_download_path:
-            raise ValueError("FG_SWH_STATUS_PATH y FG_SWH_DOWNLOAD_PATH deben contener {token}")
+        for path in (self.swh_status_path, self.swh_download_path):
+            names = {name for _, name, _, _ in Formatter().parse(path) if name is not None}
+            if names != {"token"}:
+                raise ValueError("FG_SWH_STATUS_PATH y FG_SWH_DOWNLOAD_PATH deben usar solo {token}")
         if self.env == "prod":
             if not self.swh_base_url.startswith("https://"):
                 raise ValueError("en prod FG_SWH_BASE_URL debe ser https")

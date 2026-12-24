@@ -30,6 +30,9 @@ class HttpSigningProvider:
             transport=transport,
         )
 
+    def close(self) -> None:
+        self._client.close()
+
     def _headers(self) -> dict[str, str]:
         key = self._settings.swh_api_key.get_secret_value()
         scheme = self._settings.swh_auth_scheme
@@ -61,7 +64,7 @@ class HttpSigningProvider:
         status = str(contract.get("status", "")).lower()
         if status in STATE_BY_STATUS:
             return STATE_BY_STATUS[status]
-        return "SIGNED" if contract.get("signed_at") else "PENDING"
+        return "PENDING"  # un estado desconocido nunca se da por firmado
 
     def create(self, reference: str, title: str, pdf: bytes, signers: list[Signer]) -> RemoteRequest:
         payload = {

@@ -55,7 +55,7 @@ def sealed(signing_client):
     element = inspection["rooms"][0]["elements"][0]
     assert flat.set_element(inspection["id"], element["id"]).status_code == 200
     assert flat.upload(inspection["id"], element["id"]).status_code == 201
-    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close")  # sin firma interna
+    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close?without_internal_signatures=true")
     assert response.status_code == 200, response.text
     return flat, inspection["id"], response.json()
 
@@ -138,6 +138,8 @@ def test_rejected_or_expired_can_be_sent_again(sealed, fake, remote, expected):
     url = f"/api/inspections/{inspection_id}/external-signature"
     assert flat.tenant.get(url).json()["status"] == expected
     assert send(flat, inspection_id).json()["attempts"] == 2
+    assert len(fake.requests) == 2  # una solicitud nueva: la antigua sigue rechazada o caducada
+    assert flat.tenant.get(url).json()["status"] == "PENDIENTE_FIRMA"
 
 
 def test_failure_is_recorded_and_retry_reconciles_without_duplicating(sealed, fake):
@@ -317,3 +319,31 @@ def test_oversized_pdf_is_rejected_before_sending(sealed, fake, signing_client):
     response = send(flat, inspection_id)
     assert response.status_code == 413
     assert fake.calls == []
+
+
+def test_closing_without_internal_signatures_needs_explicit_request(signing_client):
+    flat = Flat(signing_client)
+    inspection = flat.inspection()
+    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close")
+    assert response.status_code == 409
+
+
+def test_non_retryable_failure_while_pending_marks_request_failed(sealed, fake):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    fake.fail_next.append(SigningError("respuesta no válida", retryable=False))
+    state = flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature").json()
+    assert state["status"] == "FALLIDA" and "no válida" in state["last_error"]
+    assert send(flat, inspection_id).status_code == 202
+
+
+def test_unknown_remote_status_is_never_taken_as_signed():
+    provider, _ = _http(
+        lambda request: httpx.Response(200, json={"contract": {"status": "in_progress", "signed_at": "x"}})
+    )
+    assert provider.get("t").state == "PENDING"
+
+
+def test_config_rejects_path_templates_with_other_placeholders():
+    with pytest.raises(ValidationError, match="token"):
+        Settings(env="test", **{**SIGNING, "swh_status_path": "/estado/{id}/{token}"})

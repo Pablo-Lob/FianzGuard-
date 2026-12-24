@@ -13,7 +13,7 @@ from app.domain.canonical import sha256_hex
 from app.domain.seal import signed_mac
 from app.errors import ApiError, invalid_state
 from app.models import Inspection, PropertyMember, Seal, SignatureRequest, User, new_id
-from app.services.signing import RemoteRequest, Signer, SigningError, SigningProvider
+from app.services.signing import Signer, SigningError, SigningProvider
 from app.storage import new_key
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ MAX_ERROR_CHARS = 300
 
 
 def reference_of(request: SignatureRequest) -> str:
-    return f"FG-{request.id}"
+    return f"FG-{request.id}-{request.round}"
 
 
 def unavailable() -> ApiError:
@@ -96,10 +96,13 @@ def request_signature(
             consent_version=consent_version,
             consent_at=moment,
             others_informed=True,
+            round=1,
             created_at=moment,
             updated_at=moment,
         )
         ctx.db.add(request)
+    if request.status in ("RECHAZADA", "EXPIRADA"):
+        request.round += 1  # la solicitud anterior sigue cerrada en el motor: esta es otra
     request.requested_by = user.id
     request.status = "ENVIANDO"
     request.external_token = None
@@ -125,28 +128,40 @@ def request_signature(
 
 
 def refresh(ctx: Ctx, provider: SigningProvider, request_id: str) -> SignatureRequest:
-    """Consulta al motor y, si todos han firmado, guarda el PDF firmado. Idempotente (sondeo y webhook)."""
+    """Consulta al motor y, si todos han firmado, guarda el PDF firmado. Idempotente (sondeo y webhook).
+
+    La consulta al motor se hace sin transacción abierta; el resultado se aplica después bajo bloqueo.
+    """
+    request = ctx.db.get(SignatureRequest, request_id)
+    if request is None or request.status != "PENDIENTE_FIRMA" or not request.external_token:
+        return request
+    token = request.external_token
+    ctx.db.commit()  # cierra la lectura: no se mantiene ninguna transacción durante las llamadas de red
+    remote_state, signed, error = "PENDING", None, None
+    try:
+        remote_state = provider.get(token).state
+        if remote_state == "SIGNED":
+            signed = provider.download_signed(token)
+    except SigningError as exc:
+        error = exc
     begin_write(ctx.db)
     request = ctx.db.get(SignatureRequest, request_id, with_for_update=True)
-    if request is None or request.status != "PENDIENTE_FIRMA" or not request.external_token:
-        ctx.db.commit()
+    if request.status != "PENDIENTE_FIRMA" or request.external_token != token:
+        ctx.db.commit()  # otra petición ya lo resolvió
         return request
-    try:
-        remote: RemoteRequest = provider.get(request.external_token)
-        if remote.state == "PENDING":
+    if error is not None:
+        if error.retryable:
             ctx.db.commit()
-            return request
-        if remote.state in FINAL_REMOTE:
-            request.status = FINAL_REMOTE[remote.state]
-            request.updated_at = now_ts()
-            ctx.db.commit()
-            return request
-        signed = provider.download_signed(request.external_token)
-    except SigningError as error:
-        ctx.db.rollback()
-        logger.warning("No se pudo consultar %s: %s", reference_of(request), error)
-        raise unavailable() from error
-    return _store_signed(ctx, request, signed)
+            logger.warning("No se pudo consultar %s: %s", reference_of(request), error)
+            raise unavailable()
+        raise _fail(ctx, request, error)
+    if signed is not None:
+        return _store_signed(ctx, request, signed)
+    if remote_state in FINAL_REMOTE:
+        request.status = FINAL_REMOTE[remote_state]
+        request.updated_at = now_ts()
+    ctx.db.commit()
+    return request
 
 
 def _store_signed(ctx: Ctx, request: SignatureRequest, signed: bytes) -> SignatureRequest:

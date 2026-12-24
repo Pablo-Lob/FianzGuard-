@@ -189,4 +189,4 @@ Con `FG_SWH_ENABLED=false` estas rutas responden 404.
 | `GET /files/signed-reports/{id}.pdf` | URL firmada | PDF firmado |
 
 `SignatureRequestOut`: `status`, `consent_version`, `consent_at`, `attempts`, `last_error`, `signed_at`,
-`signed_pdf_sha256`, `signed_pdf_url`. Con la integración activa, `POST /inspections/{id}/close` admite `BORRADOR`.
+`signed_pdf_sha256`, `signed_pdf_url`. Con la integración activa, `POST /inspections/{id}/close?without_internal_signatures=true` admite `BORRADOR`; sin ese parámetro sigue exigiendo ambas firmas.

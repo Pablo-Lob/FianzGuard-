@@ -247,11 +247,13 @@ def sign(inspection_id: str, body: schemas.SignIn, ctx: Context, user: CurrentUs
 
 
 @router.post("/close")
-def close(inspection_id: str, ctx: Context, user: CurrentUser) -> schemas.SealOut:
+def close(
+    inspection_id: str, ctx: Context, user: CurrentUser, without_internal_signatures: bool = False
+) -> schemas.SealOut:
     user_id = user.id
     inspection, _ = service.lock_for_write(ctx, inspection_id, user)
-    # con el motor externo activo la firma llega después, sobre el informe sellado
-    unsigned_close = ctx.settings.swh_enabled and inspection.status == "BORRADOR"
+    # con el motor externo activo la firma llega después, sobre el informe sellado; hay que pedirlo expresamente
+    unsigned_close = ctx.settings.swh_enabled and without_internal_signatures and inspection.status == "BORRADOR"
     if inspection.status != "FIRMADA_AMBOS" and not unsigned_close:
         raise invalid_state("Para cerrar faltan firmas.")
     inspection.version += 1
