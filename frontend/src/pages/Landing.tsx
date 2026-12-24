@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useDemoAccounts, useSession } from '../app/context.tsx';
 import { useI18n } from '../i18n/index.tsx';
@@ -11,11 +11,18 @@ export function Landing() {
   const navigate = useNavigate();
   const [error, setError] = useState<unknown>(null);
   const l = t.landing;
+  const external = api.mode === 'http';
+
+  useEffect(() => {
+    if (external) window.location.replace(new URL('bienvenida/index.html', window.location.href).href);
+  }, [external]);
 
   const openDemo = () => {
     const tenant = demo.accounts.find((a) => a.role === 'INQUILINO');
     if (tenant) demo.enter(tenant.email).then(() => navigate('/viviendas'), setError);
   };
+
+  if (external) return null;
 
   return (
     <>

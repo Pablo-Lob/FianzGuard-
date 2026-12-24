@@ -65,6 +65,9 @@ y JetBrains Mono por CDN. Se sirve con cualquier servidor estático (`python -m 
   `http://localhost:8000/api` y `http://localhost:5173/`; en despliegue se fijan con `data-api` y `data-app` en `<html>`.
   El origen de la landing debe estar en `FG_CORS_ORIGINS`. La contraseña pide 10 caracteres, como el backend.
 - La landing no guarda la sesión: solo escribe `fg-token` en `sessionStorage` si la app está en su mismo origen.
+- Integración: `frontend/public/bienvenida/` es una COPIA de `landing/` con `data-api="/api"` y `data-app="../#/viviendas"`
+  (mismo origen, la sesión pasa sola). En modo real, la ruta `/` de la app redirige a `bienvenida/index.html`; en modo demo
+  se mantiene `Landing.tsx`. Si cambias `landing/`, vuelve a copiarla y conserva esos dos atributos.
 - El diálogo de contacto y «¿Has olvidado la contraseña?» siguen siendo demostración (no hay endpoint).
 - Trampas de GSAP: no uses `scroll-behavior:smooth` en CSS (rompe ScrollTrigger; el scroll de anclas va por JS) y crea
   los triggers de lo que va después del recorrido horizontal de «Cómo funciona» DESPUÉS de crear ese pin.

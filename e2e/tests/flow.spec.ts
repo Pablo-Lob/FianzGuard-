@@ -41,9 +41,9 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
 
   await test.step('portada y registro', async () => {
     await tenant.goto('/');
+    await expect(tenant).toHaveURL(/\/bienvenida\//);
     await expect(tenant.getByRole('heading', { level: 1 })).toBeVisible();
-    await shot(tenant, '01-portada');
-    await tenant.getByRole('main').getByRole('link', { name: 'Crear cuenta' }).click();
+    await tenant.goto('/#/entrar');
     await register(tenant, 'Inés', `ines-${run}@example.test`);
     await expect(tenant.getByRole('heading', { name: 'Mis viviendas' })).toBeVisible();
   });
@@ -162,7 +162,7 @@ test('de la vivienda nueva a la manipulación detectada', async ({ browser }) =>
     await tenant.getByText('Borrar mi cuenta').click();
     await tenant.getByLabel('Contraseña').fill(PASSWORD);
     await tenant.getByRole('button', { name: 'Borrar definitivamente' }).click();
-    await expect(tenant.getByRole('main').getByRole('link', { name: 'Crear cuenta' })).toBeVisible();
+    await expect(tenant).toHaveURL(/\/bienvenida\//);
     if (COMPOSE) {
       expect(psql(`SELECT count(*) FROM inspections WHERE kind = 'SALIDA' AND created_by IN (SELECT id FROM users WHERE anonymized_at IS NOT NULL)`).trim()).toBe('0');
     }
