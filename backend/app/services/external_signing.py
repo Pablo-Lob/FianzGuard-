@@ -67,8 +67,13 @@ def _locked(ctx: Ctx, request_id: str) -> SignatureRequest:
     return ctx.db.get(SignatureRequest, request_id, with_for_update=True)
 
 
-def _fail(ctx: Ctx, request_id: str, error: SigningError) -> ApiError:
+def _fail(ctx: Ctx, request_id: str, error: SigningError, *, expected: str, reference: str | None = None) -> ApiError:
+    """Marca FALLIDA solo si la solicitud sigue como cuando empezó la llamada (si no, se canceló o ya avanzó)."""
     request = _locked(ctx, request_id)
+    if request.status != expected or (reference and reference_of(request.id, request.round) != reference):
+        ctx.db.commit()
+        logger.warning("Fallo del motor de firma ignorado: la solicitud %s ya no está en %s", request_id, expected)
+        return unavailable()
     request.status = "FALLIDA"
     request.last_error = str(error)[:MAX_ERROR_CHARS]
     request.updated_at = now_ts()
@@ -174,7 +179,7 @@ def request_signature(
     try:
         remote = provider.find(reference) or provider.create(reference, title, pdf, signers)
     except SigningError as error:
-        raise _fail(ctx, request_id, error) from error
+        raise _fail(ctx, request_id, error, expected="ENVIANDO", reference=reference) from error
     request = _locked(ctx, request_id)
     if request.status == "ENVIANDO" and reference_of(request.id, request.round) == reference:
         request.status = "PENDIENTE_FIRMA"
@@ -215,7 +220,7 @@ def refresh(ctx: Ctx, provider: SigningProvider, request_id: str, *, force: bool
             logger.warning("No se pudo consultar %s: %s", reference_of(request.id, request.round), error)
             ctx.db.commit()
             raise unavailable()
-        raise _fail(ctx, request_id, error)
+        raise _fail(ctx, request_id, error, expected="PENDIENTE_FIRMA")
     if signed is not None:
         return _store_signed(ctx, request, signed)
     if remote_state in FINAL_REMOTE:
@@ -227,16 +232,23 @@ def refresh(ctx: Ctx, provider: SigningProvider, request_id: str, *, force: bool
 
 def _store_signed(ctx: Ctx, request: SignatureRequest, signed: bytes) -> SignatureRequest:
     seal = ctx.db.get(Seal, request.inspection_id)
-    requester = ctx.db.get(User, request.requested_by)
     request_id = request.id
-    if requester.anonymized_at is not None or seal.pdf_key is None:
-        # alguien se dio de baja: el PDF firmado contiene sus nombres y no se guarda
+    members = (
+        select(User.anonymized_at)
+        .join(PropertyMember, PropertyMember.user_id == User.id)
+        .join(Inspection, Inspection.property_id == PropertyMember.property_id)
+        .where(Inspection.id == request.inspection_id)
+    )
+    anyone_left = any(at is not None for at in ctx.db.scalars(members))
+    if anyone_left or seal.pdf_key is None:
+        # una parte se dio de baja: el PDF firmado contiene sus nombres y no se guarda
         request.status, request.external_token, request.updated_at = "CANCELADA", None, now_ts()
         ctx.db.commit()
         return request
     if (ROOT_MARKER + seal.root_hash).encode("ascii") not in signed:
         ctx.db.rollback()
-        raise _fail(ctx, request_id, SigningError("el PDF firmado no corresponde al informe sellado", retryable=False))
+        error = SigningError("el PDF firmado no corresponde al informe sellado", retryable=False)
+        raise _fail(ctx, request_id, error, expected="PENDIENTE_FIRMA")
     key = new_key("signed", "pdf")
     try:
         ctx.storage.put(key, signed)

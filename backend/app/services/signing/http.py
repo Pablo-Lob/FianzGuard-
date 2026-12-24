@@ -15,7 +15,7 @@ from app.services.signing.base import RemoteRequest, RemoteState, Signer, Signin
 
 PDF_MAGIC = b"%PDF-"
 MAX_JSON_BYTES = 1024 * 1024
-PAGINATION_MARKERS = ("next", "next_page", "next_cursor", "has_more", "more", "page", "pages", "cursor")
+PAGINATION_MARKERS = ("next", "next_page", "next_cursor", "has_more", "more")
 TOKEN_RE = re.compile(r"[A-Za-z0-9_.-]{6,120}")
 STATE_BY_STATUS: dict[str, RemoteState] = {
     "signed": "SIGNED",
@@ -112,7 +112,9 @@ class HttpSigningProvider:
                 continue
             if f"[{reference}]" in str(contract.get("title", "")):
                 return RemoteRequest(str(contract["token"]), self._state(contract))
-        if any(body.get(marker) for marker in PAGINATION_MARKERS):
+        page, pages = body.get("page"), body.get("pages")
+        more_pages = isinstance(page, int) and isinstance(pages, int) and page < pages
+        if more_pages or any(body.get(marker) for marker in PAGINATION_MARKERS):
             # sin ver el resto de páginas no se puede asegurar que la solicitud no exista: no se crea otra
             raise SigningError("la lista del motor de firma está paginada", retryable=False)
         return None

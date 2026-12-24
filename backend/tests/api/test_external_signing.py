@@ -603,3 +603,41 @@ def test_send_log_has_ids_but_no_personal_data(sealed, fake, caplog):
     text = " ".join(record.getMessage() for record in caplog.records)
     assert inspection_id in text and flat.tenant.user_id in text
     assert "@" not in text and "Lucía" not in text
+
+
+def test_find_does_not_treat_a_single_complete_page_as_paginated():
+    provider, _ = _http(lambda request: httpx.Response(200, json={"contracts": [], "page": 1, "pages": 1}))
+    assert provider.find("FG-9-1") is None
+    provider, _ = _http(lambda request: httpx.Response(200, json={"contracts": [], "page": 1, "pages": 3}))
+    with pytest.raises(SigningError, match="paginada"):
+        provider.find("FG-9-1")
+
+
+def test_a_failure_does_not_overwrite_a_cancelled_request(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    original_create = fake.create
+
+    def create_then_cancel(*args, **kwargs):
+        _with_request(signing_client, status="CANCELADA", external_token=None)
+        original_create(*args, **kwargs)
+        raise SigningError("agotado el tiempo", retryable=True)
+
+    fake.create = create_then_cancel
+    assert send(flat, inspection_id).status_code == 502
+    with signing_client.app.state.sessions() as db:
+        assert db.query(SignatureRequest).one().status == "CANCELADA"
+
+
+def test_signed_pdf_is_not_stored_if_the_other_party_left(sealed, fake, signing_client):
+    from app.models import User
+
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    with signing_client.app.state.sessions() as db:
+        db.get(User, flat.landlord.user_id).anonymized_at = now_ts()  # no es quien envió
+        db.commit()
+    fake.set_state("fake-1", "SIGNED")
+    assert webhook(signing_client, "fake-1").status_code == 204
+    with signing_client.app.state.sessions() as db:
+        row = db.query(SignatureRequest).one()
+        assert (row.status, row.signed_pdf_key) == ("CANCELADA", None)

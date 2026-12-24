@@ -51,6 +51,7 @@ Backend (prefijo `FG_`): `FG_DATABASE_URL` (por defecto `sqlite:///./data/fianza
 `FG_JWT_SECRET`, `FG_SEAL_KEY`, `FG_URL_SIGNING_KEY`, `FG_STORAGE_DIR` (por defecto `./data/uploads`),
 `FG_CORS_ORIGINS` (lista separada por comas), `FG_PUBLIC_BASE_URL` (para el QR), `FG_MAX_UPLOAD_MB=10`,
 `FG_ENV` (`dev` | `test` | `prod`; en `prod` los secretos son obligatorios y no hay valores por defecto).
+Firma con motor externo (opcional, apagada): `FG_SWH_ENABLED` y el resto de `FG_SWH_*`; ver `docs/adr/0012-firma-con-motor-externo.md` y `docker-compose.yml`.
 Frontend: `VITE_API_MODE` (`http` | `demo`), `VITE_API_BASE_URL` (por defecto `/api`).
 Límites del backend (opcionales): `FG_LOGIN_MAX_FAILURES` (5 por correo), `FG_LOGIN_IP_MAX_FAILURES` (30 por IP),
 `FG_LOGIN_LOCKOUT_SECONDS` (900), `FG_REGISTER_MAX_PER_HOUR` (20 por IP), `FG_VERIFY_MAX_PER_MINUTE` (60 por IP).
