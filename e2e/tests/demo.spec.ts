@@ -4,8 +4,7 @@ import { expectFits, shot, watchErrors } from './helpers.ts';
 test('modo demo a 360 px: simular una manipulación', async ({ page }) => {
   const errors: string[] = [];
   watchErrors(page, errors);
-  await page.goto('http://localhost:4174/');
-  await page.getByRole('button', { name: 'Ver demo' }).click();
+  await page.goto('http://localhost:4174/#/demo');
   await expect(page.getByRole('heading', { name: 'Mis viviendas' })).toBeVisible();
   await expectFits(page);
   await page.getByRole('link', { name: 'Piso compartido en Lavapiés' }).click();

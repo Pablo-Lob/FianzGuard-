@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HashRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
 import type { Api } from '../api/Api.ts';
 import { I18nProvider, useI18n } from '../i18n/index.tsx';
+import { DemoEntry } from '../pages/DemoEntry.tsx';
 import { Comparison } from '../pages/Comparison.tsx';
 import { History } from '../pages/History.tsx';
 import { Invitation } from '../pages/Invitation.tsx';
@@ -139,6 +140,7 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route index element={<Landing />} />
         <Route path="entrar" element={<Login />} />
+        <Route path="demo" element={<DemoEntry />} />
         <Route path="privacidad" element={<Legal />} />
         <Route path="verify/:id?" element={<Verify />} />
         <Route path="invitacion/:token" element={<Invitation />} />

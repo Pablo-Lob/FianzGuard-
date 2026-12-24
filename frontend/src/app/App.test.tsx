@@ -1,9 +1,10 @@
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import seed from '../../../shared/demo-data.json';
 import type { DemoApi } from '../api/demo/DemoApi.ts';
 import { createTestApi, TENANT } from '../test/demo.ts';
+import { welcome } from '../pages/Landing.tsx';
 import { App } from './App.tsx';
 
 const entry = seed.inspections[0]!;
@@ -26,19 +27,23 @@ const open = (hash: string) => {
 
 describe('interfaz', () => {
   it('al borrar la cuenta desde una zona privada vuelve a la portada', async () => {
+    const go = vi.spyOn(welcome, 'go').mockImplementation(() => {});
     await api.login(TENANT);
     open('#/viviendas');
     await userEvent.click(await screen.findByText('Borrar mi cuenta'));
     await userEvent.type(screen.getByLabelText('Contraseña'), TENANT.password);
     await userEvent.click(screen.getByRole('button', { name: 'Borrar definitivamente' }));
-    expect(await screen.findByRole('button', { name: 'Ver demo' })).toBeInTheDocument();
+    await waitFor(() => expect(go).toHaveBeenCalledWith(expect.stringContaining('/bienvenida/index.html?demo=1')));
   });
 
-  it('entra en la demo desde la portada', async () => {
+  it('la portada de la demo lleva a la landing nueva en modo demo', async () => {
+    const go = vi.spyOn(welcome, 'go').mockImplementation(() => {});
     open('#/');
-    const button = await screen.findByRole('button', { name: 'Ver demo' });
-    await screen.findByRole('option', { name: 'Lucía (inquilina)' });
-    await userEvent.click(button);
+    await waitFor(() => expect(go).toHaveBeenCalledWith(expect.stringContaining('/bienvenida/index.html?demo=1')));
+  });
+
+  it('entra en la demo con la cuenta de ejemplo desde la landing', async () => {
+    open('#/demo');
     expect(await screen.findByRole('link', { name: 'Piso compartido en Lavapiés' })).toBeInTheDocument();
   });
 
@@ -108,9 +113,9 @@ describe('interfaz', () => {
   });
 
   it('cambia a inglés', async () => {
-    open('#/');
+    open('#/verify');
     await userEvent.click(await screen.findByRole('button', { name: 'EN' }));
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('evidence, not memory');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Public verification');
     expect(document.documentElement.lang).toBe('en');
   });
 

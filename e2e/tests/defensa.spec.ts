@@ -20,8 +20,7 @@ test('guion de la defensa en modo demo a 360 px', async ({ page }) => {
   let pdf: Buffer;
 
   await test.step('preparación: PDF sellado de la entrada', async () => {
-    await page.goto('http://localhost:4174/');
-    await page.getByRole('button', { name: 'Ver demo' }).click();
+    await page.goto('http://localhost:4174/#/demo');
     await page.getByRole('link', { name: 'Piso compartido en Lavapiés' }).click();
     await page.getByRole('link', { name: 'Informe' }).first().click();
     const link = page.getByRole('link', { name: 'Descargar PDF sellado' });

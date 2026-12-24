@@ -715,7 +715,8 @@ window.addEventListener('load',()=>ScrollTrigger.refresh());
 
   /* Servidor: por defecto el backend local. En despliegue se fijan con data-api y data-app en <html> */
   const API=(root.dataset.api||'http://localhost:8000/api').replace(/\/$/,'');
-  const APP=root.dataset.app||'http://localhost:5173/';
+  const DEMO=new URLSearchParams(location.search).has('demo');
+  const APP=DEMO?'../#/demo':(root.dataset.app||'http://localhost:5173/');
   const TOKEN_KEY='fg-token';
   const sameOrigin=(()=>{try{return new URL(APP,location.href).origin===location.origin}catch{return false}})();
   const FIELD_NAMES={email:'correo',password:'contraseña',display_name:'nombre'};
@@ -904,6 +905,12 @@ window.addEventListener('load',()=>ScrollTrigger.refresh());
         return;
       }
       const isReg=Boolean(form.closest('#paneRegistro'));
+      if(DEMO){
+        /* Sin servidor: no se envía nada y la aplicación entra con una cuenta de ejemplo */
+        busy(form,true);
+        timer=setTimeout(()=>{if(dlg.open)success(dlg,form,{app:true,text:'Es una demostración: entrarás con una cuenta de ejemplo.'})},700);
+        return;
+      }
       const email=form.elements.email.value.trim(),password=form.elements.password.value;
       busy(form,true);
       call(isReg?'/auth/register':'/auth/login',isReg?{email,password,display_name:form.elements.name.value.trim()}:{email,password})
