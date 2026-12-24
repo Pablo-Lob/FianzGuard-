@@ -9,8 +9,8 @@
     rutas y los datos son los de siempre y nada sale de FianzaGuard.
   - **Se firma el PDF del informe ya sellado** (el que lleva impresa la raíz y el QR). La firma externa es un
     añadido posterior al cierre: no entra en la cadena de eventos y no altera `seals` (inmutable, ADR-0010).
-  - Con la integración activa, `POST /close?without_internal_signatures=true` admite cerrar desde `BORRADOR` (solo si se pide expresamente): la firma
-    llega después, sobre el informe sellado. Los estados de la inspección no cambian.
+  - El cierre no cambia: sigue exigiendo `FIRMADA_AMBOS`. La firma externa se añade después, sobre el informe
+    sellado, y los estados de la inspección no cambian.
   - Cuando todos han firmado, el PDF firmado se guarda aparte y su hash queda ligado al sello con un segundo
     HMAC, `signed_mac` (`domain/seal.py`, prefijo `fianzaguard:signed:v1`), que cubre la raíz, el hash del PDF
     sellado, el hash del PDF firmado y el identificador de la solicitud. No cambia el formato canónico ni `v` = 1.

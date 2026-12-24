@@ -55,7 +55,8 @@ def sealed(signing_client):
     element = inspection["rooms"][0]["elements"][0]
     assert flat.set_element(inspection["id"], element["id"]).status_code == 200
     assert flat.upload(inspection["id"], element["id"]).status_code == 201
-    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close?without_internal_signatures=true")
+    flat.sign_both(inspection["id"])
+    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close")
     assert response.status_code == 200, response.text
     return flat, inspection["id"], response.json()
 
@@ -321,11 +322,12 @@ def test_oversized_pdf_is_rejected_before_sending(sealed, fake, signing_client):
     assert fake.calls == []
 
 
-def test_closing_without_internal_signatures_needs_explicit_request(signing_client):
+def test_closing_always_requires_both_internal_signatures(signing_client):
     flat = Flat(signing_client)
     inspection = flat.inspection()
-    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close")
-    assert response.status_code == 409
+    closing = f"/api/inspections/{inspection['id']}/close"
+    assert flat.tenant.post(closing).status_code == 409
+    assert flat.tenant.post(closing + "?without_internal_signatures=true").status_code == 409
 
 
 def test_non_retryable_failure_while_pending_marks_request_failed(sealed, fake):
