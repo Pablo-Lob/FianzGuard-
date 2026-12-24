@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FianzaGuard | Recupera tu fianza con pruebas que nadie discute</title>
+<meta name="description" content="Inventario fotográfico de entrada y salida del piso, firmado por inquilino y propietario y sellado con SHA-256. Cualquiera puede verificarlo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+:root{
+  --primary:#BB4724;--primary-hover:#973519;--accent:#DC683B;--heading:#392218;--text:#70594D;
+  --background:#FFF9F1;--surface:#F7ECDF;--icon-background:#FAE3D3;--border:#E8DCD1;--card:#FFFDF9;--cta-background:#8F351E;
+  --r-card:24px;--r-sm:14px;--r-pill:999px;
+  --shadow:0 24px 60px -28px rgba(57,34,24,.28);
+  --field-border:#927A6C;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --nav-ease:cubic-bezier(.32,.72,0,1);
+  --pad:clamp(20px,4vw,56px);
+  --gutter:max(var(--pad),calc((100vw - var(--sb,0px) - 1320px)/2 + var(--pad)));
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Hanken Grotesk",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--background);color:var(--text);font-family:var(--body);font-size:18px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip;accent-color:var(--primary);caret-color:var(--primary)}
+::selection{background:var(--primary);color:#fff}
+[hidden]{display:none!important}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--display);color:var(--heading);font-weight:600;letter-spacing:-.03em;line-height:1.02;text-wrap:balance}
+p,li{text-wrap:pretty}
+.wrap{max-width:1320px;margin:0 auto;padding:0 var(--pad)}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ph-light,.ph-fill{line-height:1}
+
+/* Botones */
+.btn{display:inline-flex;align-items:center;gap:14px;min-height:58px;border-radius:var(--r-pill);padding:8px 8px 8px 26px;font:600 16px/1 var(--body);white-space:nowrap;transition:transform .2s var(--ease),background .25s,color .25s;cursor:pointer;border:0}
+.btn .dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;transition:transform .35s var(--ease)}
+.btn:active,.btn-line:active{transform:scale(.98)}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 14px 30px -14px rgba(187,71,36,.7)}
+.btn-primary .dot{background:rgba(255,255,255,.18)}
+.btn-ghost{background:transparent;color:var(--heading);border:1px solid var(--heading);padding:8px 26px}
+.btn-light{background:var(--background);color:var(--cta-background)}
+.btn-light .dot{background:var(--icon-background)}
+
+/* Nav: barra a todo el ancho arriba, píldora flotante al bajar */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;pointer-events:none}
+.nav-in{pointer-events:auto;margin:0 auto;width:100%;height:72px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding:0 max(var(--pad),calc((100% - 1320px)/2 + var(--pad)));background:rgb(255,249,241);border:1px solid transparent;border-bottom-color:var(--border);border-radius:0;box-shadow:0 24px 60px -28px rgba(57,34,24,0);backdrop-filter:blur(0px) saturate(100%);-webkit-backdrop-filter:blur(0px) saturate(100%);transition:width .85s var(--nav-ease),height .85s var(--nav-ease),padding .85s var(--nav-ease),transform .85s var(--nav-ease),border-radius .85s var(--nav-ease),background-color .7s var(--nav-ease),border-color .7s var(--nav-ease),box-shadow .85s var(--nav-ease),backdrop-filter .85s var(--nav-ease),-webkit-backdrop-filter .85s var(--nav-ease)}
+.nav-in.scrolled{width:min(1120px,calc(100% - 32px));height:66px;padding:0 8px 0 22px;transform:translateY(18px);border-radius:33px;background:rgba(255,253,249,.88);border-color:var(--border);box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;justify-self:start;font:700 20px/1 var(--display);color:var(--heading);letter-spacing:-.03em}
+.logo i{width:34px;height:34px;border-radius:11px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:20px}
+.nav ul{display:flex;gap:30px;list-style:none}
+.nav ul a,.nav .login{position:relative;display:inline-flex;align-items:center;min-height:44px;font:500 15px/1 var(--body);color:var(--heading);white-space:nowrap;background:none;border:0;cursor:pointer;transition:color .2s}
+.nav ul a::after,.nav .login::after{content:"";position:absolute;left:0;right:0;bottom:9px;height:1.5px;background:var(--primary);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav ul a:active,.nav .login:active{color:var(--primary)}
+.nav .acts{display:flex;align-items:center;gap:22px;justify-self:end}
+.nav .login i{display:none;font-size:26px}
+.nav .btn{padding:6px 6px 6px 20px;font-size:15px;min-height:48px}
+.nav .btn .dot{width:36px;height:36px;font-size:17px}
+
+/* El hover solo se aplica con puntero fino: en táctil se quedaría pegado tras el toque */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover .dot{transform:translate(3px,-2px) scale(1.06)}
+  .btn-primary:hover{background:var(--primary-hover)}
+  .btn-ghost:hover,.plans .btn-line:hover{background:var(--heading);color:var(--background)}
+  .btn-light:hover{background:#fff}
+  .nav ul a:hover::after,.nav .login:hover::after{transform:scaleX(1)}
+  .dlg-x:hover{background:var(--surface)}
+  .tabs button:hover,.txt-btn:hover,.pw-btn:hover,footer a:hover{color:var(--heading)}
+  .ctl :is(input,select,textarea):hover:not(:focus-visible,:disabled,[aria-invalid]),.pick label:hover span{border-color:var(--heading)}
+}
+
+/* Hero */
+.hero{min-height:100dvh;padding:112px 0 56px;display:flex;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(32px,4vw,72px);align-items:center;width:100%}
+.hero h1{font-size:clamp(40px,4.7vw,76px);margin-bottom:26px}
+.hero h1 .line{display:block;overflow:hidden;padding-bottom:.08em;white-space:nowrap}
+.hero h1 .line>span{display:inline-block}
+.hero h1 em{font-style:normal;color:var(--primary)}
+.hero p.lead{font-size:clamp(18px,1.5vw,21px);max-width:30em;margin-bottom:38px}
+.hero .ctas{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.collage{position:relative;height:min(74vh,700px);min-height:460px}
+.collage .big{position:absolute;right:0;top:0;width:78%;height:100%;border-radius:var(--r-card);overflow:hidden;box-shadow:var(--shadow)}
+.collage .small{position:absolute;left:0;bottom:7%;width:46%;aspect-ratio:4/5;border-radius:var(--r-card);overflow:hidden;box-shadow:var(--shadow);border:6px solid var(--background)}
+.collage img{width:100%;height:118%;object-fit:cover;will-change:transform}
+.collage .big img{object-position:50% 40%}
+
+/* Tarjeta de estado de la inspección */
+.insp{position:absolute;right:18px;bottom:6%;width:min(232px,52%);background:var(--card);border-radius:18px;padding:16px 18px 18px;box-shadow:0 18px 40px -16px rgba(57,34,24,.45);border:1px solid var(--border)}
+.insp small{display:block;font-size:14px;color:var(--text);line-height:1.3}
+.insp strong{display:block;font:600 30px/1.15 var(--display);color:var(--heading);letter-spacing:-.03em;margin:2px 0 12px}
+.status{display:inline-flex;align-items:center;gap:7px;border-radius:var(--r-pill);padding:7px 14px 7px 11px;font-size:15px;font-weight:600;white-space:nowrap}
+.status i{font-size:18px}
+.status.wait{background:var(--icon-background);color:var(--heading)}
+.status.signed{background:var(--primary);color:#fff}
+.status.sealed{background:var(--heading);color:var(--card)}
+
+/* Manifesto */
+.manifesto{padding:clamp(90px,13vw,190px) 0}
+.manifesto .wrap{display:grid;grid-template-columns:1.5fr .6fr;gap:clamp(32px,6vw,110px);align-items:start}
+.manifesto h2{font-size:clamp(34px,4.6vw,68px);line-height:1.08;letter-spacing:-.035em}
+.manifesto h2 .w{display:inline-block;opacity:.16;will-change:opacity}
+.manifesto .photo{border-radius:var(--r-card);overflow:hidden;aspect-ratio:3/4;position:sticky;top:120px;box-shadow:var(--shadow)}
+.manifesto .photo img{width:100%;height:100%;object-fit:cover}
+.manifesto .photo figcaption{display:none}
+
+/* Steps (horizontal pan) */
+.steps{background:var(--surface);overflow:hidden}
+.steps-pin{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:92px 0 40px}
+.steps-head{margin-bottom:38px;width:100%}
+.eyebrow{display:inline-block;font:500 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--primary-hover);background:var(--icon-background);padding:9px 14px;border-radius:var(--r-pill);margin-bottom:20px}
+.steps-head h2{font-size:clamp(36px,4.4vw,64px);max-width:15em}
+.track{display:flex;gap:28px;padding:0 var(--gutter);width:max-content;will-change:transform}
+.panel{width:min(560px,78vw);height:clamp(320px,calc(100dvh - 412px),520px);border-radius:var(--r-card);overflow:hidden;position:relative;background:var(--card);border:1px solid var(--border);display:flex;flex-direction:column;flex:none}
+.panel .pic{flex:1;min-height:0;overflow:hidden}
+.panel .pic img{width:100%;height:100%;object-fit:cover}
+.panel .txt{padding:22px 26px 26px}
+.panel h3{font-size:30px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.panel h3 i{color:var(--primary);font-size:30px}
+.panel p{font-size:16px;line-height:1.5}
+.panel.dark{background:var(--cta-background);border-color:var(--cta-background);justify-content:space-between}
+.panel.dark h3,.panel.dark p{color:#FFF9F1}
+.panel.dark h3 i{color:var(--icon-background)}
+.panel.dark .txt{padding-top:0}
+.chain{padding:30px 26px 0;font:400 13.5px/1.7 var(--mono);color:#F5C9AE;display:grid;gap:4px}
+.chain div{opacity:.3}
+.chain b{color:#fff;font-weight:500}
+.chain .link{display:block;color:#F5C9AE;font-size:12px;padding-left:6px}
+.panel.cmp{background:var(--icon-background);border-color:var(--icon-background);justify-content:space-between}
+.cmp .rows{padding:28px 26px 0;display:grid;gap:12px}
+.cmp .row{display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:12px;background:var(--card);border-radius:var(--r-sm);padding:14px 16px;font-size:15px;color:var(--heading);font-weight:500}
+.cmp .row i{color:var(--accent);font-size:18px}
+.tag{font-size:12px;font-weight:600;padding:5px 10px;border-radius:var(--r-pill);background:var(--surface);color:var(--text);white-space:nowrap}
+.tag.warn{background:var(--primary);color:#fff}
+.progress{margin:34px var(--gutter) 0;height:2px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--primary);transform:scaleX(0);transform-origin:left}
+
+/* Bento */
+.features{padding:clamp(104px,11vw,160px) 0}
+.features h2{font-size:clamp(36px,4.6vw,66px);max-width:14em;margin-bottom:56px}
+.bento{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;align-items:stretch}
+.cell{border-radius:var(--r-card);padding:34px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.cell h3{font-size:28px;margin-bottom:10px;letter-spacing:-.025em}
+.cell p{font-size:16px;line-height:1.5;max-width:30em}
+.cell .ico{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.12);color:#FFF9F1;display:grid;place-items:center;font-size:24px;margin-bottom:auto}
+.c-hash{background:var(--cta-background);color:#F7DCCB;min-height:420px}
+.c-hash h3{color:#FFF9F1}
+.c-hash .hl{font:400 13px/1.8 var(--mono);color:#F5C9AE;margin-bottom:18px;word-break:break-all}
+.c-hash .hl b{color:#fff;font-weight:500}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}
+.pair figure{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);overflow:hidden}
+.pair .f{position:relative;aspect-ratio:1;overflow:hidden}
+.pair .f img{width:100%;height:100%;object-fit:cover}
+.pair .scan{position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent);box-shadow:0 0 0 6px rgba(220,104,59,.25),0 0 28px 6px rgba(220,104,59,.45);opacity:0;z-index:2}
+.pair figcaption{padding:16px 18px 20px;display:grid;gap:8px;justify-items:start}
+.pair figcaption b{font-size:17px;color:var(--heading)}
+.pair code{font:500 13.5px/1.4 var(--mono);color:var(--heading)}
+.pair .pnote{grid-column:1/-1;font-size:14px}
+.status.bad{background:var(--icon-background);color:var(--primary-hover);box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* Tres perfiles */
+.three{display:grid;grid-template-columns:repeat(3,1fr)}
+.three>div{padding:clamp(56px,7vw,104px) max(20px,2.6vw)}
+.three .inner{max-width:420px}
+.three .c1{background:var(--icon-background);color:var(--heading)}
+.three .c1 .inner{margin-left:auto}
+.three .c2{background:var(--primary);color:#FFF9F1}
+.three .c3{background:var(--cta-background);color:#FFF9F1}
+.three h2{font-size:clamp(28px,2.7vw,42px);color:inherit;margin-bottom:30px;min-height:2.1em}
+.three ul{list-style:none;display:grid;gap:20px;font-size:18px;line-height:1.5}
+.three li{display:flex;gap:14px}
+.three svg.ck{flex:none;width:26px;height:26px;margin-top:2px}
+.three svg.ck path{stroke-dasharray:24}
+
+/* Pricing */
+.pricing{padding:clamp(104px,9vw,130px) 0;background:var(--surface)}
+.pricing .head{margin-bottom:56px}
+.pricing h2{font-size:clamp(36px,4.6vw,66px);max-width:12em}
+.plans{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:22px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--border);border-radius:var(--r-card);padding:34px;display:flex;flex-direction:column;gap:20px}
+.plan .name{font:600 22px var(--display);color:var(--heading);letter-spacing:-.02em}
+.plan .price{font:600 clamp(44px,4.4vw,64px)/1 var(--display);color:var(--heading);letter-spacing:-.04em}
+.plan .price small{font:500 15px var(--body);color:var(--text);letter-spacing:0;display:block;margin-top:8px}
+.plan ul{list-style:none;display:grid;gap:12px;font-size:16px;margin-bottom:auto}
+.plan li{display:flex;gap:10px}
+.plan li i{color:var(--primary);font-size:20px;flex:none;margin-top:3px}
+.plan.hot{background:var(--cta-background);border-color:var(--cta-background);padding:34px 38px;box-shadow:0 36px 70px -30px rgba(143,53,30,.7)}
+.plan.hot .name,.plan.hot .price{color:#FFF9F1}
+.plan.hot .price small,.plan.hot li{color:#F7DCCB}
+.plan.hot li i{color:var(--icon-background)}
+.plans .btn-line{display:inline-flex;align-items:center;justify-content:center;min-height:58px;border-radius:var(--r-pill);padding:8px 24px;font:600 16px/1 var(--body);white-space:nowrap;background:transparent;border:1px solid var(--heading);color:var(--heading);cursor:pointer;transition:background .25s,color .25s,transform .2s var(--ease)}
+.plans .btn{position:relative;justify-content:center;padding:8px 58px}
+.plans .btn .dot{position:absolute;right:8px;top:8px}
+.plan.hot :focus-visible{outline-color:var(--background)}
+.note{margin-top:26px;font-size:14px}
+
+footer{padding:40px 0 48px;font-size:15px;border-top:1px solid var(--border)}
+footer .wrap{display:grid;grid-template-columns:auto minmax(0,34em);justify-content:space-between;gap:20px 48px;align-items:start}
+footer .links{display:flex;flex-wrap:wrap;gap:0 24px;grid-column:2;align-items:center;list-style:none;color:var(--heading);font-weight:500}
+footer .links li{display:flex;align-items:center;min-height:44px}
+footer p a{color:var(--primary-hover);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;transition:color .2s}
+footer .txt-btn{font-weight:500}
+
+/* reveal initial states (JS adds .js) */
+.js [data-reveal]{opacity:0;transform:translateY(40px)}
+:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.nav ul a,.nav .login,.logo,footer p a,.txt-btn{border-radius:6px}
+[tabindex="-1"]:focus{outline:0}
+
+/* Diálogos: cuenta y contacto */
+.dlg{width:min(500px,calc(100% - 24px));max-width:none;--top:clamp(12px,5dvh,72px);max-height:calc(100dvh - var(--top) - 12px);margin:var(--top) auto auto;border:1px solid var(--border);border-radius:var(--r-card);background:var(--card);color:var(--text);font-size:16px;line-height:1.5;box-shadow:0 40px 90px -30px rgba(57,34,24,.55);overflow:auto;overscroll-behavior:contain;
+  opacity:0;transform:translateY(14px) scale(.96);transition:opacity .16s var(--ease),transform .16s var(--ease),overlay .16s allow-discrete,display .16s allow-discrete}
+.dlg[open]{opacity:1;transform:none;transition-duration:.45s}
+.dlg::backdrop{background:rgba(57,34,24,.5);opacity:0;transition:opacity .16s var(--ease),overlay .16s allow-discrete,display .16s allow-discrete}
+.dlg[open]::backdrop{opacity:1;transition-duration:.45s}
+@starting-style{.dlg[open]{opacity:0;transform:translateY(14px) scale(.96)}.dlg[open]::backdrop{opacity:0}}
+.dlg-in{padding:28px 32px 30px}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.dlg-head h2{font-size:28px;line-height:1.1;padding-top:6px;outline:0}
+.dlg-x{flex:none;width:44px;height:44px;margin:-4px -10px 0 0;border:0;border-radius:50%;background:transparent;color:var(--heading);font-size:22px;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s var(--ease)}
+.dlg-x:active{transform:scale(.94)}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border-radius:var(--r-pill);padding:4px;margin-bottom:22px}
+.tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:var(--r-pill);background:var(--card);box-shadow:0 4px 12px -4px rgba(57,34,24,.3);transition:transform .35s var(--ease)}
+.tabs[data-tab="acceso"]::before{transform:translateX(100%)}
+.tabs button{position:relative;min-height:44px;border:0;background:none;border-radius:var(--r-pill);font:600 16px/1 var(--body);color:var(--text);cursor:pointer;white-space:nowrap;transition:color .2s}
+.tabs button[aria-selected="true"]{color:var(--heading)}
+.pane{opacity:1;transform:none;transition:opacity .25s var(--ease),transform .35s var(--ease)}
+@starting-style{.pane{opacity:0;transform:translateY(8px)}}
+.pane fieldset{border:0;min-width:0}
+.fields{display:grid;gap:16px}
+.plan-pick{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:var(--r-sm);background:var(--icon-background);color:var(--heading);font-size:15px;line-height:1.35}
+.plan-pick i{font-size:20px;color:var(--primary-hover);flex:none}
+.plan-pick b{font-weight:600}
+.field label,.field legend,.lbl{display:block;font-weight:600;font-size:15px;line-height:1.3;color:var(--heading);margin-bottom:7px;padding:0}
+.ctl{position:relative}
+.dlg :is(input,select,textarea){scroll-margin:44px 0}
+.ctl input,.ctl select,.ctl textarea{width:100%;min-height:48px;padding:11px 14px;font:400 16px/1.5 var(--body);color:var(--heading);background:#fff;border:1px solid var(--field-border);border-radius:var(--r-sm);appearance:none;-webkit-appearance:none;transition:border-color .2s,box-shadow .2s}
+.ctl textarea{min-height:96px;resize:vertical;display:block}
+.ctl select{padding-right:44px;cursor:pointer}
+.ctl .caret{position:absolute;right:15px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--heading);pointer-events:none}
+.ctl input[type=password],.ctl input.pw{padding-right:104px}
+.ctl :is(input,select,textarea):focus-visible{outline:0;border-color:var(--primary);box-shadow:0 0 0 2px var(--primary)}
+.pw-btn{position:absolute;right:2px;top:2px;height:44px;padding:0 13px;border:0;background:none;border-radius:12px;font:600 14px/1 var(--body);color:var(--primary-hover);cursor:pointer}
+.pw-btn:focus-visible{outline-offset:-3px}
+.help,.err,.fine{font-size:14px;line-height:1.4}
+.help,.err{margin-top:6px}
+.help{display:flex;gap:6px}
+.help i{display:none;font-size:18px;color:var(--heading)}
+.help.ok{color:var(--heading)}.help.ok i{display:block}
+.err{display:flex;gap:6px;color:var(--primary-hover);font-weight:500}
+.err i{font-size:18px;margin-top:1px;flex:none}
+.err[hidden],.pane[hidden]{display:none}
+[aria-invalid="true"]:is(input,select,textarea){border-color:var(--primary-hover);box-shadow:inset 0 0 0 1px var(--primary-hover)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick label{position:relative;margin:0;font-weight:500;cursor:pointer}
+.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.pick span{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--r-pill);border:1px solid var(--field-border);background:#fff;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.pick input:checked+span{background:var(--heading);border-color:var(--heading);color:var(--card)}
+.pick input:focus-visible+span{outline:2px solid var(--primary);outline-offset:2px}
+.pick[aria-invalid="true"] span{border-color:var(--primary-hover)}
+.check label{display:flex;gap:12px;align-items:center;min-height:44px;margin:0;font-weight:400;color:var(--text);cursor:pointer}
+.check input{flex:none;width:22px;height:22px;accent-color:var(--primary);cursor:pointer}
+.check .err{margin-top:0}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px}
+.pane fieldset:disabled{opacity:.6}
+.pane fieldset:disabled *{cursor:default}
+.send{width:100%;justify-content:center;min-height:54px;padding:0 24px;margin-top:20px}
+.send[aria-disabled="true"]{background:var(--primary-hover);cursor:progress;box-shadow:none}
+.send i{display:none;font-size:20px;animation:spin .7s linear infinite}
+.send[aria-disabled="true"] i{display:block}
+@keyframes spin{to{transform:rotate(1turn)}}
+.fine{text-align:center;margin-top:12px}
+.txt-btn{border:0;background:none;min-height:44px;font:600 15px/1.3 var(--body);color:var(--primary-hover);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;cursor:pointer;justify-self:start;transition:color .2s}
+.txt-btn:active{color:var(--heading)}
+.fields .txt-btn{margin:-8px 0 -6px}
+.form-error{margin:0 0 12px;padding:11px 14px;border-radius:var(--r-sm);background:var(--icon-background);color:var(--primary-hover);font-size:15px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.form-error[hidden]{display:none}
+.notice{padding:11px 14px;border-radius:var(--r-sm);background:var(--surface);color:var(--heading);font-size:15px}
+.notice:empty{display:none}
+.done{text-align:left}
+.done .seal{width:60px;height:60px;border-radius:20px;background:var(--icon-background);color:var(--primary);display:grid;place-items:center;font-size:34px;margin-bottom:18px}
+.done p{font-size:17px;max-width:34em}
+.done .notice{margin-top:18px}
+.shake{animation:shake .28s var(--ease)}
+@keyframes shake{25%{transform:translateX(-6px)}65%{transform:translateX(5px)}}
+html.locked{overflow:hidden}
+html.locked body{padding-right:var(--sb-lock,0px)}
+html.locked .nav{right:var(--sb-lock,0px)}
+html.locked .nav-in{transition:none}
+
+
+@media (max-width:1023px){
+  .three{grid-template-columns:1fr}
+  .three .c1 .inner{margin-left:0}
+  .three h2{min-height:0}
+  .three .inner{max-width:none}
+  .bento{grid-template-columns:1fr}
+  .nav ul{display:none}
+  .nav-in{grid-template-columns:1fr auto}
+  .hero .wrap{grid-template-columns:1fr}
+  .collage{height:62vw;min-height:380px}
+  .manifesto .wrap{grid-template-columns:1fr}
+  .manifesto .photo{position:relative;top:0;aspect-ratio:16/10}
+  .plans{grid-template-columns:1fr}
+}
+@media (max-width:767px){
+  body{font-size:17px}
+  .hero{padding-top:100px}
+  .pair{gap:12px}.pair figcaption{padding:12px}.pair code{font-size:11.5px}.status{font-size:13px;padding:6px 11px 6px 9px}
+  .steps-pin{padding-top:104px}
+  .track{flex-direction:column;width:auto}
+  .panel{width:100%;height:auto}
+  .panel .pic{height:200px;flex:none}
+  .progress{display:none}
+  .cmp .row{display:flex;flex-wrap:wrap;gap:8px}
+  .cmp .row i{display:none}
+  .cmp .row .tag:first-of-type{margin-left:auto}
+  .chain{padding-bottom:22px}
+  .insp{bottom:auto;top:16px;right:12px;width:min(220px,64%)}
+  .nav-in{height:64px;gap:8px;padding:0 14px 0 20px}
+  .nav-in.scrolled{height:60px;border-radius:30px;padding:0 7px 0 16px;transform:translateY(12px)}
+  .nav .logo{font-size:18px;gap:8px}
+  .nav .acts{gap:4px}
+  .nav .login{width:44px;justify-content:center}
+  .nav .login i{display:block}
+  .nav .login span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .nav .login::after{display:none}
+  .nav .btn{padding:0 16px;min-height:44px}
+  .nav .btn .dot{display:none}
+  .hero .ctas{gap:10px}
+  .hero .ctas .btn{flex:1 1 auto;justify-content:space-between}
+  .hero .ctas .btn-ghost{justify-content:center;padding:8px 18px}
+  .plan,.plan.hot{padding:28px 24px}
+  .hero h1{font-size:clamp(33px,10.3vw,40px)}
+  .dlg{--top:12px}
+  .dlg-in{padding:18px 20px 22px}
+  .dlg-head h2{font-size:23px;padding-top:8px}
+  .two-col{grid-template-columns:1fr}
+  footer .wrap{grid-template-columns:1fr}
+  footer .links{grid-column:1}
+}
+/* Portátiles de poca altura: los paneles de pasos se compactan para caber enteros en el pin */
+@media (min-width:768px) and (max-height:840px){
+  .steps-head{margin-bottom:26px}
+  .panel{height:clamp(320px,calc(100dvh - 392px),520px)}
+  .progress{margin-top:26px}
+  .chain{padding-top:20px;font-size:12.5px;line-height:1.5;gap:1px}
+  .chain .link{font-size:11.5px}
+  .cmp .rows{padding-top:20px;gap:8px}
+  .cmp .row{padding:9px 14px}
+  .panel .txt{padding:16px 24px 20px}
+  .panel.dark .txt{padding-top:0}
+  .panel h3,.panel h3 i{font-size:26px}
+}
+@media (max-width:359px){.nav .login{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .js [data-reveal]{opacity:1;transform:none}
+  .manifesto h2 .w{opacity:1}
+  .nav-in,.btn,.btn .dot,.btn-line,.tabs::before,.nav ul a::after,.nav .login::after{transition:none}
+  .btn:active,.btn-line:active,.btn:hover .dot{transform:none}
+  .dlg,.dlg[open],.pane{transform:none;transition-duration:.15s}
+  .shake,.send i{animation:none}
+  @starting-style{.dlg[open],.pane{opacity:0;transform:none}}
+}
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav"><div class="nav-in" id="navIn">
+  <a href="#top" class="logo"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>FianzaGuard</a>
+  <ul>
+    <li><a href="#como">Cómo funciona</a></li>
+    <li><a href="#funciones">Funciones</a></li>
+    <li><a href="#precios">Precios</a></li>
+  </ul>
+  <div class="acts">
+    <button type="button" class="login" data-auth="acceso"><i class="ph-light ph-user-circle" aria-hidden="true"></i><span>Iniciar sesión</span></button>
+    <button type="button" class="btn btn-primary" data-auth="registro">Crear cuenta<span class="dot"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></span></button>
+  </div>
+</div></header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1 aria-label="Tu fianza, con pruebas que nadie discute.">
+        <span class="line"><span>Tu fianza,</span></span>
+        <span class="line"><span>con <em>pruebas</em></span></span>
+        <span class="line"><span>que nadie discute.</span></span>
+      </h1>
+      <p class="lead" data-hero>Documenta el piso con fotos, firmadlo entre los dos y sellad el informe. Cualquiera puede comprobarlo.</p>
+      <div class="ctas" data-hero>
+        <button type="button" class="btn btn-primary" data-auth="registro">Crear cuenta<span class="dot"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></span></button>
+        <a href="#como" class="btn btn-ghost">Cómo funciona</a>
+      </div>
+    </div>
+    <div class="collage">
+      <div class="big" id="heroBig"><img src="https://images.unsplash.com/photo-1741156386380-0236c72eb6f9?auto=format&fit=crop&w=1200&q=75" fetchpriority="high" alt="Una mano entrega unas llaves en la puerta de un piso"></div>
+      <div class="small" id="heroSmall"><img src="https://images.unsplash.com/photo-1630699144919-681cf308ae82?auto=format&fit=crop&w=700&q=75" alt="Salón vacío y luminoso con suelo de madera"></div>
+      <div class="insp" id="heroTag"><small>Inspección de ejemplo</small><strong>Entrada</strong><span class="status sealed" id="status"><i class="ph-light ph-lock-simple" aria-hidden="true"></i><span>Sellada</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="manifesto">
+  <div class="wrap">
+    <h2 id="manifesto">Las fotos sueltas no tienen fecha verificable. Los metadatos se editan en segundos. El contrato dice que el piso estaba perfecto. Sin pruebas, tu fianza se discute.</h2>
+    <figure class="photo" data-reveal><img src="https://images.unsplash.com/photo-1543525469-65b61cc2bc06?auto=format&fit=crop&w=800&q=75" alt="Dos manos sostienen un móvil y fotografían una habitación" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="steps" id="como">
+  <div class="steps-pin">
+    <div class="wrap steps-head">
+      <span class="eyebrow">Cómo funciona</span>
+      <h2>Del primer día al último, todo queda registrado.</h2>
+    </div>
+    <div class="track" id="track">
+      <article class="panel">
+        <div class="pic"><img src="https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=1000&q=75" alt="Dormitorio luminoso con cama hecha" loading="lazy"></div>
+        <div class="txt"><h3><i class="ph-light ph-camera" aria-hidden="true"></i>Documenta</h3><p>Recorre el piso habitación por habitación. Marca cada elemento como bueno, desgaste normal, dañado o ausente, y añade fotos y notas.</p></div>
+      </article>
+      <article class="panel">
+        <div class="pic"><img src="https://images.unsplash.com/photo-1603796846097-bee99e4a601f?auto=format&fit=crop&w=1000&q=75" alt="Dos personas firmando un documento sobre una mesa" loading="lazy"></div>
+        <div class="txt"><h3><i class="ph-light ph-signature" aria-hidden="true"></i>Firmad</h3><p>Invitas al propietario con un enlace de un solo uso. Revisa, comenta cualquier desacuerdo y firma junto a ti.</p></div>
+      </article>
+      <article class="panel dark">
+        <div class="chain" id="chain">
+          <div><b>foto_salon.jpg</b> a3f9 71c2 08be</div><span class="link">enlazado a</span>
+          <div><b>firma_inquilino</b> 5d20 e4a1 9b73</div><span class="link">enlazado a</span>
+          <div><b>firma_propietario</b> c81e 3f06 2ad4</div><span class="link">enlazado a</span>
+          <div><b>sellado</b> 07fb 92d8 e155</div>
+        </div>
+        <div class="txt"><h3><i class="ph-light ph-seal-check" aria-hidden="true"></i>Sellad</h3><p>Cada foto recibe su huella SHA-256 y cada acción se encadena a la anterior. Tras el sellado, cualquier cambio se rechaza. Ejemplo ilustrativo.</p></div>
+      </article>
+      <article class="panel">
+        <div class="pic"><img src="https://images.unsplash.com/photo-1600489000022-c2086d79f9d4?auto=format&fit=crop&w=1000&q=75" alt="Cocina moderna con armarios grises y encimera clara" loading="lazy"></div>
+        <div class="txt"><h3><i class="ph-light ph-qr-code" aria-hidden="true"></i>Verifica</h3><p>El informe PDF lleva un código QR. Un mediador o un juez recalcula la cadena y comprueba si una foto es la original.</p></div>
+      </article>
+      <article class="panel cmp">
+        <div class="rows">
+          <div class="row">Pared del salón <i class="ph-light ph-arrow-right" aria-hidden="true"></i><span class="tag">Bueno</span><span class="tag">Desgaste normal</span></div>
+          <div class="row">Suelo de cocina <i class="ph-light ph-arrow-right" aria-hidden="true"></i><span class="tag">Bueno</span><span class="tag warn">Dañado</span></div>
+          <div class="row">Puerta del baño <i class="ph-light ph-arrow-right" aria-hidden="true"></i><span class="tag">Bueno</span><span class="tag">Bueno</span></div>
+        </div>
+        <div class="txt"><h3><i class="ph-light ph-arrows-left-right" aria-hidden="true"></i>Compara</h3><p>La salida se crea a partir de la entrada. Ves las fotos lado a lado y separas el desgaste normal del daño real. Ejemplo ilustrativo.</p></div>
+      </article>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+</section>
+
+<section class="features" id="funciones">
+  <div class="wrap">
+    <h2 data-reveal>Pensado para que nadie pueda decir que no estaba así.</h2>
+    <div class="bento">
+      <article class="cell c-hash" data-reveal>
+        <div class="ico"><i class="ph-light ph-fingerprint" aria-hidden="true"></i></div>
+        <div class="hl"><b>SHA-256</b> 9c1e5b7a40d3f28e61a0b94cd7f35e12a8806bd4c2f791e03ab5d68f4c217e90</div>
+        <h3>Una huella por foto, una cadena por inspección</h3>
+        <p>El servidor calcula el hash al subir cada imagen y lo enlaza con el evento anterior. Si algo cambia, la verificación lo detecta.</p>
+      </article>
+      <div class="pair" id="pair" data-reveal>
+        <figure>
+          <div class="f"><img src="img/cajones.jpg" alt="Foto original del mueble de cocina" loading="lazy"></div>
+          <figcaption><b>Foto original</b><code>9a37 5e50 8793 d7c3…</code><span class="status sealed"><i class="ph-light ph-check" aria-hidden="true"></i><span>Coincide</span></span></figcaption>
+        </figure>
+        <figure>
+          <div class="f"><img src="img/cajones-retocada.jpg" alt="La misma foto con el color retocado" loading="lazy"></div>
+          <figcaption><b>Foto retocada</b><code>02d4 15f5 72b7 c411…</code><span class="status bad"><i class="ph-light ph-warning-circle" aria-hidden="true"></i><span>No coincide</span></span></figcaption>
+        </figure>
+        <p class="pnote">Fotos y huellas de ejemplo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="three" id="partes">
+  <div class="c1"><div class="inner"><h2>Si alquilas un piso</h2><ul><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#BB4724" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Demuestras lo que ya estaba dañado cuando llegaste</span></li><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#BB4724" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tienes la firma del propietario, no solo fotos sueltas en el móvil</span></li><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#BB4724" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Tus fotos se guardan sin datos de ubicación</span></li></ul></div></div>
+  <div class="c2"><div class="inner"><h2>Si eres propietario</h2><ul><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FAE3D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Acordáis el estado inicial antes de empezar</span></li><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FAE3D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Dejas constancia de tu desacuerdo antes de firmar</span></li><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FAE3D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Justificas un daño real con fotos del antes y el después</span></li></ul></div></div>
+  <div class="c3"><div class="inner"><h2>Si eres residencia o agencia</h2><ul><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FAE3D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Haces check-in y check-out con el mismo estándar en cada vivienda</span></li><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FAE3D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Usas plantillas y entradas y salidas en bloque</span></li><li><svg class="ck" viewBox="0 0 24 24" fill="none" stroke="#FAE3D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Cuentas para el equipo, próximamente</span></li></ul></div></div>
+</section>
+
+<section class="pricing" id="precios">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <span class="eyebrow">Precios</span>
+      <h2>Menos de lo que cuesta una discusión.</h2>
+    </div>
+    <div class="plans">
+      <article class="plan" data-reveal>
+        <div class="name">Gratis</div>
+        <div class="price">0 €<small>para empezar</small></div>
+        <ul><li><i class="ph-light ph-check" aria-hidden="true"></i>Una vivienda</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Inspección de entrada con hasta 30 fotos</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Informe firmado</li></ul>
+        <button type="button" class="btn-line" data-auth="registro" data-plan="gratis">Empezar</button>
+      </article>
+      <article class="plan hot" data-reveal>
+        <div class="name">Pack Fianza</div>
+        <div class="price">9,90 €<small>por contrato de alquiler</small></div>
+        <ul><li><i class="ph-light ph-check" aria-hidden="true"></i>Entrada y salida con fotos ilimitadas</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Comparación lado a lado</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Informe PDF con hashes y código QR</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Página de verificación activa 5 años</li></ul>
+        <button type="button" class="btn btn-light" data-auth="registro" data-plan="pack">Crear cuenta<span class="dot"><i class="ph-light ph-arrow-up-right" aria-hidden="true"></i></span></button>
+      </article>
+      <article class="plan" data-reveal>
+        <div class="name">Residencias y agencias</div>
+        <div class="price">29 €<small>al mes por cada 20 unidades</small></div>
+        <ul><li><i class="ph-light ph-check" aria-hidden="true"></i>Plantillas propias</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Check-in y check-out masivos</li><li><i class="ph-light ph-check" aria-hidden="true"></i>Cuentas de equipo (próximamente)</li></ul>
+        <button type="button" class="btn-line" data-contact>Hablar con nosotros</button>
+      </article>
+    </div>
+    <p class="note" data-reveal>Precios de lanzamiento orientativos, sujetos a validación con los primeros usuarios.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#top" class="logo"><i class="ph-fill ph-shield-check" aria-hidden="true"></i>FianzaGuard</a>
+    <p>Proyecto Capstone de Jiachen Ye y Pablo Lobato, Grado en Ingeniería Informática, UAX, curso 2026/27. Fotografías de Unsplash. Foto de los cajones de cocina: <a href="https://www.flickr.com/photos/blineconstruction/5187155243">Chris Lattuada</a>, con licencia <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; la versión retocada es una modificación nuestra.</p>
+    <ul class="links"><li>Privacidad</li><li>Términos</li><li><button type="button" class="txt-btn" data-contact>Contacto</button></li></ul>
+  </div>
+</footer>
+
+<dialog class="dlg" id="dlgCuenta" aria-labelledby="cuentaT">
+  <div class="dlg-in">
+    <div class="dlg-head">
+      <h2 id="cuentaT" tabindex="-1">Empieza a documentar</h2>
+      <button type="button" class="dlg-x" data-close aria-label="Cerrar"><i class="ph-light ph-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Acceso a tu cuenta" data-tab="registro">
+      <button type="button" role="tab" id="tabRegistro" aria-controls="paneRegistro" aria-selected="true" data-tab="registro">Crear cuenta</button>
+      <button type="button" role="tab" id="tabAcceso" aria-controls="paneAcceso" aria-selected="false" tabindex="-1" data-tab="acceso">Iniciar sesión</button>
+    </div>
+
+    <div class="pane" id="paneRegistro" role="tabpanel" aria-labelledby="tabRegistro">
+      <form novalidate data-busy="Creando cuenta" data-done="Cuenta creada" data-text="Ya puedes documentar tu primera inspección.">
+        <fieldset class="fields">
+          <p class="plan-pick" id="planPick" hidden><i class="ph-light ph-check-circle" aria-hidden="true"></i><span>Plan elegido: <b id="planName"></b></span></p>
+          <div class="field"><label for="rNombre">Nombre</label><div class="ctl"><input id="rNombre" name="name" type="text" autocomplete="name" required data-empty="Escribe tu nombre."></div></div>
+          <div class="field"><label for="rCorreo">Correo electrónico</label><div class="ctl"><input id="rCorreo" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required data-empty="Escribe tu correo."></div></div>
+          <div class="field"><label for="rClave">Contraseña</label><div class="ctl"><input id="rClave" class="pw" name="password" type="password" autocomplete="new-password" required data-new data-empty="Elige una contraseña." aria-describedby="rClaveH"><button type="button" class="pw-btn" aria-controls="rClave" aria-label="Mostrar contraseña">Mostrar</button></div><p class="help" id="rClaveH"><i class="ph-light ph-check" aria-hidden="true"></i>Mínimo 10 caracteres, con una letra y un número.</p></div>
+          <div class="field"><span class="lbl" id="rSoyL">Soy</span><div class="pick ctl" role="radiogroup" aria-labelledby="rSoyL" id="rSoy" data-empty="Elige una opción.">
+            <label><input type="radio" name="perfil" value="inquilino"><span>Inquilino</span></label>
+            <label><input type="radio" name="perfil" value="propietario"><span>Propietario</span></label>
+            <label><input type="radio" name="perfil" value="organizacion"><span>Residencia o agencia</span></label>
+          </div></div>
+          <div class="field check"><label for="rLegal"><input id="rLegal" name="legal" type="checkbox" required data-empty="Acepta los términos para continuar."><span>Acepto los términos y la política de privacidad.</span></label></div>
+        </fieldset>
+        <button type="submit" class="btn btn-primary send"><i class="ph-light ph-circle-notch" aria-hidden="true"></i><span>Crear cuenta</span></button>
+        <p class="fine">Tus datos viajan cifrados al servidor de FianzaGuard.</p>
+      </form>
+    </div>
+
+    <div class="pane" id="paneAcceso" role="tabpanel" aria-labelledby="tabAcceso" hidden>
+      <form novalidate data-busy="Iniciando sesión" data-done="Sesión iniciada" data-text="Desde aquí entrarías en tus inspecciones.">
+        <fieldset class="fields">
+          <div class="field"><label for="aCorreo">Correo electrónico</label><div class="ctl"><input id="aCorreo" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required data-empty="Escribe tu correo."></div></div>
+          <div class="field"><label for="aClave">Contraseña</label><div class="ctl"><input id="aClave" class="pw" name="password" type="password" autocomplete="current-password" required data-empty="Escribe tu contraseña."><button type="button" class="pw-btn" aria-controls="aClave" aria-label="Mostrar contraseña">Mostrar</button></div></div>
+          <button type="button" class="txt-btn" id="olvido">¿Has olvidado la contraseña?</button>
+          <p class="notice" id="olvidoMsg" role="status"></p>
+        </fieldset>
+        <button type="submit" class="btn btn-primary send"><i class="ph-light ph-circle-notch" aria-hidden="true"></i><span>Iniciar sesión</span></button>
+        <p class="fine">Tus datos viajan cifrados al servidor de FianzaGuard.</p>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlgContacto" aria-labelledby="contactoT">
+  <div class="dlg-in">
+    <div class="dlg-head">
+      <h2 id="contactoT" tabindex="-1">Hablar con nosotros</h2>
+      <button type="button" class="dlg-x" data-close aria-label="Cerrar"><i class="ph-light ph-x" aria-hidden="true"></i></button>
+    </div>
+    <div class="pane" id="paneContacto">
+      <form novalidate data-busy="Enviando mensaje" data-done="Mensaje enviado" data-text="Te responderíamos al correo que nos has dejado.">
+        <fieldset class="fields">
+          <div class="field"><label for="cNombre">Nombre</label><div class="ctl"><input id="cNombre" name="name" type="text" autocomplete="name" required data-empty="Escribe tu nombre."></div></div>
+          <div class="field"><label for="cCorreo">Correo electrónico</label><div class="ctl"><input id="cCorreo" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required data-empty="Escribe tu correo."></div></div>
+          <div class="two-col">
+            <div class="field"><label for="cTipo">Tipo de organización</label><div class="ctl"><select id="cTipo" name="tipo" required data-empty="Elige una opción."><option value="">Elige una opción</option><option>Residencia</option><option>Agencia</option><option>Otra organización</option><option>Particular</option></select><i class="ph-light ph-caret-down caret" aria-hidden="true"></i></div></div>
+            <div class="field"><label for="cViviendas">Número de viviendas</label><div class="ctl"><input id="cViviendas" name="viviendas" type="text" inputmode="numeric" autocomplete="off" required data-int data-empty="Indica cuántas viviendas."></div></div>
+          </div>
+          <div class="field"><label for="cMensaje">Mensaje</label><div class="ctl"><textarea id="cMensaje" name="mensaje" rows="3" required data-empty="Cuéntanos qué necesitas."></textarea></div></div>
+        </fieldset>
+        <button type="submit" class="btn btn-primary send"><i class="ph-light ph-circle-notch" aria-hidden="true"></i><span>Enviar mensaje</span></button>
+        <p class="fine">Demostración: no se envía ni guarda nada.</p>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+/* La clase js oculta los bloques por revelar: solo se añade si GSAP ha cargado */
+gsap.registerPlugin(ScrollTrigger);
+document.documentElement.classList.add('js');
+
+/* Ancho de la barra de scroll: alinea el recorrido horizontal con la rejilla de la página */
+const setSb=()=>{if(!document.documentElement.classList.contains('locked'))document.documentElement.style.setProperty('--sb',innerWidth-document.documentElement.clientWidth+'px')};
+setSb();ScrollTrigger.addEventListener('refreshInit',setSb);
+
+/* Palabras del manifiesto: se trocean para revelar el mensaje a ritmo de lectura */
+const mh=document.getElementById('manifesto');
+mh.innerHTML=mh.textContent.trim().split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');
+
+const mm=gsap.matchMedia();
+
+/* El pin va primero: ScrollTrigger mide lo que hay debajo contando el espacio que añade */
+/* Pasos: scroll vertical convertido en recorrido horizontal por el proceso */
+mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)',()=>{
+  const track=document.getElementById('track');
+  const dist=()=>Math.max(0,track.scrollWidth-document.documentElement.clientWidth);
+  const tween=gsap.to(track,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:'.steps',start:'top top',end:()=>'+='+dist(),pin:'.steps-pin',scrub:1,invalidateOnRefresh:true,onUpdate:s=>gsap.set('#bar',{scaleX:s.progress})}});
+
+  /* Cadena de hashes: cada eslabón se ilumina cuando su panel entra en pantalla */
+  const links=gsap.utils.toArray('#chain div');
+  gsap.to(links,{opacity:1,stagger:.35,duration:.6,ease:'power2.out',scrollTrigger:{trigger:'.panel.dark',containerAnimation:tween,start:'left 75%',toggleActions:'play none none reverse'}});
+  gsap.from('.cmp .row',{x:40,opacity:0,stagger:.15,duration:.8,ease:'expo.out',scrollTrigger:{trigger:'.panel.cmp',containerAnimation:tween,start:'left 80%',toggleActions:'play none none reverse'}});
+});
+
+
+mm.add('(prefers-reduced-motion: no-preference)',()=>{
+  /* Hero: la jerarquía entra en orden titular, texto, acciones, imágenes */
+  const tl=gsap.timeline({defaults:{ease:'expo.out'}});
+  tl.from('.hero h1 .line>span',{yPercent:110,duration:1.3,stagger:.12})
+    .from('[data-hero]',{y:28,opacity:0,duration:1,stagger:.12},'-=.9')
+    .from('#heroBig',{clipPath:'inset(0 0 100% 0 round 24px)',duration:1.5},'-=1.2')
+    .from('#heroSmall',{y:60,opacity:0,duration:1.2},'-=.9')
+    .from('#heroTag',{y:40,opacity:0,duration:1.1},'-=.7')
+    .from('.nav',{y:-80,opacity:0,duration:1,clearProps:'all'},'-=1.4');
+
+
+  /* Estado de la inspección: recorre borrador, firmada y sellada para enseñar el ciclo completo */
+  const states=[['wait','ph-clock','En borrador'],['signed','ph-check','Firmada por los dos'],['sealed','ph-lock-simple','Sellada']];
+  const stEl=document.getElementById('status');let k=2;
+  const paint=i=>{const[c,ic,t]=states[i];stEl.className='status '+c;stEl.innerHTML=`<i class="ph-light ${ic}" aria-hidden="true"></i><span>${t}</span>`};
+  gsap.delayedCall(3,function cycle(){
+    gsap.to(stEl,{y:-8,opacity:0,duration:.25,ease:'power2.in',onComplete:()=>{k=(k+1)%3;paint(k);gsap.fromTo(stEl,{y:10,opacity:0},{y:0,opacity:1,duration:.5,ease:'expo.out'})}});
+    gsap.delayedCall(2.8,cycle);
+  });
+
+  /* Paralaje: las dos fotos se mueven a distinta velocidad para dar profundidad */
+  gsap.to('#heroBig img',{yPercent:-12,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('#heroSmall img',{yPercent:-18,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.to('#heroSmall',{yPercent:-22,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+
+  /* Manifiesto: cada palabra se enciende al avanzar el scroll */
+  gsap.to('.manifesto h2 .w',{opacity:1,stagger:.1,ease:'none',scrollTrigger:{trigger:'.manifesto h2',start:'top 78%',end:'bottom 55%',scrub:.6}});
+  gsap.fromTo('.manifesto .photo img',{scale:1.18},{scale:1,ease:'none',scrollTrigger:{trigger:'.manifesto',start:'top bottom',end:'bottom top',scrub:true}});
+
+
+  /* Verificación: una línea recorre ambas fotos (1,5 s, como en el borrador 2) y las etiquetas aparecen al terminar. Se repite cada vez que la pareja entra en pantalla */
+  const sc=gsap.utils.toArray('.pair .f');
+  sc.forEach(f=>{const l=document.createElement('span');l.className='scan';f.appendChild(l)});
+  const pills=gsap.utils.toArray('.pair .status');
+  const scans=gsap.utils.toArray('.pair .scan');
+  const reset=()=>{gsap.set(scans,{y:-14,opacity:0});gsap.set(pills,{scale:.8,opacity:0})};
+  reset();
+  const verify=gsap.timeline({paused:true,onStart:reset})
+    .set(scans,{opacity:1},.3)
+    .fromTo(scans,{y:-14},{y:()=>sc[0].clientHeight+14,duration:1.5,ease:'power1.inOut'},.3)
+    .set(scans,{opacity:0},1.85)
+    .to(pills,{scale:1,opacity:1,duration:.5,ease:'back.out(2.4)',stagger:.12},1.7);
+  ScrollTrigger.create({trigger:'#pair',start:'top 75%',end:'bottom 10%',
+    onEnter:()=>verify.restart(),onEnterBack:()=>verify.restart(),
+    onLeave:()=>{verify.pause(0);reset()},onLeaveBack:()=>{verify.pause(0);reset()}});
+
+  /* Aparición general de bloques */
+  ScrollTrigger.batch('[data-reveal]',{start:'top 88%',once:true,onEnter:els=>gsap.to(els,{opacity:1,y:0,duration:1.1,ease:'expo.out',stagger:.12})});
+});
+
+/* Móvil o movimiento reducido: la cadena se ve completa */
+mm.add('(max-width: 767px), (prefers-reduced-motion: reduce)',()=>{gsap.set('#chain div',{opacity:1})});
+
+/* Perfiles: cada columna entra en su momento y las marcas se dibujan, para leer la lista como una promesa cumplida */
+mm.add('(prefers-reduced-motion: no-preference)',()=>{
+  document.querySelectorAll('.three>div').forEach((col,i)=>{
+    gsap.from(col.querySelector('.inner'),{y:50,opacity:0,duration:1.1,ease:'expo.out',delay:i*.1,scrollTrigger:{trigger:'.three',start:'top 75%',once:true}});
+    gsap.from(col.querySelectorAll('path'),{strokeDashoffset:24,duration:.6,ease:'expo.out',stagger:.18,delay:.5+i*.1,scrollTrigger:{trigger:'.three',start:'top 75%',once:true}});
+  });
+});
+
+/* Nav: barra completa arriba, píldora en cuanto se empieza a bajar. La transición vive en CSS */
+const navEl=document.getElementById('navIn');
+const navState=s=>{const y=s.scroll();if(y>48)navEl.classList.add('scrolled');else if(y<8)navEl.classList.remove('scrolled')};
+ScrollTrigger.create({start:0,end:'max',onUpdate:navState,onRefresh:navState});
+
+/* Anclas con desplazamiento suave por JS: scroll-behavior:smooth en CSS rompe los cálculos de ScrollTrigger */
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{
+  const t=document.querySelector(a.getAttribute('href'));
+  if(!t)return;e.preventDefault();
+  window.scrollTo({top:t.getBoundingClientRect().top+scrollY,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  t.tabIndex=-1;t.focus({preventScroll:true});
+}));
+
+window.addEventListener('load',()=>ScrollTrigger.refresh());
+</script>
+<script>
+/* Cuenta y contacto. Va en un script propio para que funcione aunque GSAP no cargue.
+   Es una demostración: los datos no salen del formulario ni se guardan. */
+(()=>{
+  const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const root=document.documentElement,cuenta=$('#dlgCuenta'),contacto=$('#dlgContacto');
+  const TITLES={registro:'Empieza a documentar',acceso:'Vuelve a tus inspecciones'};
+  const PLANS={gratis:'Gratis, 0 €',pack:'Pack Fianza, 9,90 € por contrato'};
+  let opener=null,timer=0;
+
+  /* Servidor: por defecto el backend local. En despliegue se fijan con data-api y data-app en <html> */
+  const API=(root.dataset.api||'http://localhost:8000/api').replace(/\/$/,'');
+  const APP=root.dataset.app||'http://localhost:5173/';
+  const TOKEN_KEY='fg-token';
+  const sameOrigin=(()=>{try{return new URL(APP,location.href).origin===location.origin}catch{return false}})();
+  const FIELD_NAMES={email:'correo',password:'contraseña',display_name:'nombre'};
+
+  /* Llamada real al backend. Nunca se registra en consola lo que escribe la persona */
+  const call=async(path,body)=>{
+    let res;
+    try{
+      res=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    }catch{
+      return {error:'No se ha podido conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.'};
+    }
+    let data=null;
+    try{data=await res.json()}catch{data=null}
+    if(res.ok)return {data};
+    const wait=Math.ceil(Number(res.headers.get('Retry-After'))/60);
+    const fields=Array.isArray(data?.fields)?data.fields:[];
+    const map={
+      INVALID_CREDENTIALS:'Correo o contraseña incorrectos.',
+      EMAIL_TAKEN:'Ese correo ya tiene una cuenta. Prueba a iniciar sesión.',
+      RATE_LIMITED:'Demasiados intentos. Vuelve a intentarlo'+(wait>0?' dentro de '+wait+(wait===1?' minuto':' minutos'):' en unos minutos')+'.',
+      VALIDATION_ERROR:fields.length?'Revisa el campo '+(FIELD_NAMES[fields[0].field]||'indicado')+'.':'Revisa los datos.'
+    };
+    return {error:map[data?.code]||'No hemos podido completarlo. Inténtalo de nuevo en unos minutos.',code:data?.code};
+  };
+
+  /* Bloqueo del fondo: se compensa el ancho de la barra de scroll para que nada se desplace */
+  const lock=()=>{root.style.setProperty('--sb-lock',innerWidth-root.clientWidth+'px');root.classList.add('locked')};
+  const unlock=()=>{
+    root.style.overflow='visible';root.style.setProperty('--sb-lock','0px');
+    void root.offsetWidth;
+    root.classList.remove('locked');root.style.overflow='';
+  };
+
+  /* Errores en línea */
+  const box=el=>el.closest('.field');
+  const showError=(el,msg)=>{
+    const f=box(el);let e=$('.err',f);
+    if(!e){
+      e=document.createElement('p');e.className='err';e.id=el.id+'E';
+      e.innerHTML='<i class="ph-light ph-warning-circle" aria-hidden="true"></i><span></span>';
+      f.appendChild(e);
+      el.setAttribute('aria-describedby',[el.getAttribute('aria-describedby'),e.id].filter(Boolean).join(' '));
+    }
+    e.hidden=!msg;$('span',e).textContent=msg;
+    if(msg)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid');
+  };
+  const strong=v=>v.length>=10&&/\p{L}/u.test(v)&&/\d/.test(v);
+  const check=el=>{
+    if(el.matches('.pick'))return $('input:checked',el)?'':el.dataset.empty;
+    if(el.type==='checkbox')return el.checked?'':el.dataset.empty;
+    const v=el.type==='password'||el.matches('.pw')?el.value:el.value.trim();
+    if(!v)return el.dataset.empty;
+    if(el.type==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v))return 'Revisa el correo. Debe ser como nombre@correo.es.';
+    if('new' in el.dataset&&!strong(v))return 'Usa al menos 10 caracteres, con una letra y un número.';
+    if('int' in el.dataset&&!/^[1-9]\d{0,5}$/.test(v))return 'Escribe un número a partir de 1.';
+    return '';
+  };
+  const items=form=>$$('[data-empty]',form);
+  const shake=el=>{const t=el.closest('.ctl')||box(el);t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');t.addEventListener('animationend',()=>t.classList.remove('shake'),{once:true})};
+
+  const resetForm=form=>{
+    form.reset();
+    items(form).forEach(el=>showError(el,''));
+    $$('.pw-btn',form).forEach(b=>setPw(b,false));
+    $$('.help',form).forEach(h=>h.classList.remove('ok'));
+    busy(form,false);
+  };
+  const formError=(form,msg)=>{
+    let n=$('.form-error',form);
+    if(!n){n=document.createElement('p');n.className='form-error';n.setAttribute('role','alert');$('.send',form).before(n)}
+    n.textContent=msg;n.hidden=!msg;
+  };
+  const busy=(form,on)=>{
+    const b=$('.send',form),s=$('span',b);
+    b.dataset.label??=s.textContent;
+    s.textContent=on?form.dataset.busy+'…':b.dataset.label;
+    b.setAttribute('aria-disabled',on);form.setAttribute('aria-busy',on);
+    $('fieldset',form).disabled=on;
+  };
+  const setPw=(b,show)=>{
+    const i=document.getElementById(b.getAttribute('aria-controls'));
+    i.type=show?'text':'password';b.textContent=show?'Ocultar':'Mostrar';
+    b.setAttribute('aria-label',show?'Ocultar contraseña':'Mostrar contraseña');
+  };
+
+  /* Estado de éxito: sustituye al formulario y recibe el foco */
+  const success=(dlg,form,opt={})=>{
+    const title=$('h2',dlg),done=document.createElement('div');
+    done.className='pane done';
+    done.innerHTML='<div class="seal"><i class="ph-fill ph-seal-check" aria-hidden="true"></i></div><p></p><p class="notice" hidden></p>';
+    $('p',done).textContent=opt.text||form.dataset.text;
+    if(opt.demo){const n=$('.notice',done);n.hidden=false;n.textContent='Esto es una demostración: no se ha enviado ni guardado ningún dato.'}
+    const close=document.createElement('button');close.type='button';close.className='btn btn-primary send';close.dataset.close='';
+    close.innerHTML='<span>Volver a la página</span>';
+    if(opt.app){
+      const go=document.createElement('a');go.className='btn btn-primary send';go.href=APP;
+      go.innerHTML='<span>Abrir la aplicación</span>';
+      done.append(go);close.className='btn btn-line send';
+    }
+    done.append(close);
+    title.textContent=form.dataset.done;
+    resetForm(form);
+    $$('.tabs,.pane',dlg).forEach(e=>e.hidden=true);
+    $('.dlg-in',dlg).appendChild(done);
+    dlg.scrollTop=0;title.focus();
+  };
+
+  const setTab=(name,focus)=>{
+    $('.tabs',cuenta).dataset.tab=name;
+    $$('[role=tab]',cuenta).forEach(t=>{const on=t.dataset.tab===name;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;if(on&&focus)t.focus()});
+    $('#paneRegistro').hidden=name!=='registro';$('#paneAcceso').hidden=name!=='acceso';
+    $('#cuentaT').textContent=TITLES[name];
+  };
+  const restore=dlg=>{
+    $('.done',dlg)?.remove();$$('.tabs,.pane',dlg).forEach(p=>p.hidden=false);
+    if(dlg===cuenta)setTab('registro');else $('h2',dlg).textContent='Hablar con nosotros';
+  };
+  const open=(dlg,from)=>{opener=from;lock();dlg.showModal();dlg.scrollTop=0};
+
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('[data-auth]'),c=e.target.closest('[data-contact]'),x=e.target.closest('[data-close]');
+    if(a){
+      restore(cuenta);
+      const plan=PLANS[a.dataset.plan];
+      $('#planPick').hidden=!plan;$('#planName').textContent=plan||'';
+      setTab(a.dataset.auth);open(cuenta,a);
+      (a.dataset.auth==='registro'?$('#rNombre'):$('#aCorreo')).focus();
+    }
+    if(c){restore(contacto);open(contacto,c);$('#cNombre').focus()}
+    if(x)x.closest('dialog').close();
+  });
+
+  [cuenta,contacto].forEach(dlg=>{
+    let down=null;
+    /* El foco da la vuelta dentro del diálogo */
+    dlg.addEventListener('keydown',e=>{
+      if(e.key!=='Tab')return;
+      const f=$$('button,input,select,textarea',dlg).filter(x=>x.offsetParent&&!x.matches(':disabled')&&x.tabIndex>=0),first=f[0],last=f[f.length-1],a=document.activeElement;
+      if(e.shiftKey&&(a===first||!f.includes(a))){e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&a===last){e.preventDefault();first.focus()}
+    });
+    dlg.addEventListener('pointerdown',e=>down=e.target);
+    dlg.addEventListener('click',e=>{if(e.target===dlg&&down===dlg)dlg.close()});
+    dlg.addEventListener('close',()=>{
+      clearTimeout(timer);unlock();
+      opener?.focus({preventScroll:true});
+      /* Se limpia al terminar la salida: las contraseñas no quedan en el DOM */
+      $$('form',dlg).forEach(resetForm);$('#olvidoMsg').textContent='';
+      setTimeout(()=>{if(!dlg.open)restore(dlg)},200);
+    });
+  });
+
+  $('.tabs').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)setTab(t.dataset.tab)});
+  $('.tabs').addEventListener('keydown',e=>{
+    const to={ArrowLeft:'registro',Home:'registro',ArrowRight:'acceso',End:'acceso'}[e.key];
+    if(to){e.preventDefault();setTab(to,true)}
+  });
+
+  $$('.pw-btn').forEach(b=>b.addEventListener('click',()=>setPw(b,b.textContent==='Mostrar')));
+  $('#rClave').addEventListener('input',e=>$('#rClaveH').classList.toggle('ok',strong(e.target.value)));
+  $('#olvido').addEventListener('click',()=>{
+    const m=$('#aCorreo'),err=check(m);showError(m,err);
+    $('#olvidoMsg').textContent=err?'':'En la versión final te llegaría un enlace para cambiarla. En esta demostración no se envía ningún correo.';
+    if(err){shake(m);m.focus()}
+  });
+
+  $$('.dlg form').forEach(form=>{
+    items(form).forEach(el=>{
+      const recheck=()=>{if(el.getAttribute('aria-invalid'))showError(el,check(el))};
+      el.addEventListener('input',recheck);el.addEventListener('change',recheck);
+      /* Al ir a enviar, cerrar o cambiar de pestaña no se valida: el aviso movería el botón bajo el puntero */
+      if(el.type!=='checkbox')el.addEventListener('focusout',e=>{if(!e.relatedTarget?.closest('.send,.tabs,[data-close]')&&form.getAttribute('aria-busy')!=='true'&&el.value?.trim())showError(el,check(el))});
+    });
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      if(form.getAttribute('aria-busy')==='true')return;
+      const bad=items(form).filter(el=>{const m=check(el);showError(el,m);return m});
+      if(bad.length){bad.forEach(shake);(bad[0].matches('.pick')?$('input',bad[0]):bad[0]).focus();return}
+      const dlg=form.closest('dialog');
+      formError(form,'');
+      if(dlg!==cuenta){
+        /* El contacto sigue siendo una demostración: no hay endpoint para él */
+        busy(form,true);
+        timer=setTimeout(()=>success(dlg,form,{demo:true}),1100);
+        return;
+      }
+      const isReg=Boolean(form.closest('#paneRegistro'));
+      const email=form.elements.email.value.trim(),password=form.elements.password.value;
+      busy(form,true);
+      call(isReg?'/auth/register':'/auth/login',isReg?{email,password,display_name:form.elements.name.value.trim()}:{email,password})
+        .then(r=>{
+          if(!dlg.open)return;
+          if(r.error){busy(form,false);formError(form,r.error);(r.code==='EMAIL_TAKEN'?form.elements.email:form.elements.password).focus();return}
+          /* Solo se comparte sesión si la app está en este mismo origen; en otro, se entra allí con el correo y la clave */
+          if(sameOrigin&&r.data?.access_token)sessionStorage.setItem(TOKEN_KEY,r.data.access_token);
+          const ready=sameOrigin?'Tu sesión está lista en la aplicación.':'Entra en la aplicación con tu correo y tu contraseña.';
+          success(dlg,form,{app:true,text:isReg?'Cuenta creada. '+ready:'Tus datos son correctos. '+ready});
+        });
+    });
+  });
+})();
+</script>
+</body>
+</html>
