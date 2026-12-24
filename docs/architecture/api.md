@@ -177,3 +177,16 @@ DemoApi: datos en IndexedDB (fotos como Blob), sembrados desde `shared/demo-data
 usuarios del seed con un selector "Ver como inquilina / casero". PDF: para la ENTRADA del seed se sirve
 el PDF pregenerado por el back (`frontend/public/demo/entrada.pdf`); para lo creado en demo, informe
 HTML imprimible.
+
+## Firma con motor externo (opcional, ADR-0012)
+Con `FG_SWH_ENABLED=false` estas rutas responden 404.
+
+| Ruta | Auth | Descripción |
+|---|---|---|
+| `POST /inspections/{id}/external-signature` | miembro | `{consent_version, others_informed}` → 202 `SignatureRequestOut`. 422 `CONSENT_REQUIRED` sin la versión vigente o sin `others_informed`; 409 si no está sellada o ya enviada; 413 si el PDF supera `FG_SWH_MAX_PDF_MB`; 502 `SIGNING_UNAVAILABLE` si el servicio falla (queda `FALLIDA`; se reintenta con la misma llamada) |
+| `GET /inspections/{id}/external-signature` | miembro | Estado; mientras está pendiente consulta al servicio. 404 si no se ha enviado |
+| `POST /webhooks/signing` | HMAC en la cabecera `FG_SWH_WEBHOOK_SIGNATURE_HEADER` | Aviso del servicio, 204. 401 si la firma no es válida |
+| `GET /files/signed-reports/{id}.pdf` | URL firmada | PDF firmado |
+
+`SignatureRequestOut`: `status`, `consent_version`, `consent_at`, `attempts`, `last_error`, `signed_at`,
+`signed_pdf_sha256`, `signed_pdf_url`. Con la integración activa, `POST /inspections/{id}/close` admite `BORRADOR`.

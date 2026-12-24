@@ -33,6 +33,15 @@ services:
       FG_URL_SIGNING_KEY: ${FG_URL_SIGNING_KEY:?define FG_URL_SIGNING_KEY en .env}
       FG_PUBLIC_BASE_URL: ${FG_PUBLIC_BASE_URL:?define FG_PUBLIC_BASE_URL en .env}
       FG_CORS_ORIGINS: ${FG_CORS_ORIGINS:?define FG_CORS_ORIGINS en .env}
+      # Firma con un motor externo: apagada por defecto. Con FG_SWH_ENABLED=true hay que rellenar todas.
+      FG_SWH_ENABLED: ${FG_SWH_ENABLED:-false}
+      FG_SWH_BASE_URL: ${FG_SWH_BASE_URL:-}
+      FG_SWH_API_KEY: ${FG_SWH_API_KEY:-}
+      FG_SWH_WEBHOOK_SECRET: ${FG_SWH_WEBHOOK_SECRET:-}
+      FG_SWH_CREATE_PATH: ${FG_SWH_CREATE_PATH:-}
+      FG_SWH_LIST_PATH: ${FG_SWH_LIST_PATH:-}
+      FG_SWH_STATUS_PATH: ${FG_SWH_STATUS_PATH:-}
+      FG_SWH_DOWNLOAD_PATH: ${FG_SWH_DOWNLOAD_PATH:-}
     # La API no necesita privilegios ni capacidades (web y db sí).
     security_opt:
       - no-new-privileges:true

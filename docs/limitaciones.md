@@ -22,3 +22,6 @@ Aceptadas para el MVP académico; habría que resolverlas antes de un uso real.
 - Las notas, comentarios y fotos selladas no se pueden borrar (ADR-0005).
 - El sello no es una firma electrónica cualificada ni usa un sello de tiempo de terceros (ADR-0003).
 - El front no cierra la sesión solo cuando el token caduca: las peticiones fallan hasta volver a entrar.
+- Firma con motor externo (opcional, ADR-0012): los campos de las respuestas del servicio y sus rutas están sin
+  contrastar con uno real; el servicio conserva el PDF y los datos de los firmantes aunque se borre la cuenta;
+  la verificación pública no comprueba aún el PDF firmado ni `signed_mac`; no hay revocación de una solicitud pendiente.

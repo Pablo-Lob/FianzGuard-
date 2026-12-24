@@ -16,3 +16,6 @@ stateDiagram-v2
 - La SALIDA solo se puede crear con la ENTRADA `CERRADA`.
 - En `CERRADA` cualquier escritura responde 409 `INSPECTION_SEALED`.
 - La baja de cuenta de una parte también puede anular las firmas de un borrador compartido.
+- Con el motor de firma externo activo (ADR-0012), `BORRADOR` también puede pasar a `CERRADA` sin firmas internas.
+  La firma externa no cambia el estado de la inspección: se sigue en `signature_requests`
+  (`ENVIANDO` → `PENDIENTE_FIRMA` → `FIRMADA`, o `FALLIDA`, `RECHAZADA`, `EXPIRADA`, desde las que se puede reenviar).

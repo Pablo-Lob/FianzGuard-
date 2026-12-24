@@ -7,6 +7,10 @@ El texto vigente (versión 20-12-2026, borrador) se publica en `#/privacidad` y 
 Sin cookies, analítica ni píxeles: `localStorage` (`fg-lang`; `fg-demo-user` en demo),
 `sessionStorage` (`fg-token`) e IndexedDB (solo demo). No requiere banner de consentimiento.
 
+## Firma con un motor externo (opcional)
+Borrador de privacidad, consentimiento y requisitos previos en [`firma-externa.md`](firma-externa.md). Con la
+integración apagada (por defecto) no sale nada y el texto vigente no cambia.
+
 ## Pendiente antes de usarlo con datos reales
 - Si se publica o se usa con datos de terceros: identificar en la página al responsable, un contacto, el
   proveedor de alojamiento y las transferencias. Hoy dice que no hay servicio público.

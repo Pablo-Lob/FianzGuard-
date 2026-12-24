@@ -38,3 +38,8 @@ ni sus eventos. Los eventos de un borrador sí se pueden borrar (baja de cuenta,
 modificar.
 
 `actor_id` y `user_id` en tablas selladas no tienen `ON DELETE CASCADE`: los usuarios se anonimizan, no se borran.
+
+## Firma con motor externo (ADR-0012)
+| Tabla | Columnas | Notas |
+|---|---|---|
+| signature_requests | id, inspection_id, requested_by, status, external_token, pdf_sha256_sent, consent_version, consent_at, others_informed, attempts, last_error, signed_pdf_key, signed_pdf_sha256, signed_mac, signed_at, created_at, updated_at | UNIQUE(inspection_id); fuera de la cadena y del sello; la baja de cuenta anula `signed_pdf_key` |
