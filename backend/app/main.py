@@ -19,7 +19,8 @@ from app.db import init_db, make_engine, make_session_factory
 from app.errors import ApiError
 from app.middleware import BodyLimitMiddleware
 from app.ratelimit import SlidingWindowLimiter
-from app.routers import auth, files, inspections, properties, public
+from app.routers import auth, external_signing, files, inspections, properties, public
+from app.services.signing import HttpSigningProvider, SigningProvider
 from app.storage import LocalStorage
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,7 @@ def _security_headers(settings: Settings):
     return middleware
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, signing_provider: SigningProvider | None = None) -> FastAPI:
     settings = settings or Settings()
 
     @asynccontextmanager
@@ -79,12 +80,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         init_db(engine)
         app.state.sessions = make_session_factory(engine)
         app.state.storage = LocalStorage(settings.storage_dir)
+        if getattr(app.state, "signing_provider", None) is None and settings.swh_enabled:
+            app.state.signing_provider = HttpSigningProvider(settings)
         app.state.templates = json.loads((settings.shared_dir / "templates.json").read_text(encoding="utf-8"))
         yield
         engine.dispose()
 
     app = FastAPI(title="FianzaGuard", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
+    app.state.signing_provider = signing_provider
     lockout = settings.login_lockout_seconds
     app.state.login_email_limiter = SlidingWindowLimiter(settings.login_max_failures, lockout)
     app.state.login_ip_limiter = SlidingWindowLimiter(settings.login_ip_max_failures, lockout)
@@ -103,7 +107,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(Exception, _unexpected_error)
-    for module in (public, auth, properties, inspections, files):
+    for module in (public, auth, properties, inspections, files, external_signing):
         app.include_router(module.router, prefix="/api")
     return app
 

@@ -173,3 +173,26 @@ class Seal(Base):
     sealed_at: Mapped[str] = mapped_column(String(24))
     pdf_key: Mapped[str | None] = mapped_column(String(80))
     pdf_sha256: Mapped[str] = mapped_column(String(64))
+
+
+class SignatureRequest(Base):
+    """Firma con el motor externo de un informe ya sellado. No forma parte de la cadena ni del sello."""
+
+    __tablename__ = "signature_requests"
+    id: Mapped[str] = _pk()
+    inspection_id: Mapped[str] = mapped_column(ForeignKey("inspections.id"), unique=True)
+    requested_by: Mapped[str] = _fk("users.id")
+    status: Mapped[str] = mapped_column(String(20))
+    external_token: Mapped[str | None] = mapped_column(String(120))
+    pdf_sha256_sent: Mapped[str] = mapped_column(String(64))
+    consent_version: Mapped[str] = mapped_column(String(20))
+    consent_at: Mapped[str] = mapped_column(String(24))
+    others_informed: Mapped[bool]
+    attempts: Mapped[int] = mapped_column(default=0)
+    last_error: Mapped[str | None] = mapped_column(String(300))
+    signed_pdf_key: Mapped[str | None] = mapped_column(String(80))
+    signed_pdf_sha256: Mapped[str | None] = mapped_column(String(64))
+    signed_mac: Mapped[str | None] = mapped_column(String(64))
+    signed_at: Mapped[str | None] = mapped_column(String(24))
+    created_at: Mapped[str] = mapped_column(String(24))
+    updated_at: Mapped[str] = mapped_column(String(24))

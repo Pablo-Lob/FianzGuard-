@@ -325,3 +325,19 @@ class PdfCheckOut(BaseModel):
     match: bool
     method: Literal["BYTES", "ROOT"] | None
     root_in_pdf: str | None
+
+
+class SignatureRequestIn(In):
+    consent_version: str
+    others_informed: bool
+
+
+class SignatureRequestOut(BaseModel):
+    status: str
+    consent_version: str
+    consent_at: str
+    attempts: int
+    last_error: str | None
+    signed_at: str | None
+    signed_pdf_sha256: str | None
+    signed_pdf_url: str | None

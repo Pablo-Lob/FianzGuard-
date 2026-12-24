@@ -19,6 +19,7 @@ from app.models import (
     Room,
     Seal,
     Signature,
+    SignatureRequest,
     SignerPii,
     User,
 )
@@ -54,6 +55,10 @@ def _anonymize_sealed(ctx: Ctx, inspection: Inspection, user_id: str) -> list[st
         if signature.drawn_key:
             keys.append(signature.drawn_key)
             signature.drawn_key = None
+    external = db.scalars(select(SignatureRequest).where(SignatureRequest.inspection_id == inspection.id)).first()
+    if external and external.signed_pdf_key:  # el PDF firmado contiene los nombres
+        keys.append(external.signed_pdf_key)
+        external.signed_pdf_key = None
     seal = db.get(Seal, inspection.id)
     if seal and seal.pdf_key:
         keys.append(seal.pdf_key)

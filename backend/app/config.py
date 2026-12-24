@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -26,6 +26,20 @@ class Settings(BaseSettings):
     public_base_url: str = "http://localhost:5173"
     max_upload_mb: int = Field(default=10, ge=1, le=50)
     shared_dir: Path = REPO_ROOT / "shared"
+    swh_enabled: bool = False
+    swh_base_url: str = ""
+    swh_api_key: SecretStr = SecretStr("")
+    swh_webhook_secret: SecretStr = SecretStr("")
+    swh_timeout_seconds: float = Field(default=15, gt=0)
+    swh_max_pdf_mb: int = Field(default=10, ge=1)
+    swh_consent_version: str = "1"
+    swh_auth_header: str = "Authorization"
+    swh_auth_scheme: str = "Bearer"
+    swh_webhook_signature_header: str = "X-Signature"
+    swh_create_path: str = ""
+    swh_list_path: str = ""
+    swh_status_path: str = ""
+    swh_download_path: str = ""
     login_max_failures: int = Field(default=5, ge=1)
     login_ip_max_failures: int = Field(default=30, ge=1)
     login_lockout_seconds: int = Field(default=900, ge=1)
@@ -42,7 +56,30 @@ class Settings(BaseSettings):
                 weak = len(value) < MIN_SECRET_LENGTH or value.startswith("dev-only-")
                 if name not in self.model_fields_set or weak:
                     raise ValueError(f"en prod FG_{name.upper()} es obligatorio ({MIN_SECRET_LENGTH}+ caracteres)")
+        if self.swh_enabled:
+            self._check_signing()
         return self
+
+    def _check_signing(self) -> None:
+        required = {
+            "FG_SWH_BASE_URL": self.swh_base_url,
+            "FG_SWH_API_KEY": self.swh_api_key.get_secret_value(),
+            "FG_SWH_WEBHOOK_SECRET": self.swh_webhook_secret.get_secret_value(),
+            "FG_SWH_CREATE_PATH": self.swh_create_path,
+            "FG_SWH_LIST_PATH": self.swh_list_path,
+            "FG_SWH_STATUS_PATH": self.swh_status_path,
+            "FG_SWH_DOWNLOAD_PATH": self.swh_download_path,
+        }
+        missing = [name for name, value in required.items() if not value]
+        if missing:
+            raise ValueError(f"con FG_SWH_ENABLED=true faltan: {', '.join(missing)}")
+        if "{token}" not in self.swh_status_path or "{token}" not in self.swh_download_path:
+            raise ValueError("FG_SWH_STATUS_PATH y FG_SWH_DOWNLOAD_PATH deben contener {token}")
+        if self.env == "prod":
+            if not self.swh_base_url.startswith("https://"):
+                raise ValueError("en prod FG_SWH_BASE_URL debe ser https")
+            if len(self.swh_webhook_secret.get_secret_value()) < MIN_SECRET_LENGTH:
+                raise ValueError(f"en prod FG_SWH_WEBHOOK_SECRET es obligatorio ({MIN_SECRET_LENGTH}+ caracteres)")
 
     @property
     def cors_list(self) -> list[str]:
@@ -51,3 +88,7 @@ class Settings(BaseSettings):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def swh_max_pdf_bytes(self) -> int:
+        return self.swh_max_pdf_mb * 1024 * 1024

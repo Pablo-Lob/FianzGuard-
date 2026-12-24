@@ -1,0 +1,319 @@
+from __future__ import annotations
+
+import hashlib
+import hmac
+import json
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import ValidationError
+
+from app.config import Settings
+from app.domain.seal import signed_mac
+from app.main import create_app
+from app.models import SignatureRequest
+from app.services.signing import FakeSigningProvider, HttpSigningProvider, Signer, SigningError
+
+from .conftest import Flat
+
+WEBHOOK_SECRET = "secreto-de-prueba-del-aviso-0123456789"
+SIGNING = {
+    "swh_enabled": True,
+    "swh_base_url": "https://firma.test.example",
+    "swh_api_key": "clave-de-prueba-no-real-1234",
+    "swh_webhook_secret": WEBHOOK_SECRET,
+    "swh_create_path": "/crear",
+    "swh_list_path": "/listar",
+    "swh_status_path": "/estado/{token}",
+    "swh_download_path": "/pdf/{token}",
+}
+
+
+@pytest.fixture
+def fake() -> FakeSigningProvider:
+    return FakeSigningProvider()
+
+
+@pytest.fixture
+def signing_client(tmp_path, fake):
+    settings = Settings(
+        env="test",
+        database_url=f"sqlite:///{(tmp_path / 'sig.db').as_posix()}",
+        storage_dir=tmp_path / "uploads",
+        **SIGNING,
+    )
+    app = create_app(settings, signing_provider=fake)
+    with TestClient(app) as client:
+        yield client
+
+
+@pytest.fixture
+def sealed(signing_client):
+    flat = Flat(signing_client)
+    inspection = flat.inspection()
+    element = inspection["rooms"][0]["elements"][0]
+    assert flat.set_element(inspection["id"], element["id"]).status_code == 200
+    assert flat.upload(inspection["id"], element["id"]).status_code == 201
+    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/close")  # sin firma interna
+    assert response.status_code == 200, response.text
+    return flat, inspection["id"], response.json()
+
+
+CONSENT = {"consent_version": "1", "others_informed": True}
+
+
+def send(flat, inspection_id, body=None):
+    return flat.tenant.post(f"/api/inspections/{inspection_id}/external-signature", json=body or CONSENT)
+
+
+def webhook(client, token, secret=WEBHOOK_SECRET, header="X-Signature"):
+    body = json.dumps({"token": token}).encode()
+    signature = hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    return client.post("/api/webhooks/signing", content=body, headers={header: signature})
+
+
+def test_disabled_integration_is_not_found(client, flat):
+    inspection = flat.inspection()
+    response = flat.tenant.post(f"/api/inspections/{inspection['id']}/external-signature", json=CONSENT)
+    assert response.status_code == 404
+    assert client.post("/api/webhooks/signing", content=b"{}").status_code == 404
+    assert flat.tenant.post(f"/api/inspections/{inspection['id']}/close").status_code == 409
+
+
+@pytest.mark.parametrize(
+    "body", [{"consent_version": "0", "others_informed": True}, {"consent_version": "1", "others_informed": False}]
+)
+def test_nothing_is_sent_without_valid_consent(sealed, fake, body):
+    flat, inspection_id, _ = sealed
+    response = send(flat, inspection_id, body)
+    assert response.status_code == 422
+    assert response.json()["code"] == "CONSENT_REQUIRED"
+    assert fake.calls == []
+
+
+def test_send_signs_sealed_pdf_in_order_and_records_consent(sealed, fake, signing_client):
+    flat, inspection_id, seal = sealed
+    response = send(flat, inspection_id)
+    assert response.status_code == 202
+    body = response.json()
+    assert (body["status"], body["consent_version"], body["attempts"]) == ("PENDIENTE_FIRMA", "1", 1)
+    assert body["consent_at"]
+    sent = next(iter(fake.requests.values()))
+    assert hashlib.sha256(sent["pdf"]).hexdigest() == seal["pdf_sha256"]
+    assert sent["signers"] == [Signer("Lucía", "lucia@test.example"), Signer("Andrés", "andres@test.example")]
+    assert send(flat, inspection_id).status_code == 409
+
+
+def test_status_polls_and_stores_signed_pdf(sealed, fake, signing_client):
+    flat, inspection_id, seal = sealed
+    send(flat, inspection_id)
+    url = f"/api/inspections/{inspection_id}/external-signature"
+    assert flat.tenant.get(url).json()["status"] == "PENDIENTE_FIRMA"
+    fake.set_state("fake-1", "SIGNED")
+    done = flat.landlord.get(url).json()
+    assert done["status"] == "FIRMADA"
+    assert done["signed_pdf_sha256"] and done["signed_at"]
+    pdf = signing_client.get(done["signed_pdf_url"])
+    assert pdf.status_code == 200 and hashlib.sha256(pdf.content).hexdigest() == done["signed_pdf_sha256"]
+    with signing_client.app.state.sessions() as db:
+        stored = db.query(SignatureRequest).one()
+        expected = signed_mac(
+            signing_client.app.state.settings.seal_key,
+            seal["root_hash"],
+            seal["pdf_sha256"],
+            done["signed_pdf_sha256"],
+            "fake-1",
+        )
+        assert stored.signed_mac == expected
+    verify = signing_client.get(f"/api/public/verify/{inspection_id}", params={"r": seal["root_hash"]}).json()
+    assert verify["result"] == "INTEGRO"
+
+
+@pytest.mark.parametrize(("remote", "expected"), [("REJECTED", "RECHAZADA"), ("EXPIRED", "EXPIRADA")])
+def test_rejected_or_expired_can_be_sent_again(sealed, fake, remote, expected):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    fake.set_state("fake-1", remote)
+    url = f"/api/inspections/{inspection_id}/external-signature"
+    assert flat.tenant.get(url).json()["status"] == expected
+    assert send(flat, inspection_id).json()["attempts"] == 2
+
+
+def test_failure_is_recorded_and_retry_reconciles_without_duplicating(sealed, fake):
+    flat, inspection_id, _ = sealed
+    fake.lose_next_create_response = True
+    response = send(flat, inspection_id)
+    assert response.status_code == 502
+    assert response.json()["code"] == "SIGNING_UNAVAILABLE"
+    state = flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature").json()
+    assert (state["status"], state["attempts"]) == ("FALLIDA", 1)
+    assert "respuesta perdida" in state["last_error"]
+    assert send(flat, inspection_id).status_code == 202
+    assert len(fake.requests) == 1  # se encontró la existente, no se creó otra
+
+
+def test_provider_down_on_status_keeps_last_known_state(sealed, fake):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    fake.fail_next.append(SigningError("caído", retryable=True))
+    response = flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature")
+    assert response.status_code == 200
+    assert response.json()["status"] == "PENDIENTE_FIRMA"
+
+
+def test_unsealed_inspection_and_outsiders(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    draft = flat.inspection("SALIDA")
+    assert send(flat, draft["id"]).status_code == 409
+    from .conftest import Actor
+
+    stranger = Actor(signing_client, "otra@test.example", "Otra")
+    response = stranger.post(f"/api/inspections/{inspection_id}/external-signature", json=CONSENT)
+    assert response.status_code == 404
+
+
+def test_webhook_requires_valid_signature(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    assert signing_client.post("/api/webhooks/signing", content=b'{"token":"fake-1"}').status_code == 401
+    assert webhook(signing_client, "fake-1", secret="otro-secreto-distinto-de-32-caracteres!").status_code == 401
+    fake.set_state("fake-1", "SIGNED")
+    assert webhook(signing_client, "fake-1").status_code == 204
+    assert webhook(signing_client, "fake-1").status_code == 204  # duplicado: no cambia nada
+    assert webhook(signing_client, "desconocido").status_code == 204
+    state = flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature").json()
+    assert state["status"] == "FIRMADA"
+    assert fake.calls.count("download") == 1
+
+
+def test_webhook_does_not_trust_its_payload(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    body = json.dumps({"token": "fake-1", "status": "signed"}).encode()
+    signature = hmac.new(WEBHOOK_SECRET.encode(), body, hashlib.sha256).hexdigest()
+    signing_client.post("/api/webhooks/signing", content=body, headers={"X-Signature": f"sha256={signature}"})
+    assert flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature").json()["status"] == "PENDIENTE_FIRMA"
+
+
+def test_account_deletion_removes_signed_pdf(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    send(flat, inspection_id)
+    fake.set_state("fake-1", "SIGNED")
+    flat.tenant.get(f"/api/inspections/{inspection_id}/external-signature")
+    assert flat.tenant.delete("/api/me", json={"password": "Contrasena-Segura-1"}).status_code == 204
+    with signing_client.app.state.sessions() as db:
+        assert db.query(SignatureRequest).one().signed_pdf_key is None
+
+
+def test_signed_mac_changes_with_every_input():
+    h = lambda c: c * 64  # noqa: E731
+    base = signed_mac("clave", h("a"), h("b"), h("c"), "t")
+    assert base == signed_mac("clave", h("a"), h("b"), h("c"), "t")
+    assert (
+        len(
+            {
+                base,
+                signed_mac("otra", h("a"), h("b"), h("c"), "t"),
+                signed_mac("clave", h("d"), h("b"), h("c"), "t"),
+                signed_mac("clave", h("a"), h("d"), h("c"), "t"),
+                signed_mac("clave", h("a"), h("b"), h("d"), "t"),
+                signed_mac("clave", h("a"), h("b"), h("c"), "u"),
+            }
+        )
+        == 6
+    )
+
+
+def test_config_requires_everything_when_enabled_and_hides_secrets(tmp_path):
+    with pytest.raises(ValidationError, match="FG_SWH_API_KEY"):
+        Settings(env="test", swh_enabled=True, swh_base_url="https://x.example")
+    settings = Settings(env="test", **SIGNING)
+    assert "clave-de-prueba" not in repr(settings) and WEBHOOK_SECRET not in repr(settings)
+    Settings(env="test")  # apagada: no exige nada
+
+
+def test_prod_enabled_requires_https_and_long_webhook_secret():
+    strong = "x" * 40
+    base = {"env": "prod", "jwt_secret": strong, "seal_key": strong + "1", "url_signing_key": strong + "2", **SIGNING}
+    with pytest.raises(ValidationError, match="https"):
+        Settings(**{**base, "swh_base_url": "http://firma.test.example"})
+    with pytest.raises(ValidationError, match="WEBHOOK_SECRET"):
+        Settings(**{**base, "swh_webhook_secret": "corto"})
+    Settings(**{**base, "swh_webhook_secret": strong})
+
+
+def _http(handler):
+    settings = Settings(env="test", **SIGNING)
+    return HttpSigningProvider(settings, transport=httpx.MockTransport(handler)), settings
+
+
+def test_http_provider_sends_bearer_key_and_payload():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["auth"] = request.headers["Authorization"]
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"status": "success", "token": "abc"})
+
+    provider, _ = _http(handler)
+    remote = provider.create("FG-1", "Informe", b"%PDF-1", [Signer("A", "a@x.example"), Signer("B", "b@x.example")])
+    assert remote.token == "abc"
+    assert seen["auth"] == "Bearer clave-de-prueba-no-real-1234"
+    assert seen["body"]["signing_order"] == "sequential" and seen["body"]["verification_channel"] == "email"
+    assert "[FG-1]" in seen["body"]["title"]
+    assert [s["email"] for s in seen["body"]["signers"]] == ["a@x.example", "b@x.example"]
+
+
+def test_http_provider_find_get_and_download():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/listar":
+            return httpx.Response(
+                200, json={"contracts": [{"token": "t1", "title": "Informe [FG-9]", "status": "pending"}]}
+            )
+        if request.url.path == "/estado/t1":
+            return httpx.Response(200, json={"contract": {"status": "signed"}})
+        return httpx.Response(200, content=b"%PDF-1 firmado")
+
+    provider, _ = _http(handler)
+    assert provider.find("FG-9").token == "t1"
+    assert provider.find("FG-10") is None
+    assert provider.get("t1").state == "SIGNED"
+    assert provider.download_signed("t1").startswith(b"%PDF-")
+
+
+@pytest.mark.parametrize(("status", "retryable"), [(500, True), (429, True), (401, False), (400, False)])
+def test_http_provider_maps_errors(status, retryable):
+    provider, _ = _http(lambda request: httpx.Response(status, json={"message": "clave-de-prueba-no-real-1234"}))
+    with pytest.raises(SigningError) as caught:
+        provider.get("t")
+    assert caught.value.retryable is retryable
+    assert "clave-de-prueba" not in str(caught.value)
+
+
+def test_http_provider_timeout_and_garbage_responses():
+    def boom(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectTimeout("https://firma.test.example/estado/t clave-de-prueba-no-real-1234")
+
+    provider, _ = _http(boom)
+    with pytest.raises(SigningError) as caught:
+        provider.get("t")
+    assert caught.value.retryable and "clave-de-prueba" not in str(caught.value)
+
+    provider, _ = _http(lambda request: httpx.Response(200, content=b"no es json"))
+    with pytest.raises(SigningError, match="no válida"):
+        provider.get("t")
+    provider, _ = _http(lambda request: httpx.Response(200, json={"status": "success"}))
+    with pytest.raises(SigningError, match="identificador"):
+        provider.create("FG-1", "x", b"%PDF-", [])
+    provider, _ = _http(lambda request: httpx.Response(200, content=b"<html>"))
+    with pytest.raises(SigningError, match="PDF"):
+        provider.download_signed("t")
+
+
+def test_oversized_pdf_is_rejected_before_sending(sealed, fake, signing_client):
+    flat, inspection_id, _ = sealed
+    signing_client.app.state.settings.swh_max_pdf_mb = 0
+    response = send(flat, inspection_id)
+    assert response.status_code == 413
+    assert fake.calls == []

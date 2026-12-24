@@ -13,6 +13,7 @@ from app.domain.canonical import FORMAT_VERSION, CanonicalError, canonical_bytes
 STATE_PREFIX = b"fianzaguard:state:v1\n"
 ROOT_PREFIX = b"fianzaguard:root:v1\n"
 SEAL_PREFIX = b"fianzaguard:seal:v1\n"
+SIGNED_PREFIX = b"fianzaguard:signed:v1\n"
 PROPERTY_FIELDS = ("address", "reference", "contract_start", "deposit_cents")
 NAME_NONCE_BYTES = 16
 NONCE_RE = re.compile(rf"[0-9a-fA-F]{{{NAME_NONCE_BYTES * 2}}}")
@@ -103,3 +104,19 @@ def name_commit(nonce_hex: str, full_name: str) -> str:
         raise CanonicalError(f"el nonce debe ser hexadecimal de {NAME_NONCE_BYTES} bytes")
     nonce = bytes.fromhex(nonce_hex)
     return sha256_hex(nonce + normalize_text(full_name).encode("utf-8"))
+
+
+def signed_mac(seal_key: str, root: str, pdf_sha256: str, signed_pdf_sha256: str, external_token: str) -> str:
+    """HMAC que liga el PDF firmado por el motor externo con el sello. No sustituye a `seal_mac` (inmutable)."""
+    if not seal_key:
+        raise ValueError("la clave del sello no puede estar vacía")
+    if not (is_hex64(root) and is_hex64(pdf_sha256) and is_hex64(signed_pdf_sha256)):
+        raise CanonicalError("root y los hashes del PDF deben ser hexadecimales en minúsculas de 64 caracteres")
+    payload = {
+        "v": FORMAT_VERSION,
+        "root": root,
+        "pdf_sha256": pdf_sha256,
+        "signed_pdf_sha256": signed_pdf_sha256,
+        "external_token": external_token,
+    }
+    return hmac.new(seal_key.encode("utf-8"), SIGNED_PREFIX + canonical_bytes(payload), hashlib.sha256).hexdigest()
