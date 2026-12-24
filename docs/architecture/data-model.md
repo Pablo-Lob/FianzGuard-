@@ -42,4 +42,5 @@ modificar.
 ## Firma con motor externo (ADR-0012)
 | Tabla | Columnas | Notas |
 |---|---|---|
-| signature_requests | id, inspection_id, requested_by, status, external_token, pdf_sha256_sent, consent_version, consent_at, others_informed, attempts, round, last_error, signed_pdf_key, signed_pdf_sha256, signed_mac, signed_at, created_at, updated_at | UNIQUE(inspection_id); fuera de la cadena y del sello; la baja de cuenta anula `signed_pdf_key` |
+| signature_requests | id, inspection_id, requested_by, status, external_token, pdf_sha256_sent, consent_version, consent_at, others_informed, attempts, round, last_error, polled_at, signed_pdf_key, signed_pdf_sha256, signed_mac, signed_at, created_at, updated_at | UNIQUE(inspection_id); fuera de la cadena y del sello; la baja de cuenta anula `signed_pdf_key` |
+| signature_consents | id, signature_request_id, user_id, version, others_informed, accepted_at | Solo inserción (triggers); un registro por envío |

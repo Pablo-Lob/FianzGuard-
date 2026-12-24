@@ -185,7 +185,7 @@ Con `FG_SWH_ENABLED=false` estas rutas responden 404.
 |---|---|---|
 | `POST /inspections/{id}/external-signature` | miembro | `{consent_version, others_informed}` → 202 `SignatureRequestOut`. 422 `CONSENT_REQUIRED` sin la versión vigente o sin `others_informed`; 409 si no está sellada o ya enviada; 413 si el PDF supera `FG_SWH_MAX_PDF_MB`; 502 `SIGNING_UNAVAILABLE` si el servicio falla (queda `FALLIDA`; se reintenta con la misma llamada) |
 | `GET /inspections/{id}/external-signature` | miembro | Estado; mientras está pendiente consulta al servicio. 404 si no se ha enviado |
-| `POST /webhooks/signing` | HMAC en la cabecera `FG_SWH_WEBHOOK_SIGNATURE_HEADER` | Aviso del servicio, 204. 401 si la firma no es válida |
+| `POST /webhooks/signing` | HMAC en la cabecera `FG_SWH_WEBHOOK_SIGNATURE_HEADER` | Aviso del servicio, 204. 401 si la firma no es válida; 413 si supera 64 KB |
 | `GET /files/signed-reports/{id}.pdf` | URL firmada | PDF firmado |
 
 `SignatureRequestOut`: `status`, `consent_version`, `consent_at`, `attempts`, `last_error`, `signed_at`,

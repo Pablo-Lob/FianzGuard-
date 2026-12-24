@@ -25,3 +25,6 @@ Aceptadas para el MVP académico; habría que resolverlas antes de un uso real.
 - Firma con motor externo (opcional, ADR-0012): los campos de las respuestas del servicio y sus rutas están sin
   contrastar con uno real; el servicio conserva el PDF y los datos de los firmantes aunque se borre la cuenta;
   la verificación pública no comprueba aún el PDF firmado ni `signed_mac`; no hay revocación de una solicitud pendiente.
+  La búsqueda de una solicitud ya creada solo lee una página de resultados: si el servicio indica que la lista está
+  paginada, FianzaGuard no crea otra solicitud y deja el envío en `FALLIDA`. Cancelar por baja de cuenta corta el
+  seguimiento en FianzaGuard, pero la solicitud sigue viva en el servicio de firma (no hay revocación).

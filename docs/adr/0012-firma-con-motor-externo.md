@@ -16,7 +16,7 @@
     sellado, el hash del PDF firmado y el identificador de la solicitud. No cambia el formato canónico ni `v` = 1.
   - Orden secuencial (inquilino y luego propietario) y verificación por correo.
   - El estado de la firma vive en `signature_requests`: `ENVIANDO`, `PENDIENTE_FIRMA`, `FIRMADA`, `FALLIDA`,
-    `RECHAZADA`, `EXPIRADA`. Se puede volver a enviar desde `ENVIANDO`, `FALLIDA`, `RECHAZADA` y `EXPIRADA`.
+    `RECHAZADA`, `EXPIRADA`, `CANCELADA` (baja de una parte; no se reenvía). Se puede volver a enviar desde `ENVIANDO`, `FALLIDA`, `RECHAZADA` y `EXPIRADA`.
   - **Idempotencia propia**: `ENVIANDO` se guarda antes de llamar al servicio; antes de reintentar se busca
     la solicitud por su referencia y solo se crea si no existe.
   - **Consentimiento**: no se envía nada sin la versión vigente del texto aceptada (`FG_SWH_CONSENT_VERSION`) y la
@@ -28,6 +28,14 @@
     Rutas, cabecera de autenticación y esquema son configuración; la clave y el secreto no se registran.
   - Antes de enviar se comprueba el tamaño del PDF (`FG_SWH_MAX_PDF_MB`, 10 por defecto). Medido: 3,54 MB con
     40 fotos de unos 5 MB.
+  - **Límites**: no se consulta al motor si se consultó hace menos de `FG_SWH_MIN_POLL_SECONDS` (15; el aviso firmado
+    sí consulta), 10 envíos por hora y usuario, 5 envíos por informe y un `ENVIANDO` reciente bloquea otro envío
+    durante `FG_SWH_SENDING_STALE_MINUTES` (5). Las respuestas del motor tienen tope de tamaño (1 MB de JSON,
+    `FG_SWH_MAX_SIGNED_PDF_MB` de PDF) y de tiempo total, sin compresión.
+  - **Comprobaciones**: antes de `FIRMADA` el PDF firmado debe contener la raíz sellada; el identificador del motor se
+    valida; la base y las rutas configuradas se validan (https salvo localhost, sin credenciales ni `//`).
+  - **Consentimientos**: cada envío añade una fila a `signature_consents`, de solo inserción (triggers).
+  - La baja de cuenta pasa las solicitudes no firmadas a `CANCELADA` y borra el PDF firmado; si el PDF llega después, no se guarda.
 - Consecuencias:
   - Datos personales (nombre y correo de los firmantes y el PDF) salen a un tercero solo con consentimiento
     (`docs/legal/firma-externa.md`). Borrar la cuenta elimina el PDF firmado local, no el del proveedor.
