@@ -33,7 +33,9 @@ class Settings(BaseSettings):
     swh_api_key: SecretStr = SecretStr("")
     swh_webhook_secret: SecretStr = SecretStr("")
     swh_timeout_seconds: float = Field(default=15, gt=0)
+    swh_total_timeout_seconds: float = Field(default=30, gt=0)
     swh_max_pdf_mb: int = Field(default=10, ge=1)
+    swh_max_signed_pdf_mb: int = Field(default=25, ge=1)
     swh_consent_version: str = "1"
     swh_auth_header: str = "Authorization"
     swh_auth_scheme: str = "Bearer"

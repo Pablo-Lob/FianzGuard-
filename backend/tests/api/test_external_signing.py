@@ -413,3 +413,43 @@ def test_provider_rejects_malformed_tokens(token):
         provider.get(token)
     with pytest.raises(SigningError):
         provider.download_signed(token)
+
+
+def test_provider_sends_identity_encoding_and_caps_response_size():
+    seen = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen["encoding"] = request.headers["Accept-Encoding"]
+        return httpx.Response(200, content=b"x" * (2 * 1024 * 1024))
+
+    provider, _ = _http(handler)
+    with pytest.raises(SigningError, match="demasiado grande") as caught:
+        provider.get("tok-001")
+    assert seen["encoding"] == "identity" and not caught.value.retryable
+
+
+def test_provider_caps_signed_pdf_size():
+    provider, settings = _http(lambda request: httpx.Response(200, content=b"%PDF-" + b"0" * (2 * 1024 * 1024)))
+    settings.swh_max_signed_pdf_mb = 1
+    with pytest.raises(SigningError, match="demasiado grande"):
+        provider.download_signed("tok-001")
+
+
+def test_provider_enforces_total_deadline(monkeypatch):
+    provider, settings = _http(lambda request: httpx.Response(200, content=b"%PDF-" + b"0" * 10))
+    clock = iter([0.0, 100.0, 200.0, 300.0])
+    monkeypatch.setattr("app.services.signing.http.time.monotonic", lambda: next(clock))
+    with pytest.raises(SigningError, match="tardó demasiado") as caught:
+        provider.download_signed("tok-001")
+    assert caught.value.retryable
+    assert settings.swh_total_timeout_seconds == 30
+
+
+def test_find_fails_closed_when_the_list_is_paginated():
+    body = {"contracts": [{"token": "tok-001", "title": "otro"}], "next_page": 2}
+    provider, _ = _http(lambda request: httpx.Response(200, json=body))
+    with pytest.raises(SigningError, match="paginada") as caught:
+        provider.find("FG-9-1")
+    assert not caught.value.retryable
+    body["contracts"].append({"token": "tok-002", "title": "Informe [FG-9-1]"})
+    assert provider.find("FG-9-1").token == "tok-002"
