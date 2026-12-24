@@ -21,6 +21,7 @@ FianzaGuard **no da asesoramiento legal**: genera pruebas ordenadas, fechadas y 
 | `backend/**` | Carril A (backend) | solo lectura |
 | `frontend/**` | Carril B (frontend) | solo lectura |
 | `e2e/**` | qa-senior | solo lectura |
+| `landing/**` | diseno-web | solo lectura; el diálogo de cuenta habla con el backend (ver «Landing») |
 | `shared/**`, `docs/**`, `CLAUDE.md` | qa-senior (orquestador) | solo lectura; cambios se piden al orquestador |
 | `Dockerfile`, `docker-compose.yml`, `.github/**`, `Makefile`, `make.ps1` | Carril A en F4 | — |
 
@@ -51,6 +52,35 @@ Backend (prefijo `FG_`): `FG_DATABASE_URL` (por defecto `sqlite:///./data/fianza
 `FG_CORS_ORIGINS` (lista separada por comas), `FG_PUBLIC_BASE_URL` (para el QR), `FG_MAX_UPLOAD_MB=10`,
 `FG_ENV` (`dev` | `test` | `prod`; en `prod` los secretos son obligatorios y no hay valores por defecto).
 Frontend: `VITE_API_MODE` (`http` | `demo`), `VITE_API_BASE_URL` (por defecto `/api`).
+Límites del backend (opcionales): `FG_LOGIN_MAX_FAILURES` (5 por correo), `FG_LOGIN_IP_MAX_FAILURES` (30 por IP),
+`FG_LOGIN_LOCKOUT_SECONDS` (900), `FG_REGISTER_MAX_PER_HOUR` (20 por IP), `FG_VERIFY_MAX_PER_MINUTE` (60 por IP).
+Los contadores viven en memoria de un solo proceso; detrás de un proxy la IP sería la del proxy.
+
+## Landing (`landing/`)
+Una sola página (`index.html`) con GSAP 3.12 + ScrollTrigger, Phosphor Icons y Bricolage Grotesque, Hanken Grotesk
+y JetBrains Mono por CDN. Se sirve con cualquier servidor estático (`python -m http.server` desde `landing/`).
+- Paleta fija en `:root` (terracota `#BB4724`, fondo `#FFF9F1`...). Sin rayas largas en los textos, español de España.
+- El diálogo de cuenta llama de verdad a `/auth/register` y `/auth/login`. Direcciones por defecto
+  `http://localhost:8000/api` y `http://localhost:5173/`; en despliegue se fijan con `data-api` y `data-app` en `<html>`.
+  El origen de la landing debe estar en `FG_CORS_ORIGINS`. La contraseña pide 10 caracteres, como el backend.
+- La landing no guarda la sesión: solo escribe `fg-token` en `sessionStorage` si la app está en su mismo origen.
+- El diálogo de contacto y «¿Has olvidado la contraseña?» siguen siendo demostración (no hay endpoint).
+- Trampas de GSAP: no uses `scroll-behavior:smooth` en CSS (rompe ScrollTrigger; el scroll de anclas va por JS) y crea
+  los triggers de lo que va después del recorrido horizontal de «Cómo funciona» DESPUÉS de crear ese pin.
+- La foto de los cajones es de Chris Lattuada (CC BY 2.0); el crédito del pie no se quita.
+
+## Decisiones aparcadas
+- **Firma con un motor externo por API** (aparcada por el usuario, no empezar sin su visto bueno). Hoy la «firma» es
+  nombre + casilla + trazo y el sello HMAC propio (ADR-0003/0006). Propuesta: adaptador `SigningProvider` con doble
+  para tests y modo demo, firmar el PDF del informe, estado `PENDIENTE_FIRMA`, reintentos con idempotencia propia,
+  un ADR nuevo y paso por `legal` y `seguridad-senior` (nombre y correo de los firmantes viajarían a un tercero).
+- **Sin hacer, por decisión del usuario:** revocación de JWT (cambio de contraseña y cierre de sesión) y cuota de
+  almacenamiento por cuenta. Siguen listadas en `docs/limitaciones.md`.
+- **Frontend pendiente:** mostrar el 429 `RATE_LIMITED` con el tiempo de `Retry-After` en login, registro y verificación.
+
+## Repositorios
+`origin` es `Pablo-Lob/FianzGuard-` (el entregable nuevo). `universidad` es el repositorio original de la entrega
+(`Pablo-Lob/FianzaGuard`); no se toca. Antes de subir, comprobar que no hay secretos (`.env` está ignorado).
 
 ## Documentación clave
 - `docs/architecture/hashing.md` — formato canónico v1, cadena, raíz, verificación.
