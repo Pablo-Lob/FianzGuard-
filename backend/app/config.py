@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from string import Formatter
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -74,15 +75,29 @@ class Settings(BaseSettings):
         missing = [name for name, value in required.items() if not value]
         if missing:
             raise ValueError(f"con FG_SWH_ENABLED=true faltan: {', '.join(missing)}")
+        self._check_signing_urls()
+        if not self.swh_consent_version.strip():
+            raise ValueError("FG_SWH_CONSENT_VERSION no puede estar vacío con la integración activa")
         for path in (self.swh_status_path, self.swh_download_path):
             names = {name for _, name, _, _ in Formatter().parse(path) if name is not None}
             if names != {"token"}:
                 raise ValueError("FG_SWH_STATUS_PATH y FG_SWH_DOWNLOAD_PATH deben usar solo {token}")
         if self.env == "prod":
-            if not self.swh_base_url.startswith("https://"):
+            if urlsplit(self.swh_base_url).scheme != "https":
                 raise ValueError("en prod FG_SWH_BASE_URL debe ser https")
             if len(self.swh_webhook_secret.get_secret_value()) < MIN_SECRET_LENGTH:
                 raise ValueError(f"en prod FG_SWH_WEBHOOK_SECRET es obligatorio ({MIN_SECRET_LENGTH}+ caracteres)")
+
+    def _check_signing_urls(self) -> None:
+        base = urlsplit(self.swh_base_url)
+        local = base.hostname in ("localhost", "127.0.0.1", "::1")
+        if base.scheme not in ("https", "http") or not base.hostname or (base.scheme == "http" and not local):
+            raise ValueError("FG_SWH_BASE_URL debe ser una URL https con host (http solo para localhost)")
+        if base.username or base.password or base.query or base.fragment:
+            raise ValueError("FG_SWH_BASE_URL no puede llevar usuario, contraseña, query ni fragmento")
+        paths = (self.swh_create_path, self.swh_list_path, self.swh_status_path, self.swh_download_path)
+        if any(not path.startswith("/") or path.startswith("//") for path in paths):
+            raise ValueError("las rutas FG_SWH_*_PATH deben empezar por una sola /")
 
     @property
     def cors_list(self) -> list[str]:

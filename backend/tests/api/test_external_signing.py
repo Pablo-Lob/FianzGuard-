@@ -257,11 +257,11 @@ def test_http_provider_sends_bearer_key_and_payload():
     def handler(request: httpx.Request) -> httpx.Response:
         seen["auth"] = request.headers["Authorization"]
         seen["body"] = json.loads(request.content)
-        return httpx.Response(200, json={"status": "success", "token": "abc"})
+        return httpx.Response(200, json={"status": "success", "token": "abc-123"})
 
     provider, _ = _http(handler)
     remote = provider.create("FG-1", "Informe", b"%PDF-1", [Signer("A", "a@x.example"), Signer("B", "b@x.example")])
-    assert remote.token == "abc"
+    assert remote.token == "abc-123"
     assert seen["auth"] == "Bearer clave-de-prueba-no-real-1234"
     assert seen["body"]["signing_order"] == "sequential" and seen["body"]["verification_channel"] == "email"
     assert "[FG-1]" in seen["body"]["title"]
@@ -272,24 +272,24 @@ def test_http_provider_find_get_and_download():
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path == "/listar":
             return httpx.Response(
-                200, json={"contracts": [{"token": "t1", "title": "Informe [FG-9]", "status": "pending"}]}
+                200, json={"contracts": [{"token": "tok-001", "title": "Informe [FG-9]", "status": "pending"}]}
             )
-        if request.url.path == "/estado/t1":
+        if request.url.path == "/estado/tok-001":
             return httpx.Response(200, json={"contract": {"status": "signed"}})
         return httpx.Response(200, content=b"%PDF-1 firmado")
 
     provider, _ = _http(handler)
-    assert provider.find("FG-9").token == "t1"
+    assert provider.find("FG-9").token == "tok-001"
     assert provider.find("FG-10") is None
-    assert provider.get("t1").state == "SIGNED"
-    assert provider.download_signed("t1").startswith(b"%PDF-")
+    assert provider.get("tok-001").state == "SIGNED"
+    assert provider.download_signed("tok-001").startswith(b"%PDF-")
 
 
 @pytest.mark.parametrize(("status", "retryable"), [(500, True), (429, True), (401, False), (400, False)])
 def test_http_provider_maps_errors(status, retryable):
     provider, _ = _http(lambda request: httpx.Response(status, json={"message": "clave-de-prueba-no-real-1234"}))
     with pytest.raises(SigningError) as caught:
-        provider.get("t")
+        provider.get("tok-001")
     assert caught.value.retryable is retryable
     assert "clave-de-prueba" not in str(caught.value)
 
@@ -300,18 +300,18 @@ def test_http_provider_timeout_and_garbage_responses():
 
     provider, _ = _http(boom)
     with pytest.raises(SigningError) as caught:
-        provider.get("t")
+        provider.get("tok-001")
     assert caught.value.retryable and "clave-de-prueba" not in str(caught.value)
 
     provider, _ = _http(lambda request: httpx.Response(200, content=b"no es json"))
     with pytest.raises(SigningError, match="no válida"):
-        provider.get("t")
+        provider.get("tok-001")
     provider, _ = _http(lambda request: httpx.Response(200, json={"status": "success"}))
     with pytest.raises(SigningError, match="identificador"):
         provider.create("FG-1", "x", b"%PDF-", [])
     provider, _ = _http(lambda request: httpx.Response(200, content=b"<html>"))
     with pytest.raises(SigningError, match="PDF"):
-        provider.download_signed("t")
+        provider.download_signed("tok-001")
 
 
 def test_oversized_pdf_is_rejected_before_sending(sealed, fake, signing_client):
@@ -343,9 +343,73 @@ def test_unknown_remote_status_is_never_taken_as_signed():
     provider, _ = _http(
         lambda request: httpx.Response(200, json={"contract": {"status": "in_progress", "signed_at": "x"}})
     )
-    assert provider.get("t").state == "PENDING"
+    assert provider.get("tok-001").state == "PENDING"
 
 
 def test_config_rejects_path_templates_with_other_placeholders():
     with pytest.raises(ValidationError, match="token"):
         Settings(env="test", **{**SIGNING, "swh_status_path": "/estado/{id}/{token}"})
+
+
+def test_httpx_is_a_production_dependency():
+    import tomllib
+    from pathlib import Path
+
+    project = tomllib.loads((Path(__file__).parents[2] / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert any(dep.startswith("httpx") for dep in project["dependencies"])
+    assert not any(dep.startswith("httpx") for dep in project["optional-dependencies"]["dev"])
+
+
+def test_app_starts_without_development_extras():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    code = (
+        "import sys\n"
+        "class Block:\n"
+        "    def find_spec(self, name, path=None, target=None):\n"
+        "        if name.split('.')[0] in {'pytest', 'hypothesis', 'pypdf', 'ruff'}:\n"
+        "            raise ImportError(name)\n"
+        "sys.meta_path.insert(0, Block())\n"
+        "from app.config import Settings\n"
+        "from app.main import create_app\n"
+        "from app.services.signing import HttpSigningProvider\n"
+        "create_app(Settings(env='test'))\n"
+    )
+    result = subprocess.run(  # noqa: S603  (código fijo de la prueba)
+        [sys.executable, "-c", code], cwd=Path(__file__).parents[2], capture_output=True, text=True, check=False
+    )
+    assert result.returncode == 0, result.stderr[-500:]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("swh_base_url", "http://firma.test.example"),
+        ("swh_base_url", "https://usuario:clave@firma.test.example"),
+        ("swh_base_url", "https://firma.test.example/?a=1"),
+        ("swh_base_url", "https:///sin-host"),
+        ("swh_create_path", "crear"),
+        ("swh_list_path", "//otro.example/listar"),
+        ("swh_consent_version", "  "),
+    ],
+)
+def test_config_rejects_unsafe_urls_paths_and_empty_consent(field, value):
+    with pytest.raises(ValidationError):
+        Settings(env="test", **{**SIGNING, field: value})
+
+
+def test_http_is_allowed_for_localhost_only():
+    Settings(env="test", **{**SIGNING, "swh_base_url": "http://localhost:9000"})
+
+
+@pytest.mark.parametrize("token", ["../x", "a b c d e f", "x" * 121, "abc", "abc/def/ghi"])
+def test_provider_rejects_malformed_tokens(token):
+    provider, _ = _http(lambda request: httpx.Response(200, json={"status": "success", "token": token}))
+    with pytest.raises(SigningError):
+        provider.create("FG-1", "x", b"%PDF-", [])
+    with pytest.raises(SigningError):
+        provider.get(token)
+    with pytest.raises(SigningError):
+        provider.download_signed(token)

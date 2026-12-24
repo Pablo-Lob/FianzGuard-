@@ -42,6 +42,12 @@ services:
       FG_SWH_LIST_PATH: ${FG_SWH_LIST_PATH:-}
       FG_SWH_STATUS_PATH: ${FG_SWH_STATUS_PATH:-}
       FG_SWH_DOWNLOAD_PATH: ${FG_SWH_DOWNLOAD_PATH:-}
+      FG_SWH_CONSENT_VERSION: ${FG_SWH_CONSENT_VERSION:-1}
+      FG_SWH_AUTH_HEADER: ${FG_SWH_AUTH_HEADER:-Authorization}
+      FG_SWH_AUTH_SCHEME: ${FG_SWH_AUTH_SCHEME:-Bearer}
+      FG_SWH_WEBHOOK_SIGNATURE_HEADER: ${FG_SWH_WEBHOOK_SIGNATURE_HEADER:-X-Signature}
+      FG_SWH_TIMEOUT_SECONDS: ${FG_SWH_TIMEOUT_SECONDS:-15}
+      FG_SWH_MAX_PDF_MB: ${FG_SWH_MAX_PDF_MB:-10}
     # La API no necesita privilegios ni capacidades (web y db sí).
     security_opt:
       - no-new-privileges:true

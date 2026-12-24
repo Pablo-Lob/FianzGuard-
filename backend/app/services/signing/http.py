@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import re
 from urllib.parse import quote
 
 import httpx
@@ -11,6 +12,7 @@ from app.config import Settings
 from app.services.signing.base import RemoteRequest, RemoteState, Signer, SigningError
 
 PDF_MAGIC = b"%PDF-"
+TOKEN_RE = re.compile(r"[A-Za-z0-9_.-]{6,120}")
 STATE_BY_STATUS: dict[str, RemoteState] = {
     "signed": "SIGNED",
     "completed": "SIGNED",
@@ -29,6 +31,11 @@ class HttpSigningProvider:
             follow_redirects=False,
             transport=transport,
         )
+
+    @staticmethod
+    def _check_token(token: str) -> None:
+        if TOKEN_RE.fullmatch(token) is None:
+            raise SigningError("identificador del motor de firma no válido", retryable=False)
 
     def close(self) -> None:
         self._client.close()
@@ -77,21 +84,22 @@ class HttpSigningProvider:
         }
         body = self._json(self._request("POST", self._settings.swh_create_path, json=payload))
         token = body.get("token")
-        if not isinstance(token, str) or not token:
-            raise SigningError("el motor de firma no devolvió identificador", retryable=False)
+        if not isinstance(token, str) or TOKEN_RE.fullmatch(token) is None:
+            raise SigningError("el motor de firma no devolvió un identificador válido", retryable=False)
         return RemoteRequest(token, "PENDING")
 
     def find(self, reference: str) -> RemoteRequest | None:
         body = self._json(self._request("GET", self._settings.swh_list_path))
         contracts = body.get("contracts") or body.get("data") or []
         for contract in contracts:
-            if not isinstance(contract, dict) or not contract.get("token"):
+            if not isinstance(contract, dict) or TOKEN_RE.fullmatch(str(contract.get("token", ""))) is None:
                 continue
             if f"[{reference}]" in str(contract.get("title", "")):
                 return RemoteRequest(str(contract["token"]), self._state(contract))
         return None
 
     def get(self, token: str) -> RemoteRequest:
+        self._check_token(token)
         path = self._settings.swh_status_path.format(token=quote(token, safe=""))
         body = self._json(self._request("GET", path))
         contract = body.get("contract")
@@ -100,6 +108,7 @@ class HttpSigningProvider:
         return RemoteRequest(token, self._state(contract))
 
     def download_signed(self, token: str) -> bytes:
+        self._check_token(token)
         path = self._settings.swh_download_path.format(token=quote(token, safe=""))
         data = self._request("GET", path).content
         if not data.startswith(PDF_MAGIC):
